@@ -1,7 +1,7 @@
 import asyncio
 import logging
 import uvicorn
-
+import os
 from aiogram import Bot, Dispatcher
 from aiogram.fsm.storage.memory import MemoryStorage
 from aiogram.client.session.aiohttp import AiohttpSession
@@ -18,7 +18,7 @@ WEBAPP_URL = "https://3306a60ed6396820-160-119-71-247.serveousercontent.com "
 
 async def main():
     await init_db()
-    config = uvicorn.Config(fastapi_app, host="0.0.0.0", port=8000, log_level="info")
+    config = uvicorn.Config(fastapi_app, host="0.0.0.0", port=int(os.getenv("PORT", 8000)), log_level="info")
     server = uvicorn.Server(config)
     asyncio.create_task(server.serve())
 
