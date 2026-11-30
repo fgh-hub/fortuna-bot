@@ -14,7 +14,7 @@ from webapp import app as fastapi_app
 
 logging.basicConfig(level=logging.INFO)
 
-WEBAPP_URL = "https://3306a60ed6396820-160-119-71-247.serveousercontent.com "
+WEBAPP_URL = "https://fortuna-bot-rg5p.onrender.com"
 
 async def main():
     await init_db()
