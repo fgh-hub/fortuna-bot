@@ -8,15 +8,15 @@
     <script src="https://unpkg.com/@tonconnect/ui@latest/dist/tonconnect-ui.min.js"></script>
     <style>
         :root {
-            /* Темно-алая палитра */
-            --bg-main: #0f0202; 
-            --bg-panel: #1f0505;
-            --bg-card: #2d0a0a;
-            --accent: #ff3333; 
-            --accent-glow: rgba(255, 51, 51, 0.4);
-            --text-main: #ffe6e6;
-            --text-muted: #a37b7b;
-            --border-color: #4a1010;
+            /* Сине-черная палитра */
+            --bg-main: #050814; 
+            --bg-panel: #0a1024;
+            --bg-card: #111a36;
+            --accent: #3b82f6; 
+            --accent-glow: rgba(59, 130, 246, 0.4);
+            --text-main: #f8fafc;
+            --text-muted: #64748b;
+            --border-color: #1e293b;
             --success: #10b981;
             --danger: #ef4444;
             --gold: #fbbf24;
@@ -26,270 +26,322 @@
 
         body { 
             margin: 0; 
-            background: radial-gradient(circle at 50% 0%, #3a0808 0%, var(--bg-main) 80%); 
+            background: var(--bg-main); 
             color: var(--text-main); display: flex; flex-direction: column; height: 100vh; overflow: hidden; 
+            position: relative;
         }
 
-        /* --- ФИШКА В СТИЛЕ КАЗИНО (Черно-белая с F) --- */
-        .chip-3d {
-            display: inline-flex;
-            justify-content: center;
-            align-items: center;
-            width: 22px;
-            height: 22px;
-            border-radius: 50%;
-            /* Эффект зубчиков и объема */
-            background: 
-                radial-gradient(circle at 30% 30%, #fff 0%, #e0e0e0 40%, #a0a0a0 80%, #333 100%),
-                repeating-conic-gradient(#fff 0% 10%, #222 10% 20%);
-            background-blend-mode: multiply;
-            border: 2px solid #111;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.6), inset 0 2px 4px rgba(255,255,255,0.8);
-            color: #000;
-            font-size: 12px;
-            font-weight: 900;
-            font-family: 'Impact', sans-serif;
-            margin: 0 5px;
-            vertical-align: middle;
-            position: relative;
-            transform: rotate(-10deg);
-            text-shadow: 0 1px 1px rgba(255,255,255,0.8);
+        /* --- ФОН С МЕЛЬКАЮЩИМИ F --- */
+        .bg-letters {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            overflow: hidden; z-index: -1; pointer-events: none;
         }
-        .chip-3d::before {
-            content: '';
+        .bg-letter {
             position: absolute;
-            width: 70%;
-            height: 70%;
-            border-radius: 50%;
-            background: #f0f0f0;
-            border: 1px dashed #666;
-            z-index: 0;
-            box-shadow: inset 0 0 5px rgba(0,0,0,0.2);
+            color: #1e3a8a;
+            font-weight: 900;
+            font-size: 40px;
+            opacity: 0.1;
+            animation: flicker 4s infinite alternate;
         }
-        .chip-3d span {
-            position: relative;
-            z-index: 1;
+        @keyframes flicker {
+            0% { opacity: 0.05; transform: scale(0.9); }
+            100% { opacity: 0.3; transform: scale(1.1); }
         }
+
+        /* --- ФИШКА --- */
+        .chip-3d {
+            display: inline-flex; justify-content: center; align-items: center;
+            width: 22px; height: 22px; border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, #fff 0%, #e0e0e0 40%, #a0a0a0 80%, #333 100%), repeating-conic-gradient(#fff 0% 10%, #222 10% 20%);
+            background-blend-mode: multiply; border: 2px solid #111; box-shadow: 0 2px 4px rgba(0,0,0,0.6), inset 0 2px 4px rgba(255,255,255,0.8);
+            color: #000; font-size: 12px; font-weight: 900; font-family: 'Impact', sans-serif; margin: 0 4px;
+            position: relative; transform: rotate(-10deg);
+        }
+        .chip-3d::before { content: ''; position: absolute; width: 70%; height: 70%; border-radius: 50%; background: #f0f0f0; border: 1px dashed #666; z-index: 0; }
+        .chip-3d span { position: relative; z-index: 1; }
 
         /* --- ВЕРХНЯЯ ПАНЕЛЬ --- */
-        .top-bar { display: flex; justify-content: space-between; align-items: center; padding: 16px; z-index: 100; gap: 10px; }
-        .balance-dropdown { background: var(--bg-panel); border: 1px solid var(--border-color); border-radius: 8px; padding: 8px 12px; display: flex; align-items: center; gap: 8px; font-weight: 700; cursor: pointer; height: 36px; }
+        .top-bar { display: flex; justify-content: space-between; align-items: center; padding: 16px; z-index: 100; }
+        .balance-dropdown { background: var(--bg-panel); border: 1px solid var(--border-color); border-radius: 8px; padding: 8px 12px; display: flex; align-items: center; gap: 8px; font-weight: 700; cursor: pointer; }
+        .profile-btn { background: var(--bg-panel); border: 1px solid var(--border-color); border-radius: 8px; padding: 8px; cursor: pointer; color: var(--text-main); }
+        .profile-btn svg { width: 20px; height: 20px; fill: currentColor; }
 
-        /* --- НАВИГАЦИЯ --- */
-        .nav-tabs { display: flex; gap: 10px; padding: 0 16px 16px 16px; overflow-x: auto; }
-        .nav-tab { background: var(--bg-panel); border: 1px solid var(--border-color); padding: 8px 16px; border-radius: 20px; color: var(--text-muted); font-weight: 700; font-size: 14px; cursor: pointer; white-space: nowrap; transition: 0.2s; }
-        .nav-tab.active { background: var(--accent); color: #fff; border-color: var(--accent); box-shadow: 0 0 10px var(--accent-glow); }
+        /* --- БЕСПЛАТНОЕ КОЛЕСО --- */
+        .free-spin-banner { margin: 0 16px 16px 16px; background: linear-gradient(90deg, #111a36, #1e3a8a); border: 1px solid var(--border-color); border-radius: 50px; padding: 6px 12px 6px 6px; display: flex; justify-content: space-between; align-items: center; cursor: pointer; }
+        .free-spin-left { display: flex; align-items: center; gap: 10px; }
+        .wheel-icon { width: 32px; height: 32px; border-radius: 50%; background: #000; border: 2px dashed var(--accent); display: flex; justify-content: center; align-items: center; font-size: 16px; color: var(--accent); }
+        .free-spin-text { display: flex; flex-direction: column; }
+        .free-spin-text span:first-child { font-size: 9px; color: var(--accent); font-weight: 800; text-transform: uppercase; }
+        .free-spin-text span:last-child { font-size: 13px; font-weight: 600; }
+        .spin-btn { background: var(--accent); color: #fff; border: none; border-radius: 50px; padding: 8px 16px; font-weight: 800; font-size: 12px; cursor: pointer; box-shadow: 0 0 10px var(--accent-glow); }
 
-        /* --- КОНТЕНТ (Страницы) --- */
-        .page { display: none; flex: 1; overflow-y: auto; padding: 0 16px 100px 16px; }
-        .page.active { display: block; }
-
-        /* --- СПИСОК ИГР --- */
-        .games-list { display: flex; flex-direction: column; gap: 16px; }
-        .game-card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 20px; padding: 20px; position: relative; overflow: hidden; display: flex; flex-direction: column; min-height: 280px; }
-        .card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; z-index: 2; }
-        .multiplier-badge { background: rgba(255, 255, 255, 0.05); color: var(--accent); padding: 4px 8px; border-radius: 6px; font-weight: 800; font-size: 12px; border: 1px solid var(--border-color); }
-        .live-badge { background: rgba(0,0,0,0.5); padding: 4px 8px; border-radius: 20px; font-size: 10px; font-weight: 700; border: 1px solid rgba(255,255,255,0.1); }
-        .card-content { z-index: 2; margin-top: auto; }
-        .card-title { font-size: 26px; font-weight: 900; margin: 0 0 6px 0; color: #fff; }
-        .card-desc { font-size: 12px; color: var(--text-muted); margin-bottom: 15px; }
-        .play-btn { width: 100%; background: rgba(255,255,255,0.05); color: var(--text-main); border: 1px solid var(--border-color); border-radius: 12px; padding: 10px 14px; font-size: 14px; font-weight: 800; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
-
-        /* --- СЕТКА КЕЙСОВ --- */
-        .cases-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-        .case-card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 16px; padding: 12px; display: flex; flex-direction: column; position: relative; overflow: hidden; }
-        .case-img { width: 100%; height: 100px; background: #111; border-radius: 8px; margin-bottom: 10px; display: flex; justify-content: center; align-items: center; font-size: 40px; }
-        .case-title { font-weight: 800; font-size: 14px; margin-bottom: 4px; }
-        .case-price { color: var(--accent); font-weight: 900; font-size: 16px; display: flex; align-items: center; gap: 4px; }
-        .case-badge { position: absolute; top: 8px; left: 8px; background: rgba(0,0,0,0.7); padding: 2px 6px; border-radius: 4px; font-size: 10px; font-weight: bold; border: 1px solid var(--border-color); }
-
-        /* --- АПГРЕЙД --- */
-        .upgrade-container { display: flex; flex-direction: column; align-items: center; gap: 20px; background: var(--bg-card); padding: 20px; border-radius: 16px; border: 1px solid var(--border-color); }
-        .upgrade-circle { width: 150px; height: 150px; border-radius: 50%; border: 4px dashed var(--accent); display: flex; justify-content: center; align-items: center; flex-direction: column; font-size: 40px; }
-        .upgrade-btn { background: var(--accent); color: #fff; border: none; padding: 16px; border-radius: 12px; font-size: 18px; font-weight: 900; width: 100%; cursor: pointer; box-shadow: 0 5px 15px var(--accent-glow); }
-
-        /* --- ИГРА TOWER RUSH --- */
-        .tower-visual-container { min-height: 250px; display: flex; flex-direction: column-reverse; align-items: center; justify-content: flex-start; gap: 5px; margin-bottom: 20px; padding: 10px; border-bottom: 2px solid var(--border-color); }
-        .floor-block { width: 80%; height: 25px; background: linear-gradient(90deg, #8b0000, #ff3333); border: 1px solid #ffb3b3; border-radius: 6px; display: flex; justify-content: center; align-items: center; font-size: 12px; font-weight: bold; color: #fff; box-shadow: 0 4px 10px rgba(0,0,0,0.5); transition: all 0.3s; }
+        /* --- ГЛАВНЫЙ ЭКРАН (ХАБ) --- */
+        .main-hub { flex: 1; padding: 0 16px 20px 16px; overflow-y: auto; display: flex; flex-direction: column; gap: 16px; }
         
-        /* Анимации Башни */
-        @keyframes fall-down {
-            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
-            100% { transform: translateY(400px) rotate(45deg); opacity: 0; }
+        .hub-row { display: flex; gap: 12px; }
+        
+        /* Круглые плашки */
+        .circle-plate { 
+            flex: 1; aspect-ratio: 1; border-radius: 50%; display: flex; flex-direction: column; justify-content: center; align-items: center; 
+            text-align: center; cursor: pointer; box-shadow: 0 10px 25px rgba(0,0,0,0.5); transition: transform 0.2s;
+            border: 2px solid rgba(255,255,255,0.1); padding: 10px;
         }
-        .crashing { animation: fall-down 1s cubic-bezier(0.5, 0, 1, 1) forwards; }
-        .tower-crash-effect { animation: shake 0.5s; }
-        @keyframes shake {
-            0% { transform: translate(1px, 1px) rotate(0deg); }
-            10% { transform: translate(-1px, -2px) rotate(-1deg); }
-            20% { transform: translate(-3px, 0px) rotate(1deg); }
-            30% { transform: translate(3px, 2px) rotate(0deg); }
-            40% { transform: translate(1px, -1px) rotate(1deg); }
-            50% { transform: translate(-1px, 2px) rotate(-1deg); }
-            60% { transform: translate(-3px, 1px) rotate(0deg); }
-            70% { transform: translate(3px, 1px) rotate(-1deg); }
-            80% { transform: translate(-1px, -1px) rotate(1deg); }
-            90% { transform: translate(1px, 2px) rotate(0deg); }
-            100% { transform: translate(1px, -2px) rotate(-1deg); }
+        .circle-plate:active { transform: scale(0.95); }
+        .circle-plate .icon { font-size: 32px; margin-bottom: 5px; }
+        .circle-plate .title { font-size: 12px; font-weight: 900; text-transform: uppercase; }
+        
+        .plate-tower { background: linear-gradient(135deg, #b91c1c, #7f1d1d); color: #fff; }
+        .plate-channel { background: linear-gradient(135deg, #2563eb, #1e3a8a); color: #fff; }
+        .plate-slots { background: linear-gradient(135deg, #8b5cf6, #4c1d95); color: #fff; }
+        .plate-plinko { background: linear-gradient(135deg, #059669, #064e3b); color: #fff; }
+        .plate-wheel { background: linear-gradient(135deg, #f59e0b, #b45309); color: #fff; }
+
+        /* Плашка CASES */
+        .cases-plate { 
+            width: 100%; padding: 20px; border-radius: 20px; 
+            background: linear-gradient(90deg, #f59e0b, #b45309); 
+            display: flex; justify-content: space-between; align-items: center;
+            cursor: pointer; box-shadow: 0 10px 25px rgba(0,0,0,0.5); transition: transform 0.2s; color: #fff;
         }
+        .cases-plate:active { transform: scale(0.98); }
+        .cases-plate .title { font-size: 24px; font-weight: 900; letter-spacing: 2px; }
+        .cases-plate .icon { font-size: 40px; }
+
+        /* --- ЭКРАНЫ (Страницы) --- */
+        .screen { display: none; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: var(--bg-main); z-index: 200; flex-direction: column; }
+        .screen.active { display: flex; }
+        .screen-header { display: flex; align-items: center; padding: 16px; gap: 16px; background: var(--bg-panel); border-bottom: 1px solid var(--border-color); }
+        .back-btn { background: none; border: none; color: var(--text-main); font-size: 24px; cursor: pointer; }
+        .screen-header h2 { margin: 0; font-size: 18px; font-weight: 900; color: var(--accent); }
+        .screen-body { flex: 1; overflow-y: auto; padding: 20px 16px; display: flex; flex-direction: column; align-items: center; }
+
+        /* --- АПГРЕЙД 3D --- */
+        .upgrade-container { display: flex; flex-direction: column; align-items: center; gap: 20px; width: 100%; max-width: 400px; perspective: 1000px; }
+        
+        .upgrade-slots { display: flex; align-items: center; gap: 10px; width: 100%; }
+        .upgrade-box { 
+            flex: 1; aspect-ratio: 1; border-radius: 16px; border: 2px solid var(--border-color); 
+            background: linear-gradient(135deg, var(--bg-card), #050814);
+            display: flex; flex-direction: column; justify-content: center; align-items: center;
+            box-shadow: inset 0 5px 15px rgba(0,0,0,0.8), 0 10px 20px rgba(0,0,0,0.5); cursor: pointer;
+            transform-style: preserve-3d; transition: transform 0.3s;
+        }
+        .upgrade-box:active { transform: rotateY(15deg) rotateX(10deg); }
+        .upgrade-box .placeholder { font-size: 40px; color: var(--text-muted); }
+        
+        .chance-circle {
+            width: 100px; height: 100px; border-radius: 50%; border: 4px solid var(--accent);
+            display: flex; justify-content: center; align-items: center; font-size: 24px; font-weight: 900;
+            background: var(--bg-panel); box-shadow: 0 0 20px var(--accent-glow);
+        }
+
+        .do-upgrade-btn { width: 100%; background: var(--accent); color: #fff; border: none; padding: 16px; border-radius: 12px; font-size: 20px; font-weight: 900; cursor: pointer; box-shadow: 0 5px 15px var(--accent-glow); }
 
         /* --- ПРОФИЛЬ --- */
-        .profile-header { text-align: center; padding: 20px 0; }
-        .profile-avatar { width: 80px; height: 80px; border-radius: 50%; background: linear-gradient(45deg, #8b0000, #ff3333); margin: 0 auto 10px auto; display: flex; justify-content: center; align-items: center; font-size: 32px; font-weight: bold; color: #fff; }
-        .profile-username { font-size: 24px; font-weight: 900; }
-        .profile-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px; }
-        .stat-box { background: var(--bg-panel); padding: 15px; border-radius: 12px; border: 1px solid var(--border-color); text-align: center; }
-        .inventory-item { background: var(--bg-card); border: 1px solid var(--border-color); padding: 12px; border-radius: 12px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+        .inventory-item { background: var(--bg-card); border: 1px solid var(--border-color); padding: 12px; border-radius: 12px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; width: 100%; }
         .inv-btn { background: var(--success); color: #000; border: none; padding: 8px 12px; border-radius: 8px; font-weight: bold; font-size: 12px; cursor: pointer; }
-        .inv-btn.withdraw { background: #0088cc; color: #fff; }
 
-        /* --- НИЖНЕЕ МЕНЮ --- */
-        .bottom-nav { position: absolute; bottom: 0; left: 0; width: 100%; background: rgba(15, 2, 2, 0.95); border-top: 1px solid var(--border-color); display: flex; justify-content: space-around; padding: 10px 0 20px 0; z-index: 9999; backdrop-filter: blur(10px); }
-        .nav-item { color: var(--text-muted); display: flex; flex-direction: column; align-items: center; font-size: 12px; cursor: pointer; font-weight: bold; gap: 4px; transition: 0.2s; }
-        .nav-item.active { color: var(--accent); }
-        .nav-item svg { width: 24px; height: 24px; fill: currentColor; }
+        /* --- ИГРА БАШНЯ --- */
+        .tower-visual-container { min-height: 250px; display: flex; flex-direction: column-reverse; align-items: center; justify-content: flex-start; gap: 5px; margin-bottom: 20px; padding: 10px; border-bottom: 2px solid var(--border-color); width: 100%; }
+        .floor-block { width: 80%; height: 25px; background: linear-gradient(90deg, #1e3a8a, #3b82f6); border: 1px solid #93c5fd; border-radius: 6px; display: flex; justify-content: center; align-items: center; font-size: 12px; font-weight: bold; color: #fff; box-shadow: 0 4px 10px rgba(0,0,0,0.5); transition: all 0.3s; }
+        
+        @keyframes fall-down { 0% { transform: translateY(0) rotate(0deg); opacity: 1; } 100% { transform: translateY(400px) rotate(45deg); opacity: 0; } }
+        .crashing { animation: fall-down 1s cubic-bezier(0.5, 0, 1, 1) forwards; }
 
-        /* --- ОБЩИЕ КНОПКИ И ИНПУТЫ --- */
-        .action-btn { width: 100%; background: var(--accent); color: #fff; border: none; padding: 16px; border-radius: 12px; font-size: 16px; font-weight: 900; cursor: pointer; transition: 0.1s; }
-        .action-btn:active { transform: scale(0.98); }
+        /* --- КНОПКИ СТАВОК --- */
         .bet-controls { width: 100%; margin-bottom: 16px; display: flex; flex-direction: column; gap: 8px; background: rgba(0,0,0,0.5); padding: 12px; border-radius: 12px; border: 1px solid var(--border-color); }
         .bet-row { display: flex; gap: 8px; justify-content: space-between; align-items: center; }
         .bet-btn-minus, .bet-btn-plus { width: 38px; height: 38px; border-radius: 8px; border: 1px solid var(--border-color); background: var(--bg-panel); color: white; font-size: 18px; font-weight: bold; cursor: pointer; }
         .bet-display { flex: 1; height: 38px; background: rgba(0,0,0,0.5); border: 1px solid var(--border-color); border-radius: 8px; display: flex; justify-content: center; align-items: center; font-size: 16px; font-weight: 900; color: var(--text-main); gap: 4px; }
+        .action-btn { width: 100%; background: var(--accent); color: #fff; border: none; padding: 16px; border-radius: 12px; font-size: 16px; font-weight: 900; cursor: pointer; }
+
+        /* --- МОДАЛЬНЫЕ ОКНА --- */
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 10000; justify-content: center; align-items: flex-end; backdrop-filter: blur(5px); }
+        .modal-content { background: var(--bg-panel); width: 100%; max-width: 400px; border-radius: 20px 20px 0 0; padding: 20px; border: 1px solid var(--border-color); border-bottom: none; }
 
     </style>
 </head>
 <body>
     
+    <!-- ФОН С БУКВАМИ F -->
+    <div class="bg-letters" id="bg-letters"></div>
+
     <!-- ВЕРХНЯЯ ПАНЕЛЬ -->
     <header class="top-bar">
-        <div class="balance-dropdown" onclick="switchPage('cases')">
-            <span id="balance">0.00</span> <span class="chip-3d"><span>F</span></span>
+        <div style="display: flex; gap: 10px; align-items: center;">
+            <div class="balance-dropdown" onclick="openScreen('profile')">
+                <span id="balance">0.00</span> <span class="chip-3d"><span>F</span></span>
+            </div>
+            <!-- Кнопка пополнения -->
+            <button onclick="openShop()" style="background: var(--accent); color: white; border: none; border-radius: 50%; width: 36px; height: 36px; font-size: 24px; font-weight: bold; cursor: pointer; display: flex; justify-content: center; align-items: center; padding-bottom: 4px;">+</button>
         </div>
-        <div style="font-weight: 900; font-size: 20px; color: var(--accent); text-shadow: 0 0 10px var(--accent-glow);">FORTUNA</div>
+        <button class="profile-btn" onclick="openScreen('profile')">
+            <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z"/></svg>
+        </button>
     </header>
 
-    <!-- ВКЛАДКИ -->
-    <div class="nav-tabs">
-        <div class="nav-tab active" onclick="switchTab('games', this)">🎮 Игры</div>
-        <div class="nav-tab" onclick="switchTab('cases', this)">🎁 Кейсы</div>
-        <div class="nav-tab" onclick="switchTab('upgrade', this)">⚡ Апгрейд</div>
+    <!-- БЕСПЛАТНОЕ КОЛЕСО -->
+    <div class="free-spin-banner" onclick="openBox()">
+        <div class="free-spin-left">
+            <div class="wheel-icon">🎡</div>
+            <div class="free-spin-text">
+                <span>Бесплатный спин (12ч)</span>
+                <span>Доступен сейчас</span>
+            </div>
+        </div>
+        <button class="spin-btn">Крутить</button>
     </div>
 
-    <!-- СТРАНИЦА: ИГРЫ -->
-    <div id="page-games" class="page active">
-        <div class="games-list">
-            <!-- TOWER RUSH -->
-            <div class="game-card" onclick="openGame('tower')">
-                <div class="card-top">
-                    <div class="multiplier-badge">БЕСКОНЕЧНО</div>
-                    <div class="live-badge">TOWER RUSH</div>
+    <!-- ГЛАВНЫЙ ХАБ -->
+    <div class="main-hub" id="main-hub">
+        <div class="hub-row">
+            <!-- Плашка Башни -->
+            <div class="circle-plate plate-tower" onclick="openScreen('tower')">
+                <div class="icon">🏗️</div>
+                <div class="title">Башня</div>
+            </div>
+            <!-- Плашка Канала -->
+            <div class="circle-plate plate-channel" onclick="window.open('https://t.me/Fortunabot_news', '_blank')">
+                <div class="icon">📢</div>
+                <div class="title">Канал</div>
+            </div>
+        </div>
+
+        <div class="hub-row">
+            <!-- Плашка Слотов -->
+            <div class="circle-plate plate-slots" onclick="tg.showAlert('Скоро!')">
+                <div class="icon">🎰</div>
+                <div class="title">Слоты</div>
+            </div>
+            <!-- Плашка Плинко -->
+            <div class="circle-plate plate-plinko" onclick="tg.showAlert('Скоро!')">
+                <div class="icon">🟡</div>
+                <div class="title">Плинко</div>
+            </div>
+            <!-- Плашка Колеса -->
+            <div class="circle-plate plate-wheel" onclick="tg.showAlert('Скоро!')">
+                <div class="icon">🎡</div>
+                <div class="title">Колесо</div>
+            </div>
+        </div>
+
+        <!-- Плашка CASES -->
+        <div class="cases-plate" onclick="openScreen('cases')">
+            <div class="title">CASES</div>
+            <div class="icon">🎁</div>
+        </div>
+        
+        <!-- Плашка Апгрейд -->
+        <div class="cases-plate" style="background: linear-gradient(90deg, #3b82f6, #1e3a8a);" onclick="openScreen('upgrade')">
+            <div class="title">UPGRADE</div>
+            <div class="icon">⚡</div>
+        </div>
+        
+        <div style="height: 20px;"></div>
+    </div>
+
+    <!-- ЭКРАН: КЕЙСЫ -->
+    <div id="screen-cases" class="screen">
+        <div class="screen-header">
+            <button class="back-btn" onclick="closeScreen('cases')">✕</button>
+            <h2>Магазин кейсов</h2>
+        </div>
+        <div class="screen-body">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 100%;">
+                <div class="inventory-item" style="flex-direction: column; text-align: center; padding: 20px;">
+                    <div style="font-size: 40px; margin-bottom: 10px;">🌹</div>
+                    <div style="font-weight: bold; margin-bottom: 5px;">Окупной</div>
+                    <div style="color: var(--gold); font-weight: bold; margin-bottom: 10px;">16.50 F</div>
+                    <button class="action-btn" style="padding: 10px;" onclick="buyCase('cheap', 16.5)">Купить</button>
                 </div>
-                <div class="card-content">
-                    <h1 class="card-title">Башня</h1>
-                    <p class="card-desc">Строй этажи и забирай куш до обрушения.</p>
-                    <button class="play-btn">Играть <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M9 18l6-6-6-6"/></svg></button>
+                <div class="inventory-item" style="flex-direction: column; text-align: center; padding: 20px;">
+                    <div style="font-size: 40px; margin-bottom: 10px;">🚀</div>
+                    <div style="font-weight: bold; margin-bottom: 5px;">Кейс Снупа</div>
+                    <div style="color: var(--gold); font-weight: bold; margin-bottom: 10px;">333.00 F</div>
+                    <button class="action-btn" style="padding: 10px;" onclick="buyCase('mid', 333)">Купить</button>
+                </div>
+                <div class="inventory-item" style="flex-direction: column; text-align: center; padding: 20px; grid-column: span 2;">
+                    <div style="font-size: 40px; margin-bottom: 10px;">🐸</div>
+                    <div style="font-weight: bold; margin-bottom: 5px;">Кейс Берша</div>
+                    <div style="color: var(--gold); font-weight: bold; margin-bottom: 10px;">6 584.00 F</div>
+                    <button class="action-btn" style="padding: 10px;" onclick="buyCase('expensive', 6584)">Купить</button>
                 </div>
             </div>
-            
-            <!-- Заглушка для других игр -->
-            <div class="game-card" style="opacity: 0.5;">
-                <div class="card-content"><h1 class="card-title">Скоро...</h1><p class="card-desc">Другие игры в разработке.</p></div>
+        </div>
+    </div>
+
+    <!-- ЭКРАН: АПГРЕЙД -->
+    <div id="screen-upgrade" class="screen">
+        <div class="screen-header">
+            <button class="back-btn" onclick="closeScreen('upgrade')">✕</button>
+            <h2>Апгрейд подарков</h2>
+        </div>
+        <div class="screen-body">
+            <div class="upgrade-container">
+                
+                <div class="upgrade-slots">
+                    <!-- Ячейка 1 (Подарок игрока) -->
+                    <div class="upgrade-box" onclick="selectUpgradeGift()">
+                        <div class="placeholder" id="upg-box-1">🎁</div>
+                    </div>
+                    
+                    <!-- Круг шанса -->
+                    <div class="chance-circle" id="chance-circle">50%</div>
+                    
+                    <!-- Ячейка 2 (Цель) -->
+                    <div class="upgrade-box">
+                        <div class="placeholder" id="upg-box-2">💰</div>
+                    </div>
+                </div>
+
+                <button class="do-upgrade-btn" onclick="doUpgrade()">Делаем!</button>
+                <button class="action-btn" style="margin-top: 10px; background: var(--bg-panel); color: var(--text-main);" onclick="openScreen('profile')">Перейти в инвентарь</button>
             </div>
         </div>
     </div>
 
-    <!-- СТРАНИЦА: КЕЙСЫ (МАГАЗИН) -->
-    <div id="page-cases" class="page">
-        <div class="cases-grid">
-            <!-- Кейс 1 (Дешевый) -->
-            <div class="case-card">
-                <div class="case-badge">ВЫБОР 92%</div>
-                <div class="case-img" style="background: url('/static/gifts/rose.png') center/contain no-repeat, #111;"></div>
-                <div class="case-title">Окупной</div>
-                <div class="case-price">16.50 <span class="chip-3d"><span>F</span></span></div>
-                <button class="action-btn" style="margin-top: 10px; padding: 8px;" onclick="buyCase('cheap', 16.5)">Купить</button>
-            </div>
-            
-            <!-- Кейс 2 (Средний) -->
-            <div class="case-card">
-                <div class="case-badge" style="color: var(--success); border-color: var(--success);">БЕСПРОИГРЫШНЫЙ</div>
-                <div class="case-img" style="background: url('/static/gifts/rocket.png') center/contain no-repeat, #111;"></div>
-                <div class="case-title">Кейс Снупа</div>
-                <div class="case-price">333.00 <span class="chip-3d"><span>F</span></span></div>
-                <button class="action-btn" style="margin-top: 10px; padding: 8px;" onclick="buyCase('mid', 333)">Купить</button>
-            </div>
-
-            <!-- Кейс 3 (Дорогой) -->
-            <div class="case-card">
-                <div class="case-badge" style="color: var(--gold); border-color: var(--gold);">ЛЕГЕНДАРНЫЙ</div>
-                <div class="case-img" style="background: url('/static/gifts/pepe.png') center/contain no-repeat, #111;"></div>
-                <div class="case-title">Кейс Берша</div>
-                <div class="case-price">6 584.00 <span class="chip-3d"><span>F</span></span></div>
-                <button class="action-btn" style="margin-top: 10px; padding: 8px;" onclick="buyCase('expensive', 6584)">Купить</button>
-            </div>
+    <!-- ЭКРАН: ПРОФИЛЬ -->
+    <div id="screen-profile" class="screen">
+        <div class="screen-header">
+            <button class="back-btn" onclick="closeScreen('profile')">✕</button>
+            <h2>Профиль</h2>
         </div>
-    </div>
-
-    <!-- СТРАНИЦА: АПГРЕЙД -->
-    <div id="page-upgrade" class="page">
-        <div class="upgrade-container">
-            <h2 style="margin: 0; color: var(--accent);">Апгрейд подарков</h2>
-            <p style="color: var(--text-muted); font-size: 14px; text-align: center;">Выбери подарок из инвентаря и попробуй умножить его стоимость с шансом 50%!</p>
-            
-            <div class="upgrade-circle">
-                <span style="font-size: 14px; font-weight: bold; color: var(--text-muted);">Твой подарок</span>
-                <span id="upgrade-selected-gift">🎁</span>
+        <div class="screen-body">
+            <div style="text-align: center; margin-bottom: 20px;">
+                <div style="width: 80px; height: 80px; border-radius: 50%; background: linear-gradient(45deg, #1e3a8a, #3b82f6); margin: 0 auto 10px auto; display: flex; justify-content: center; align-items: center; font-size: 32px; font-weight: bold; color: #fff;" id="prof-avatar">R</div>
+                <div style="font-size: 24px; font-weight: 900;" id="prof-name">Загрузка...</div>
+                <div style="color: var(--text-muted); font-size: 14px;">С нами с <span id="prof-date">...</span></div>
             </div>
 
-            <div style="display: flex; gap: 10px; width: 100%;">
-                <select id="upgrade-gift-select" style="flex: 1; background: #111; color: #fff; border: 1px solid var(--border-color); border-radius: 12px; padding: 10px; font-size: 14px; outline: none;">
-                    <option value="">Выбери из инвентаря...</option>
-                </select>
-                <button class="upgrade-btn" style="flex: 1;" onclick="doUpgrade()">Апгрейд</button>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px; width: 100%;">
+                <div style="background: var(--bg-panel); padding: 15px; border-radius: 12px; border: 1px solid var(--border-color); text-align: center;">
+                    <div style="font-size: 12px; color: var(--text-muted);">Всего ставок</div>
+                    <div style="font-size: 20px; font-weight: bold;" id="prof-bets">0</div>
+                </div>
+                <div style="background: var(--bg-panel); padding: 15px; border-radius: 12px; border: 1px solid var(--border-color); text-align: center;">
+                    <div style="font-size: 12px; color: var(--text-muted);">Оборот</div>
+                    <div style="font-size: 20px; font-weight: bold; color: var(--accent); display: flex; justify-content: center; align-items: center;" id="prof-turnover">0 F</div>
+                </div>
             </div>
-            <button class="action-btn" style="margin-top: 10px; background: var(--bg-panel); color: var(--accent);" onclick="switchPage('profile')">Перейти в инвентарь</button>
-        </div>
-    </div>
 
-    <!-- СТРАНИЦА: ПРОФИЛЬ -->
-    <div id="page-profile" class="page">
-        <div class="profile-header">
-            <div class="profile-avatar" id="prof-avatar">R</div>
-            <div class="profile-username" id="prof-name">Загрузка...</div>
-            <div style="color: var(--text-muted); font-size: 14px;">С нами с <span id="prof-date">...</span></div>
-        </div>
-
-        <div class="profile-stats">
-            <div class="stat-box">
-                <div style="font-size: 12px; color: var(--text-muted);">Всего ставок</div>
-                <div style="font-size: 20px; font-weight: bold;" id="prof-bets">0</div>
+            <h3 style="margin-bottom: 10px; color: var(--accent); width: 100%; text-align: left;">Инвентарь</h3>
+            <div id="inventory-list" style="width: 100%;">
+                <!-- Подарки загружаются через JS -->
             </div>
-            <div class="stat-box">
-                <div style="font-size: 12px; color: var(--text-muted);">Оборот</div>
-                <div style="font-size: 20px; font-weight: bold; color: var(--accent); display: flex; justify-content: center; align-items: center;" id="prof-turnover">0 <span class="chip-3d" style="width: 16px; height: 16px; font-size: 9px;"><span>F</span></span></div>
-            </div>
-        </div>
-
-        <h3 style="margin-bottom: 10px; color: var(--accent);">🎒 Инвентарь</h3>
-        <div id="inventory-list">
-            <!-- Подарки загружаются через JS -->
         </div>
     </div>
 
     <!-- ЭКРАН: TOWER RUSH -->
-    <div id="screen-tower" class="game-screen" style="display: none; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: var(--bg-main); z-index: 200; flex-direction: column;">
-        <div class="game-header" style="display: flex; align-items: center; padding: 16px; gap: 16px; border-bottom: 1px solid var(--border-color); background: var(--bg-panel);">
-            <button class="back-btn" onclick="closeGame('tower')" style="background: none; border: none; color: var(--text-main); font-size: 24px; cursor: pointer;">✕</button>
-            <h2 style="margin: 0; font-size: 18px; font-weight: 700; color: var(--accent);">Tower Rush</h2>
+    <div id="screen-tower" class="screen">
+        <div class="screen-header">
+            <button class="back-btn" onclick="closeScreen('tower')">✕</button>
+            <h2>Tower Rush</h2>
         </div>
-        <div class="game-body" style="flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; align-items: center;">
-            <div class="glass-panel" style="background: var(--bg-panel); border: 1px solid var(--border-color); border-radius: 16px; padding: 16px; width: 100%; max-width: 400px; text-align: center;">
+        <div class="screen-body">
+            <div style="background: var(--bg-panel); border: 1px solid var(--border-color); border-radius: 16px; padding: 16px; width: 100%; max-width: 400px; text-align: center;">
                 
-                <!-- Визуализация башни -->
-                <div id="tower-visual" class="tower-visual-container">
-                    <!-- Этажи будут добавляться сюда -->
-                </div>
+                <div id="tower-visual" class="tower-visual-container"></div>
 
                 <div id="tower-msg" style="font-size: 18px; font-weight: bold; margin-bottom: 15px; min-height: 25px;">
                     Сделай ставку, чтобы начать
@@ -306,7 +358,6 @@
                     <button class="action-btn" id="btn-tower-start" onclick="startTower()">Сделать ставку</button>
                 </div>
 
-                <!-- Кнопки во время игры -->
                 <div id="tower-ingame" style="display: none;">
                     <div style="display: flex; gap: 10px;">
                         <button class="action-btn" style="background: var(--success); color: #000; flex: 1;" id="btn-tower-build" onclick="buildFloor()">Построить этаж</button>
@@ -317,32 +368,63 @@
         </div>
     </div>
 
-    <!-- НИЖНЕЕ МЕНЮ -->
-    <nav class="bottom-nav">
-        <div class="nav-item active" onclick="switchPage('games')">
-            <svg viewBox="0 0 24 24"><path d="M21 6H3c-1.1 0-2 .9-2 2v8c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-10 7H8v3H6v-3H3v-2h3V8h2v3h3v2zm4.5 2c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm3-3c-.83 0-1.5-.67-1.5-1.5S17.67 9 18.5 9s1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/></svg>
-            Игры
+    <!-- МОДАЛЬНОЕ ОКНО ПОПОЛНЕНИЯ -->
+    <div id="shop-modal" class="modal">
+        <div class="modal-content">
+            <div style="display: flex; justify-content: space-between; margin-bottom: 20px;">
+                <h2 style="margin: 0; font-size: 18px;">Пополнение ⭐</h2>
+                <button onclick="closeShop()" style="background: none; border: none; color: var(--text-muted); font-size: 24px; cursor: pointer;">✕</button>
+            </div>
+            
+            <button onclick="buyStars(1000, 50)" style="display: flex; justify-content: space-between; background: var(--bg-card); border: 1px solid var(--border-color); padding: 16px; border-radius: 12px; color: white; font-size: 16px; font-weight: bold; cursor: pointer; margin-bottom: 12px; width: 100%;">
+                <span>1 000 фишек</span><span style="color: var(--gold);">50 ⭐</span>
+            </button>
+            <button onclick="buyStars(5000, 200)" style="display: flex; justify-content: space-between; background: var(--bg-card); border: 1px solid var(--border-color); padding: 16px; border-radius: 12px; color: white; font-size: 16px; font-weight: bold; cursor: pointer; margin-bottom: 12px; width: 100%;">
+                <span>5 000 фишек</span><span style="color: var(--gold);">200 ⭐</span>
+            </button>
+            <button onclick="buyStars(20000, 700)" style="display: flex; justify-content: space-between; background: var(--bg-card); border: 1px solid var(--border-color); padding: 16px; border-radius: 12px; color: white; font-size: 16px; font-weight: bold; cursor: pointer; width: 100%;">
+                <span>20 000 фишек</span><span style="color: var(--gold);">700 ⭐</span>
+            </button>
         </div>
-        <div class="nav-item" onclick="switchPage('cases')">
-            <svg viewBox="0 0 24 24"><path d="M20 6h-2.18c.11-.31.18-.65.18-1 0-1.66-1.34-3-3-3-1.05 0-1.96.54-2.5 1.35l-.5.67-.5-.68C10.96 2.54 10.05 2 9 2 7.34 2 6 3.34 6 5c0 .35.07.69.18 1H4c-1.11 0-1.99.89-1.99 2L2 19c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V8c0-1.11-.89-2-2-2zm-5-2c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zM9 4c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm11 15H4v-2h16v2zm0-5H4V8h5.08L7 10.83 8.62 12 11 8.76l1-1.36 1 1.36L15.38 12 17 10.83 14.92 8H20v6z"/></svg>
-            Кейсы
+    </div>
+
+    <!-- МОДАЛЬНОЕ ОКНО БЕСПЛАТНОГО КОЛЕСА -->
+    <div id="box-modal" class="modal">
+        <div class="modal-content" style="text-align: center;">
+            <div style="display: flex; justify-content: space-between; margin-bottom: 15px;">
+                <h2 style="margin: 0; font-size: 18px;">Бесплатное колесо 🎡</h2>
+                <button onclick="closeBox()" style="background: none; border: none; color: var(--text-muted); font-size: 24px; cursor: pointer;">✕</button>
+            </div>
+            
+            <div style="width: 200px; height: 200px; margin: 20px auto; background: linear-gradient(135deg, #333, #000); border-radius: 50%; padding: 8px; position: relative;">
+                <div id="bonus-wheel" style="width: 100%; height: 100%; border-radius: 50%; background: conic-gradient(#3b82f6 0 60deg, #1e3a8a 60deg 120deg, #3b82f6 120deg 180deg, #1e3a8a 180deg 240deg, #3b82f6 240deg 300deg, #1e3a8a 300deg 360deg); transition: transform 4s cubic-bezier(0.1, 0.7, 0.1, 1);"></div>
+                <div style="position: absolute; top: -15px; left: 50%; transform: translateX(-50%); width: 0; height: 0; border-left: 15px solid transparent; border-right: 15px solid transparent; border-top: 30px solid #fff; z-index: 10; filter: drop-shadow(0 4px 4px rgba(0,0,0,0.8));"></div>
+            </div>
+
+            <div id="box-msg" style="font-size: 16px; margin-bottom: 20px; color: var(--text-muted);">Крути колесо удачи!</div>
+            <button id="btn-claim" onclick="claimBox()" class="action-btn">🎡 Крутить</button>
         </div>
-        <div class="nav-item" onclick="switchPage('upgrade')">
-            <svg viewBox="0 0 24 24"><path d="M16 6l2.29 2.29-4.88 4.88-4-4L2 16.59 3.41 18l6-6 4 4 6.3-6.29L22 12V6z"/></svg>
-            Апгрейд
-        </div>
-        <div class="nav-item" onclick="switchPage('profile')">
-            <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z"/></svg>
-            Профиль
-        </div>
-    </nav>
+    </div>
 
     <script>
         const tg = window.Telegram.WebApp;
         tg.ready(); tg.expand(); 
-        tg.setHeaderColor('#0f0202'); tg.setBackgroundColor('#0f0202');
+        tg.setHeaderColor('#050814'); tg.setBackgroundColor('#050814');
 
         const initData = tg.initData; 
+
+        // --- ГЕНЕРАЦИЯ ФОНА С БУКВАМИ F ---
+        const bgContainer = document.getElementById('bg-letters');
+        for (let i = 0; i < 20; i++) {
+            const letter = document.createElement('div');
+            letter.className = 'bg-letter';
+            letter.innerText = 'F';
+            letter.style.left = Math.random() * 100 + '%';
+            letter.style.top = Math.random() * 100 + '%';
+            letter.style.animationDelay = (Math.random() * 5) + 's';
+            letter.style.fontSize = (Math.random() * 40 + 20) + 'px';
+            bgContainer.appendChild(letter);
+        }
 
         // --- API ---
         async function apiRequest(endpoint, method = 'GET', body = null) {
@@ -364,35 +446,18 @@
             } catch (e) { console.log('Auth error'); }
         }
 
-        // --- НАВИГАЦИЯ ---
-        function switchPage(pageId) {
-            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-            document.getElementById(`page-${pageId}`).classList.add('active');
-            
-            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-            const navBtns = document.querySelectorAll('.nav-item');
-            if(pageId === 'games') navBtns[0].classList.add('active');
-            if(pageId === 'cases') navBtns[1].classList.add('active');
-            if(pageId === 'upgrade') navBtns[2].classList.add('active');
-            if(pageId === 'profile') { navBtns[3].classList.add('active'); loadProfile(); }
-            
-            tg.HapticFeedback.impactOccurred('light');
-        }
-
-        function switchTab(tabName, element) {
-            document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
-            element.classList.add('active');
-            switchPage(tabName);
-        }
-
-        function openGame(gameName) {
+        // --- НАВИГАЦИЯ ПО ЭКРАНАМ ---
+        function openScreen(screenId) {
             tg.HapticFeedback.impactOccurred('medium');
-            document.getElementById(`screen-${gameName}`).style.display = 'flex';
+            document.getElementById(`screen-${screenId}`).classList.add('active');
+            if (screenId === 'profile') loadProfile();
+            if (screenId === 'upgrade') loadUpgradeInventory();
         }
-        function closeGame(gameName) {
+        
+        function closeScreen(screenId) {
             tg.HapticFeedback.impactOccurred('light');
-            document.getElementById(`screen-${gameName}`).style.display = 'none';
-            if(gameName === 'tower') resetTower();
+            document.getElementById(`screen-${screenId}`).classList.remove('active');
+            if (screenId === 'tower') resetTower();
         }
 
         // --- СТАВКИ ---
@@ -411,6 +476,60 @@
         function getBet(gameId) { return currentBets[gameId]; }
         updateBetDisplay('tower');
 
+        // --- МАГАЗИН И ОПЛАТА ---
+        function openShop() { document.getElementById('shop-modal').style.display = 'flex'; tg.HapticFeedback.impactOccurred('light'); }
+        function closeShop() { document.getElementById('shop-modal').style.display = 'none'; }
+
+        async function buyStars(chips, stars) {
+            closeShop();
+            tg.showPopup({ title: 'Создание счета...', message: 'Подождите', buttons: [{type: 'close'}] });
+            try {
+                const data = await apiRequest('/api/buy_custom_stars', 'POST', { chips: chips, stars: stars });
+                tg.openInvoice(data.invoice_link, (status) => {
+                    if (status === 'paid') {
+                        tg.showAlert('Оплата прошла! Фишки зачислены.');
+                        loadBalance();
+                    } else if (status === 'cancelled') { tg.showAlert('Оплата отменена.'); }
+                });
+            } catch (e) { tg.showAlert('Ошибка: ' + e.message); }
+        }
+
+        // --- БЕСПЛАТНОЕ КОЛЕСО ---
+        let currentBonusRotation = 0;
+        function openBox() { document.getElementById('box-modal').style.display = 'flex'; tg.HapticFeedback.impactOccurred('light'); }
+        function closeBox() { document.getElementById('box-modal').style.display = 'none'; }
+
+        async function claimBox() {
+            const msg = document.getElementById('box-msg');
+            const btn = document.getElementById('btn-claim');
+            const wheel = document.getElementById('bonus-wheel');
+            
+            btn.disabled = true; msg.innerText = 'Проверяем...'; msg.style.color = 'var(--text-main)';
+
+            try {
+                const data = await apiRequest('/api/claim_box', 'POST');
+                
+                if (data.status === 'not_subscribed') {
+                    msg.innerText = '❌ Ты не подписан на канал!'; msg.style.color = 'var(--danger)'; btn.disabled = false;
+                } else if (data.status === 'already_claimed') {
+                    msg.innerText = '⏳ Колесо доступно раз в 12 часов!'; msg.style.color = 'var(--text-muted)'; btn.disabled = false;
+                } else if (data.status === 'success') {
+                    currentBonusRotation += 360 * 5;
+                    wheel.style.transform = `rotate(${currentBonusRotation}deg)`;
+                    msg.innerText = 'Крутим...';
+
+                    setTimeout(() => {
+                        msg.innerHTML = `🎁 Ты выиграл <b>+${data.win} F</b>!`;
+                        msg.style.color = 'var(--accent)';
+                        document.getElementById('balance').innerText = data.balance.toLocaleString('ru-RU');
+                        btn.innerText = 'Уже открыто';
+                    }, 4100);
+                }
+            } catch (e) {
+                msg.innerText = 'Ошибка: ' + e.message; msg.style.color = 'var(--danger)'; btn.disabled = false;
+            }
+        }
+
         // --- ПОКУПКА КЕЙСА ---
         async function buyCase(caseType, cost) {
             tg.showPopup({
@@ -421,7 +540,7 @@
                 if (buttonId === 'ok') {
                     try {
                         const data = await apiRequest('/api/shop/buy_case', 'POST', { case_type: caseType, cost: cost });
-                        tg.showAlert(`🎉 Выпал NFT-подарок!\n\n${data.gift} #${data.nft_number}\nКоллекция: ${data.collection}\n\nОн добавлен в твой инвентарь.`);
+                        tg.showAlert(`🎉 Выпал NFT-подарок!\n\n${data.gift} #${data.nft_number}`);
                         loadBalance();
                     } catch (e) { tg.showAlert(e.message); }
                 }
@@ -436,8 +555,6 @@
                 document.getElementById('prof-name').innerText = stats.username;
                 document.getElementById('prof-date').innerText = stats.created_at;
                 document.getElementById('prof-bets').innerText = stats.total_bets;
-                
-                // Красиво выводим фишку в обороте
                 document.getElementById('prof-turnover').innerHTML = stats.total_wagered.toLocaleString('ru-RU') + ' <span class="chip-3d" style="width: 16px; height: 16px; font-size: 9px;"><span>F</span></span>';
                 
                 loadInventory();
@@ -446,9 +563,7 @@
 
         async function loadInventory() {
             const list = document.getElementById('inventory-list');
-            const select = document.getElementById('upgrade-gift-select');
             list.innerHTML = '<div style="text-align: center; color: var(--text-muted);">Загрузка...</div>';
-            select.innerHTML = '<option value="">Выбери подарок...</option>';
             
             try {
                 const gifts = await apiRequest('/api/profile/inventory');
@@ -461,30 +576,25 @@
 
                 gifts.forEach(gift => {
                     const imgHtml = gift.image_name 
-                        ? `<img src="/static/gifts/${gift.image_name}" style="width: 50px; height: 50px; object-fit: contain;">` 
-                        : `<div style="font-size: 30px;">🎁</div>`;
+                        ? `<img src="/static/gifts/${gift.image_name}" style="width: 40px; height: 40px; object-fit: contain;">` 
+                        : `<div style="font-size: 24px;">🎁</div>`;
 
                     const nftTitle = gift.collection 
-                        ? `<div style="font-weight: bold; font-size: 14px;">${gift.gift_name} <span style="color: var(--accent);">#${gift.nft_number}</span></div>
-                           <div style="font-size: 10px; color: var(--text-muted); text-transform: uppercase;">Collection: ${gift.collection}</div>`
+                        ? `<div style="font-weight: bold; font-size: 14px;">${gift.gift_name} <span style="color: var(--accent);">#${gift.nft_number}</span></div>`
                         : `<div style="font-weight: bold; font-size: 14px;">${gift.gift_name}</div>`;
 
                     list.innerHTML += `
-                        <div class="inventory-item" style="padding: 15px; align-items: center;">
-                            <div style="display: flex; align-items: center; gap: 15px;">
-                                <div style="background: rgba(0,0,0,0.3); padding: 5px; border-radius: 12px; border: 1px solid var(--border-color);">
-                                    ${imgHtml}
-                                </div>
-                                <div>${nftTitle}</div>
+                        <div class="inventory-item">
+                            <div style="display: flex; align-items: center; gap: 10px;">
+                                ${imgHtml}
+                                ${nftTitle}
                             </div>
-                            <div style="display: flex; flex-direction: column; gap: 5px;">
-                                <button class="inv-btn" onclick="sellGift(${gift.id}, ${gift.sell_price})">Продать<br>(${gift.sell_price} F)</button>
-                                <button class="inv-btn withdraw" onclick="tg.showAlert('Вывод NFT доступен через админа')">Вывести</button>
+                            <div style="display: flex; gap: 5px;">
+                                <button class="inv-btn" onclick="sellGift(${gift.id}, ${gift.sell_price})">Продать (${gift.sell_price} F)</button>
+                                <button class="inv-btn" style="background: #0088cc; color: #fff;" onclick="tg.showAlert('Вывод доступен через админа')">Вывести</button>
                             </div>
                         </div>
                     `;
-                    
-                    select.innerHTML += `<option value="${gift.id}">${gift.gift_name} #${gift.nft_number} (${gift.sell_price} F)</option>`;
                 });
             } catch (e) { list.innerHTML = '<div style="color: var(--danger);">Ошибка</div>'; }
         }
@@ -507,10 +617,23 @@
         }
 
         // --- АПГРЕЙД ---
+        let currentUpgradeGiftId = null;
+
+        async function loadUpgradeInventory() {
+            try {
+                const gifts = await apiRequest('/api/profile/inventory');
+                if (gifts.length === 0) {
+                    tg.showAlert("У тебя нет подарков для апгрейда!");
+                    return;
+                }
+                currentUpgradeGiftId = gifts[0].id;
+                document.getElementById('upg-box-1').innerHTML = `<img src="/static/gifts/${gifts[0].image_name || ''}" style="width: 50px; height: 50px; object-fit: contain;">`;
+            } catch (e) {}
+        }
+
         async function doUpgrade() {
-            const giftId = document.getElementById('upgrade-gift-select').value;
-            if (!giftId) {
-                tg.showAlert('Выбери подарок из списка!');
+            if (!currentUpgradeGiftId) {
+                tg.showAlert('Выбери подарок!');
                 return;
             }
             tg.showPopup({
@@ -520,9 +643,9 @@
             }, async (buttonId) => {
                 if (buttonId === 'ok') {
                     try {
-                        const data = await apiRequest('/api/upgrade', 'POST', { gift_id: parseInt(giftId), target_cost: 1000 });
+                        const data = await apiRequest('/api/upgrade', 'POST', { gift_id: currentUpgradeGiftId, target_cost: 1000 });
                         tg.showAlert(data.message);
-                        loadProfile();
+                        loadBalance();
                     } catch (e) { tg.showAlert(e.message); }
                 }
             });
@@ -551,7 +674,6 @@
                     
                     addFloorToVisual(1, data.multiplier);
                     document.getElementById('tower-msg').innerText = `Текущий кэф: x${data.multiplier}`;
-                    document.getElementById('tower-msg').style.color = 'var(--text-main)';
                     loadBalance();
                 }
             } catch (e) { tg.showAlert(e.message); }
@@ -566,26 +688,15 @@
                     document.getElementById('tower-msg').innerText = '💥 БАШНЯ ОБРУШИЛАСЬ!';
                     document.getElementById('tower-msg').style.color = 'var(--danger)';
                     
-                    const visualContainer = document.getElementById('tower-visual');
-                    visualContainer.classList.add('tower-crash-effect');
-                    
-                    const floors = visualContainer.querySelectorAll('.floor-block');
+                    const floors = document.querySelectorAll('.floor-block');
                     floors.forEach((floor, index) => {
                         setTimeout(() => {
                             floor.classList.add('crashing');
-                            const randomX = (Math.random() - 0.5) * 100;
-                            floor.style.transform = `translate(${randomX}px, 400px) rotate(${Math.random() * 90}deg)`;
+                            floor.style.transform = `translate(${(Math.random() - 0.5) * 100}px, 400px) rotate(${Math.random() * 90}deg)`;
                         }, index * 50);
                     });
                     
-                    try { const soundWin = document.getElementById('sound-win'); soundWin.volume = 0.5; soundWin.play().catch(e => {}); } catch(e) {}
-                    tg.HapticFeedback.notificationOccurred('error');
-
-                    setTimeout(() => {
-                        resetTower();
-                        visualContainer.classList.remove('tower-crash-effect');
-                    }, 1500);
-                    
+                    setTimeout(() => { resetTower(); }, 1500);
                 } else {
                     towerCurrentLevel = data.next_level;
                     towerPotentialWin = data.potential_win;
@@ -593,7 +704,6 @@
                     addFloorToVisual(towerCurrentLevel, data.multiplier);
                     document.getElementById('tower-msg').innerText = `Текущий кэф: x${data.multiplier}`;
                     document.getElementById('tower-cashout-amount').innerText = towerPotentialWin;
-                    tg.HapticFeedback.impactOccurred('light');
                     document.getElementById('btn-tower-build').disabled = false;
                 }
             } catch (e) { 
@@ -616,8 +726,6 @@
             const visual = document.getElementById('tower-visual');
             const floor = document.createElement('div');
             floor.className = 'floor-block';
-            const hue = Math.floor(Math.random() * 20) + 350;
-            floor.style.background = `linear-gradient(90deg, hsl(${hue}, 80%, 20%), hsl(${hue}, 80%, 50%))`;
             floor.innerText = `x${multiplier}`;
             floor.style.transform = 'scale(0)';
             visual.appendChild(floor);
