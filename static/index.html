@@ -8,13 +8,12 @@
     <script src="https://unpkg.com/@tonconnect/ui@latest/dist/tonconnect-ui.min.js"></script>
     <style>
         :root {
-            /* Серебристо-черная палитра */
             --bg-main: #050505; 
             --bg-panel: #111111;
             --bg-hover: #1a1a1a;
             --silver: #e2e8f0; 
             --silver-glow: rgba(226, 232, 240, 0.3);
-            --accent: #94a3b8; /* Стальной */
+            --accent: #94a3b8;
             --text-main: #f8fafc;
             --text-muted: #64748b;
             --border-color: #334155;
@@ -120,15 +119,13 @@
             border: 1px solid var(--border-color);
             box-shadow: 0 10px 30px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.1);
             
-            /* Плавный переход для эффекта при скролле */
             transition: transform 0.3s ease, opacity 0.3s ease, box-shadow 0.3s ease;
-            opacity: 0.5; /* Неактивные карточки тусклые */
-            transform: scale(0.92); /* И уменьшены */
+            opacity: 0.5;
+            transform: scale(0.92);
         }
         
         .game-card:active { transform: scale(0.88) !important; }
 
-        /* Класс, который добавляется активной карточке через JS */
         .game-card.active-card {
             opacity: 1;
             transform: scale(1);
@@ -136,14 +133,14 @@
             border-color: var(--silver);
         }
 
-        .card-pvp { background: linear-gradient(180deg, #111 0%, #1a1a1a 100%); }
-        .card-slots { background: linear-gradient(180deg, #111 0%, #1a1a1a 100%); }
-        .card-plinko { background: linear-gradient(180deg, #111 0%, #1a1a1a 100%); }
-        .card-wheel { background: linear-gradient(180deg, #111 0%, #1a1a1a 100%); }
-        .card-dice { background: linear-gradient(180deg, #111 0%, #1a1a1a 100%); }
+        .card-pvp { background: linear-gradient(135deg, #2a2a2a 0%, #0a0a0a 100%); }
+        .card-slots { background: linear-gradient(135deg, #2a2a2a 0%, #0a0a0a 100%); }
+        .card-plinko { background: linear-gradient(135deg, #2a2a2a 0%, #0a0a0a 100%); }
+        .card-tower { background: linear-gradient(135deg, #2a2a2a 0%, #0a0a0a 100%); }
+        .card-dice { background: linear-gradient(135deg, #2a2a2a 0%, #0a0a0a 100%); }
 
         .card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; z-index: 2; }
-        .multiplier-badge { background: rgba(255, 255, 255, 0.05); color: var(--silver); padding: 4px 10px; border-radius: 6px; font-weight: 800; font-size: 14px; border: 1px solid var(--border-color); }
+        .multiplier-badge { background: rgba(255, 255, 255, 0.1); color: var(--silver); padding: 4px 10px; border-radius: 6px; font-weight: 800; font-size: 14px; border: 1px solid var(--silver); box-shadow: 0 0 10px var(--silver-glow); }
         .live-badge { background: rgba(0,0,0,0.5); padding: 4px 10px; border-radius: 20px; font-size: 10px; font-weight: 700; letter-spacing: 1px; border: 1px solid rgba(255,255,255,0.1); display: flex; align-items: center; gap: 5px; }
         .live-dot { width: 6px; height: 6px; background: var(--silver); border-radius: 50%; animation: pulse 1.5s infinite; }
         @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.3; } 100% { opacity: 1; } }
@@ -153,9 +150,9 @@
         .card-desc { font-size: 12px; color: var(--text-muted); margin-bottom: 15px; line-height: 1.4; }
         
         .play-btn {
-            width: 100%; background: rgba(255,255,255,0.05); color: var(--text-main); border: 1px solid var(--border-color); border-radius: 12px;
+            width: 100%; background: rgba(255,255,255,0.1); color: var(--text-main); border: 1px solid var(--silver); border-radius: 12px;
             padding: 12px 16px; font-size: 16px; font-weight: 800; cursor: pointer; display: flex; justify-content: space-between; align-items: center;
-            transition: background 0.2s;
+            transition: background 0.2s; box-shadow: 0 0 10px rgba(255,255,255,0.1);
         }
         .play-btn:active { background: var(--silver); color: #000; border-color: var(--silver); }
 
@@ -202,65 +199,20 @@
 
         .glass-panel { background: var(--bg-panel); border: 1px solid var(--border-color); border-radius: 16px; padding: 16px; width: 100%; max-width: 400px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
         
-        /* --- ВЫБОР СТАВКИ --- */
+        /* --- ВВОД СТАВКИ (ПУСТОЕ ОКНО) --- */
         .bet-controls { width: 100%; margin-bottom: 16px; display: flex; flex-direction: column; gap: 8px; background: var(--bg-main); padding: 12px; border-radius: 12px; border: 1px solid var(--border-color); }
-        .bet-row { display: flex; gap: 8px; justify-content: space-between; align-items: center; }
-        .bet-btn-minus, .bet-btn-plus { width: 38px; height: 38px; border-radius: 8px; border: 1px solid var(--border-color); background: var(--bg-hover); color: white; font-size: 18px; font-weight: bold; cursor: pointer; display: flex; justify-content: center; align-items: center; transition: background 0.2s; }
-        .bet-btn-minus:active, .bet-btn-plus:active { background: var(--silver); color: #000; }
-        .bet-display { flex: 1; height: 38px; background: var(--bg-panel); border: 1px solid var(--border-color); border-radius: 8px; display: flex; justify-content: center; align-items: center; font-size: 16px; font-weight: 900; color: var(--silver); gap: 4px; }
-        .quick-bets { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
-        .quick-bets::-webkit-scrollbar { display: none; }
-        .quick-bet-btn { flex: 1; background: rgba(255,255,255,0.03); border: 1px solid var(--border-color); color: var(--text-muted); border-radius: 6px; padding: 6px 0; font-weight: bold; font-size: 12px; cursor: pointer; transition: all 0.2s; }
-        .quick-bet-btn:active { background: var(--silver); color: #000; border-color: var(--silver); }
+        .bet-label { font-size: 11px; color: var(--text-muted); text-transform: uppercase; font-weight: 700; margin-bottom: 4px; }
+        .bet-input-wrap { display: flex; gap: 8px; align-items: center; }
+        .bet-input { flex: 1; height: 38px; background: var(--bg-panel); border: 1px solid var(--border-color); border-radius: 8px; color: var(--silver); font-size: 16px; font-weight: 900; text-align: center; outline: none; padding: 0 8px; }
+        .quick-btn { height: 38px; padding: 0 12px; background: var(--bg-hover); border: 1px solid var(--border-color); border-radius: 8px; color: white; font-weight: bold; cursor: pointer; font-size: 12px; transition: 0.2s; }
+        .quick-btn:active { background: var(--silver); color: #000; border-color: var(--silver); }
 
-        .action-btn { width: 100%; background: var(--silver); color: #000; border: none; padding: 16px; border-radius: 12px; font-size: 16px; font-weight: 900; cursor: pointer; transition: 0.1s; box-shadow: 0 5px 15px var(--silver-glow); }
-        .action-btn:active { transform: scale(0.98); }
-        .action-btn:disabled { background: var(--bg-hover); color: var(--text-muted); box-shadow: none; transform: none; }
-
-        /* --- СЛОТЫ --- */
-        .machine-panel { 
-            background: linear-gradient(135deg, #1a1a1a 0%, #000 100%);
-            border: 2px solid #555; border-radius: 20px;
-            padding: 20px 15px 20px 15px; position: relative;
-            box-shadow: inset 0 0 20px rgba(0,0,0,0.9), 0 15px 30px rgba(0,0,0,0.8);
-        }
-
-        .machine-title { 
-            text-align: center; font-family: 'Impact', sans-serif; font-size: 28px; color: var(--silver); 
-            text-transform: uppercase; letter-spacing: 3px; margin-bottom: 15px;
-            text-shadow: 0 0 10px rgba(255,255,255,0.5);
-        }
-
-        .reels-window { 
-            background: #000; border-radius: 12px; padding: 8px; display: flex; justify-content: space-between; gap: 8px; margin-bottom: 15px; 
-            box-shadow: inset 0 20px 30px rgba(0,0,0,1), inset 0 -20px 30px rgba(0,0,0,1), 0 0 0 2px #333, 0 0 0 4px #666; 
-            height: 110px; overflow: hidden; 
-        }
-        
-        .reel { flex: 1; background: linear-gradient(to right, #ccc 0%, #fff 20%, #fff 80%, #ccc 100%); border-radius: 6px; position: relative; overflow: hidden; box-shadow: inset 0 20px 20px -10px rgba(0,0,0,0.9), inset 0 -20px 20px -10px rgba(0,0,0,0.9); }
-        .reel-strip { display: flex; flex-direction: column; align-items: center; font-size: 50px; line-height: 94px; position: absolute; top: 0; left: 0; width: 100%; text-shadow: 0 4px 4px rgba(0,0,0,0.5), 0 0 10px rgba(255,255,255,0.5); }
-
-        .btn-spin-casino {
-            display: block; margin: 0 auto; background: linear-gradient(to bottom, #ddd, #888); border: 2px solid #fff; color: #000; padding: 12px 40px; border-radius: 50px;
-            font-size: 18px; font-weight: 900; text-transform: uppercase; letter-spacing: 2px; cursor: pointer; position: relative;
-            box-shadow: 0 6px 0 #444, 0 10px 15px rgba(0,0,0,0.5), inset 0 2px 0 rgba(255,255,255,1); transition: all 0.1s ease; text-shadow: 0 1px 1px rgba(255,255,255,0.5);
-        }
-        .btn-spin-casino:active:not(:disabled) { transform: translateY(6px); box-shadow: 0 0px 0 #444, 0 5px 10px rgba(0,0,0,0.4); }
-        .btn-spin-casino:disabled { background: #555; border-color: #777; box-shadow: 0 6px 0 #222; transform: none; cursor: not-allowed; color: #aaa; }
-
-        /* --- 3D КОЛЕСО --- */
-        .wheel-container { position: relative; width: 240px; height: 240px; margin: 0 auto 20px auto; background: linear-gradient(135deg, #333, #000); border-radius: 50%; padding: 8px; box-shadow: 0 15px 30px rgba(0,0,0,0.8); }
-        .wheel { width: 100%; height: 100%; border-radius: 50%; background: #05050f; position: relative; overflow: hidden; transition: transform 4s cubic-bezier(0.1, 0.7, 0.1, 1); box-shadow: inset 0 0 20px rgba(0,0,0,1); }
-        .wheel-inner { width: 100%; height: 100%; position: absolute; border-radius: 50%; }
-        .wheel-center { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 50px; height: 50px; background: radial-gradient(circle, #fff, #aaa, #333); border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 20px; z-index: 5; border: 2px solid #111; color: #000; }
-        .wheel-pointer { position: absolute; top: -15px; left: 50%; transform: translateX(-50%); width: 0; height: 0; border-left: 15px solid transparent; border-right: 15px solid transparent; border-top: 30px solid var(--silver); z-index: 10; filter: drop-shadow(0 4px 4px rgba(0,0,0,0.8)); }
-
-        /* Плинко */
+        /* --- ПЛИНКО --- */
         .plinko-board { position: relative; width: 100%; height: 240px; background: #000; border-radius: 12px; border: 1px solid var(--border-color); overflow: hidden; margin-bottom: 15px; }
         .peg { position: absolute; width: 5px; height: 5px; background: var(--silver); border-radius: 50%; box-shadow: 0 0 5px var(--silver); }
         .ball { position: absolute; width: 12px; height: 12px; background: #fff; border-radius: 50%; box-shadow: 0 0 10px #fff; z-index: 10; transform: scale(0); transition: transform 0.2s; }
         .plinko-buckets { display: flex; justify-content: space-between; padding: 0 5px; }
-        .bucket { flex: 1; text-align: center; background: var(--bg-hover); border-radius: 4px; font-size: 9px; font-weight: bold; padding: 4px 0; margin: 0 1px; }
+        .bucket { flex: 1; text-align: center; background: var(--bg-hover); border-radius: 4px; font-size: 9px; font-weight: bold; padding: 4px 0; margin: 0 1px; transition: 0.2s; }
         .bucket.loss { background: var(--danger); color: white; } 
         .bucket.high { background: var(--silver); color: #000; } 
         .bucket.mid { background: #666; color: #fff; } 
@@ -282,6 +234,18 @@
         .modal-header h2 { margin: 0; font-size: 18px; color: var(--silver); }
         .close-btn { background: none; border: none; color: var(--text-muted); font-size: 22px; cursor: pointer; }
 
+        /* --- МАГАЗИН --- */
+        .shop-rate-box {
+            background: var(--bg-main); border: 1px solid var(--border-color); border-radius: 12px;
+            padding: 15px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center;
+        }
+        .shop-rate-label { font-size: 14px; font-weight: 700; color: var(--silver); }
+        .shop-rate-value { font-size: 16px; font-weight: 900; color: var(--text-main); display: flex; align-items: center; }
+        .shop-input-container { display: flex; gap: 10px; margin-bottom: 15px; }
+        .shop-input { flex: 1; height: 50px; background: var(--bg-main); border: 1px solid var(--border-color); border-radius: 12px; color: var(--silver); font-size: 20px; font-weight: 900; text-align: center; outline: none; padding: 0 10px; }
+        .shop-input-label { text-align: center; font-size: 12px; color: var(--text-muted); margin-bottom: 15px; }
+        .shop-chips-preview { background: var(--bg-main); border: 1px solid var(--border-color); border-radius: 12px; padding: 15px; text-align: center; margin-bottom: 20px; }
+        .shop-chips-value { font-size: 24px; font-weight: 900; color: var(--silver); display: flex; justify-content: center; align-items: center; gap: 8px; }
     </style>
 </head>
 <body>
@@ -334,322 +298,132 @@
 
     <!-- ВЕРТИКАЛЬНЫЙ СПИСОК ИГР -->
     <div class="games-list">
-        
-        <!-- PVP -->
         <div class="game-card card-pvp" onclick="openGame('pvp')">
-            <div class="card-top">
-                <div class="multiplier-badge">x1.9</div>
-                <div class="live-badge">PVP 1v1</div>
-            </div>
-            <div class="card-content">
-                <h1 class="card-title">Дуэль</h1>
-                <p class="card-desc">Сразись с реальным игроком. Победитель забирает 95% банка.</p>
-                <button class="play-btn">
-                    Играть <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M9 18l6-6-6-6"/></svg>
-                </button>
-            </div>
+            <div class="card-top"><div class="multiplier-badge">x1.9</div><div class="live-badge">PVP 1v1</div></div>
+            <div class="card-content"><h1 class="card-title">Дуэль</h1><p class="card-desc">Сразись с реальным игроком.</p><button class="play-btn">Играть <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M9 18l6-6-6-6"/></svg></button></div>
             <div class="bg-decor">⚔️</div>
         </div>
-
-        <!-- СЛОТЫ -->
         <div class="game-card card-slots" onclick="openGame('slots')">
-            <div class="card-top">
-                <div class="multiplier-badge">x1000</div>
-                <div class="live-badge">JACKPOT</div>
-            </div>
-            <div class="card-content">
-                <h1 class="card-title">Слоты</h1>
-                <p class="card-desc">Классические барабаны. Сорви куш.</p>
-                <button class="play-btn">
-                    Играть <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M9 18l6-6-6-6"/></svg>
-                </button>
-            </div>
+            <div class="card-top"><div class="multiplier-badge">x1000</div><div class="live-badge">JACKPOT</div></div>
+            <div class="card-content"><h1 class="card-title">Слоты</h1><p class="card-desc">Классические барабаны.</p><button class="play-btn">Играть <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M9 18l6-6-6-6"/></svg></button></div>
             <div class="bg-decor">🎰</div>
         </div>
-
-        <!-- ПЛИНКО -->
         <div class="game-card card-plinko" onclick="openGame('plinko')">
-            <div class="card-top">
-                <div class="multiplier-badge">x100</div>
-                <div class="live-badge">ХИТ</div>
-            </div>
-            <div class="card-content">
-                <h1 class="card-title">Плинко</h1>
-                <p class="card-desc">Бросай шарик и следи за каскадом.</p>
-                <button class="play-btn">
-                    Играть <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M9 18l6-6-6-6"/></svg>
-                </button>
-            </div>
+            <div class="card-top"><div class="multiplier-badge">x100</div><div class="live-badge">ХИТ</div></div>
+            <div class="card-content"><h1 class="card-title">Plinco</h1><p class="card-desc">Бросай шарик и следи за каскадом.</p><button class="play-btn">Играть <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M9 18l6-6-6-6"/></svg></button></div>
             <div class="bg-decor">🟡</div>
         </div>
-
-        <!-- КОЛЕСО -->
-        <div class="game-card card-wheel" onclick="openGame('wheel')">
-            <div class="card-top">
-                <div class="multiplier-badge">x50</div>
-                <div class="live-badge">БЫСТРО</div>
-            </div>
-            <div class="card-content">
-                <h1 class="card-title">Колесо</h1>
-                <p class="card-desc">Крути и забирай крупные призы.</p>
-                <button class="play-btn">
-                    Играть <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M9 18l6-6-6-6"/></svg>
-                </button>
-            </div>
-            <div class="bg-decor">🎡</div>
+        <div class="game-card card-tower" onclick="openGame('tower')">
+            <div class="card-top"><div class="multiplier-badge">x10+</div><div class="live-badge">РИСК</div></div>
+            <div class="card-content"><h1 class="card-title">Tower Rush</h1><p class="card-desc">Строй башню и забирай выигрыш.</p><button class="play-btn">Играть <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M9 18l6-6-6-6"/></svg></button></div>
+            <div class="bg-decor">🏗️</div>
         </div>
-
-        <!-- КОСТИ -->
         <div class="game-card card-dice" onclick="openGame('dice')">
-            <div class="card-top">
-                <div class="multiplier-badge">x2</div>
-                <div class="live-badge">50/50</div>
-            </div>
-            <div class="card-content">
-                <h1 class="card-title">Кости</h1>
-                <p class="card-desc">Угадай, выпадет больше или меньше.</p>
-                <button class="play-btn">
-                    Играть <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M9 18l6-6-6-6"/></svg>
-                </button>
-            </div>
+            <div class="card-top"><div class="multiplier-badge">x2</div><div class="live-badge">50/50</div></div>
+            <div class="card-content"><h1 class="card-title">Кости</h1><p class="card-desc">Угадай, выпадет больше или меньше.</p><button class="play-btn">Играть <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M9 18l6-6-6-6"/></svg></button></div>
             <div class="bg-decor">🎲</div>
         </div>
-
     </div>
 
     <!-- НИЖНЕЕ МЕНЮ -->
     <nav class="bottom-nav">
-        <div class="nav-item active" onclick="window.scrollTo(0,0); tg.HapticFeedback.impactOccurred('light');">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
-        </div>
-        <div class="nav-item" onclick="openTasks()">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>
-        </div>
-        <div class="nav-item" onclick="openTop()">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 21h8M12 17v4M7 4h10M17 4v8a5 5 0 01-10 0V4"/></svg>
-        </div>
-        <div class="nav-item" onclick="openRef()">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg>
-        </div>
+        <div class="nav-item active" onclick="window.scrollTo(0,0); tg.HapticFeedback.impactOccurred('light');"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg></div>
+        <div class="nav-item" onclick="openTasks()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg></div>
+        <div class="nav-item" onclick="openTop()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 21h8M12 17v4M7 4h10M17 4v8a5 5 0 01-10 0V4"/></svg></div>
+        <div class="nav-item" onclick="openRef()"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/></svg></div>
         <div class="profile-avatar" onclick="openProfile()">R</div>
     </nav>
 
-
-    <!-- ========================================== -->
     <!-- ЭКРАНЫ ИГР -->
-    <!-- ========================================== -->
-
-    <!-- PVP -->
     <div id="screen-pvp" class="game-screen">
-        <div class="game-header">
-            <button class="back-btn" onclick="closeGame('pvp')">✕</button>
-            <h2>Дуэль (PvP)</h2>
-        </div>
+        <div class="game-header"><button class="back-btn" onclick="closeGame('pvp')">✕</button><h2>Дуэль (PvP)</h2></div>
         <div class="game-body">
             <div class="glass-panel" style="text-align: center; position: relative;">
-                
                 <div id="pvp-wait-screen" style="display: none; flex-direction: column; align-items: center; padding: 30px 0;">
                     <div class="spinner"></div>
                     <h3 style="margin: 0 0 10px 0; font-size: 16px;">Поиск соперника...</h3>
                     <p style="color: var(--text-muted); font-size: 13px;">Ставка: <span id="pvp-wait-bet">0</span> <span class="chip-3d">F</span></p>
                     <button class="action-btn" style="background: var(--bg-hover); color: white; margin-top: 15px; font-size: 13px; padding: 8px;" onclick="cancelPvp()">Отменить</button>
                 </div>
-
                 <div id="pvp-play-screen" style="display: none; padding: 20px 0;">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
-                        <div style="text-align: center; width: 40%;">
-                            <div style="font-size: 30px; margin-bottom: 5px;">👤</div>
-                            <div style="font-size: 12px; color: var(--text-muted);">Ты</div>
-                        </div>
+                        <div style="text-align: center; width: 40%;"><div style="font-size: 30px; margin-bottom: 5px;">👤</div><div style="font-size: 12px; color: var(--text-muted);">Ты</div></div>
                         <div style="font-size: 24px; font-weight: 900; color: var(--silver);">VS</div>
-                        <div style="text-align: center; width: 40%;">
-                            <div style="font-size: 30px; margin-bottom: 5px;">👥</div>
-                            <div style="font-size: 12px; color: var(--text-muted);">Соперник</div>
-                        </div>
+                        <div style="text-align: center; width: 40%;"><div style="font-size: 30px; margin-bottom: 5px;">👥</div><div style="font-size: 12px; color: var(--text-muted);">Соперник</div></div>
                     </div>
-                    
-                    <div style="width: 100%; height: 8px; background: #333; border-radius: 4px; overflow: hidden; position: relative; margin-bottom: 15px;">
-                        <div id="pvp-slider" style="width: 16px; height: 100%; background: var(--silver); position: absolute; left: 0; transition: left 3s cubic-bezier(0.1, 0.7, 0.1, 1); box-shadow: 0 0 10px var(--silver);"></div>
-                    </div>
-                    
+                    <div style="width: 100%; height: 8px; background: #333; border-radius: 4px; overflow: hidden; position: relative; margin-bottom: 15px;"><div id="pvp-slider" style="width: 16px; height: 100%; background: var(--silver); position: absolute; left: 0; transition: left 3s cubic-bezier(0.1, 0.7, 0.1, 1); box-shadow: 0 0 10px var(--silver);"></div></div>
                     <div id="pvp-result-text" style="font-size: 18px; font-weight: 900; min-height: 25px;">Определяем победителя...</div>
                 </div>
-
                 <div id="pvp-create-screen">
                     <div style="font-size: 40px; margin-bottom: 15px;">⚔️</div>
                     <h3 style="margin: 0 0 10px 0; font-size: 16px;">Найти соперника</h3>
-                    
-                    <div class="bet-controls">
-                        <div class="bet-row">
-                            <button class="bet-btn-minus" onclick="changeBet('pvp', -100)">-</button>
-                            <div class="bet-display"><span id="display-pvp">100</span> <span class="chip-3d">F</span></div>
-                            <button class="bet-btn-plus" onclick="changeBet('pvp', 100)">+</button>
-                        </div>
-                        <div class="quick-bets">
-                            <button class="quick-bet-btn" onclick="setBet('pvp', 100)">Min</button>
-                            <button class="quick-bet-btn" onclick="setBet('pvp', 500)">500</button>
-                            <button class="quick-bet-btn" onclick="setBet('pvp', 1000)">1K</button>
-                            <button class="quick-bet-btn" onclick="setBet('pvp', 5000)">5K</button>
-                            <button class="quick-bet-btn" onclick="setBet('pvp', 10000)">Max</button>
-                        </div>
-                    </div>
-                    
+                    <div class="bet-controls"><div class="bet-label">Ваша ставка</div><div class="bet-input-wrap"><input type="number" class="bet-input" id="input-pvp" value="100" min="10" max="10000"><button class="quick-btn" onclick="setMaxBet('pvp')">MAX</button></div></div>
                     <button class="action-btn" onclick="createPvp()">Найти игру</button>
                 </div>
-
             </div>
         </div>
     </div>
 
-    <!-- СЛОТЫ -->
     <div id="screen-slots" class="game-screen">
-        <div class="game-header">
-            <button class="back-btn" onclick="closeGame('slots')">✕</button>
-            <h2>Слоты</h2>
-        </div>
+        <div class="game-header"><button class="back-btn" onclick="closeGame('slots')">✕</button><h2>Слоты</h2></div>
         <div class="game-body">
             <div class="glass-panel machine-panel">
                 <div class="machine-title">JACKPOT</div>
-                <div class="reels-window">
-                    <div class="reel" id="reel0"><div class="reel-strip" id="strip0"></div></div>
-                    <div class="reel" id="reel1"><div class="reel-strip" id="strip1"></div></div>
-                    <div class="reel" id="reel2"><div class="reel-strip" id="strip2"></div></div>
-                </div>
+                <div class="reels-window"><div class="reel" id="reel0"><div class="reel-strip" id="strip0"></div></div><div class="reel" id="reel1"><div class="reel-strip" id="strip1"></div></div><div class="reel" id="reel2"><div class="reel-strip" id="strip2"></div></div></div>
                 <div class="msg" id="msg-slots" style="text-align: center; margin-bottom: 15px; font-weight: bold; font-size: 16px; min-height: 20px;"></div>
-                
-                <div class="bet-controls">
-                    <div class="bet-row">
-                        <button class="bet-btn-minus" onclick="changeBet('slots', -100)">-</button>
-                        <div class="bet-display"><span id="display-slots">100</span> <span class="chip-3d">F</span></div>
-                        <button class="bet-btn-plus" onclick="changeBet('slots', 100)">+</button>
-                    </div>
-                    <div class="quick-bets">
-                        <button class="quick-bet-btn" onclick="setBet('slots', 100)">Min</button>
-                        <button class="quick-bet-btn" onclick="setBet('slots', 500)">500</button>
-                        <button class="quick-bet-btn" onclick="setBet('slots', 1000)">1K</button>
-                        <button class="quick-bet-btn" onclick="setBet('slots', 5000)">5K</button>
-                        <button class="quick-bet-btn" onclick="setBet('slots', 10000)">Max</button>
-                    </div>
-                </div>
-                
+                <div class="bet-controls"><div class="bet-label">Ставка</div><div class="bet-input-wrap"><input type="number" class="bet-input" id="input-slots" value="100" min="10" max="10000"><button class="quick-btn" onclick="setMaxBet('slots')">MAX</button></div></div>
                 <button class="btn-spin-casino" id="btn-slots" onclick="playSlots()">SPIN</button>
             </div>
         </div>
     </div>
 
-    <!-- ПЛИНКО -->
     <div id="screen-plinko" class="game-screen">
-        <div class="game-header">
-            <button class="back-btn" onclick="closeGame('plinko')">✕</button>
-            <h2>Плинко</h2>
-        </div>
+        <div class="game-header"><button class="back-btn" onclick="closeGame('plinko')">✕</button><h2>Plinco</h2></div>
         <div class="game-body">
             <div class="glass-panel">
+                <div style="display: flex; gap: 10px; margin-bottom: 15px;">
+                    <button class="quick-btn" style="flex: 1; background: var(--silver); color: #000; border-color: var(--silver);" onclick="setPlinkoDifficulty('easy')">Easy</button>
+                    <button class="quick-btn" style="flex: 1;" onclick="setPlinkoDifficulty('medium')">Medium</button>
+                    <button class="quick-btn" style="flex: 1;" onclick="setPlinkoDifficulty('hard')">Hard</button>
+                </div>
                 <div class="plinko-board" id="plinko-board"></div>
-                
-                <div class="plinko-buckets">
-                    <div class="bucket loss">-2.5x</div>
-                    <div class="bucket loss">-1.2x</div>
-                    <div class="bucket">0.5x</div>
-                    <div class="bucket mid">1.5x</div>
-                    <div class="bucket high">5x</div>
-                    <div class="bucket mid">1.5x</div>
-                    <div class="bucket">0.5x</div>
-                    <div class="bucket loss">-1.2x</div>
-                    <div class="bucket loss">-2.5x</div>
-                </div>
-                
+                <div class="plinko-buckets" id="plinko-buckets"></div>
                 <div class="msg" id="msg-plinko" style="text-align: center; margin-top: 15px; font-weight: bold; font-size: 16px; min-height: 20px;"></div>
-                
-                <div class="bet-controls" style="margin-top: 15px;">
-                    <div class="bet-row">
-                        <button class="bet-btn-minus" onclick="changeBet('plinko', -100)">-</button>
-                        <div class="bet-display"><span id="display-plinko">100</span> <span class="chip-3d">F</span></div>
-                        <button class="bet-btn-plus" onclick="changeBet('plinko', 100)">+</button>
-                    </div>
-                    <div class="quick-bets">
-                        <button class="quick-bet-btn" onclick="setBet('plinko', 100)">Min</button>
-                        <button class="quick-bet-btn" onclick="setBet('plinko', 500)">500</button>
-                        <button class="quick-bet-btn" onclick="setBet('plinko', 1000)">1K</button>
-                        <button class="quick-bet-btn" onclick="setBet('plinko', 5000)">5K</button>
-                        <button class="quick-bet-btn" onclick="setBet('plinko', 10000)">Max</button>
-                    </div>
-                </div>
+                <div class="bet-controls" style="margin-top: 15px;"><div class="bet-label">Ставка</div><div class="bet-input-wrap"><input type="number" class="bet-input" id="input-plinko" value="100" min="10" max="10000"><button class="quick-btn" onclick="setMaxBet('plinko')">MAX</button></div></div>
                 <button class="action-btn" id="btn-plinko" onclick="playPlinko()">Бросить</button>
             </div>
         </div>
     </div>
 
-    <!-- КОЛЕСО -->
-    <div id="screen-wheel" class="game-screen">
-        <div class="game-header">
-            <button class="back-btn" onclick="closeGame('wheel')">✕</button>
-            <h2>Колесо</h2>
-        </div>
+    <div id="screen-tower" class="game-screen">
+        <div class="game-header"><button class="back-btn" onclick="closeGame('tower')">✕</button><h2>Tower Rush</h2></div>
         <div class="game-body">
             <div class="glass-panel">
-                <div class="wheel-container">
-                    <div class="wheel" id="wheel">
-                        <div class="wheel-inner" id="wheel-inner"></div>
-                        <div class="wheel-center">🎯</div>
-                    </div>
-                    <div class="wheel-pointer"></div>
+                <div class="tower-container" id="tower-container"></div>
+                <div class="msg" id="msg-tower" style="text-align: center; margin-bottom: 15px; font-weight: bold; font-size: 16px; min-height: 20px;">Сделай ставку, чтобы начать</div>
+                <div class="bet-controls" id="tower-bet-controls"><div class="bet-label">Ставка</div><div class="bet-input-wrap"><input type="number" class="bet-input" id="input-tower" value="100" min="10" max="10000"><button class="quick-btn" onclick="setMaxBet('tower')">MAX</button></div></div>
+                <button class="action-btn" id="btn-tower-start" onclick="startTower()">Сделать ставку</button>
+                <div id="tower-ingame-controls" style="display: none; gap: 10px; width: 100%;">
+                    <button class="action-btn" style="background: var(--success); color: #fff; flex: 1;" onclick="buildTowerFloor()">Построить этаж</button>
+                    <button class="action-btn" style="background: var(--gold); color: #000; flex: 1;" onclick="cashoutTower()">Забрать <span id="tower-cashout-amount">0</span> <span class="chip-3d" style="width: 14px; height: 14px; font-size: 9px;">F</span></button>
                 </div>
-                <div class="msg" id="msg-wheel" style="text-align: center; margin-bottom: 15px; font-weight: bold; font-size: 16px; min-height: 20px;"></div>
-                
-                <div class="bet-controls">
-                    <div class="bet-row">
-                        <button class="bet-btn-minus" onclick="changeBet('wheel', -100)">-</button>
-                        <div class="bet-display"><span id="display-wheel">100</span> <span class="chip-3d">F</span></div>
-                        <button class="bet-btn-plus" onclick="changeBet('wheel', 100)">+</button>
-                    </div>
-                    <div class="quick-bets">
-                        <button class="quick-bet-btn" onclick="setBet('wheel', 100)">Min</button>
-                        <button class="quick-bet-btn" onclick="setBet('wheel', 500)">500</button>
-                        <button class="quick-bet-btn" onclick="setBet('wheel', 1000)">1K</button>
-                        <button class="quick-bet-btn" onclick="setBet('wheel', 5000)">5K</button>
-                        <button class="quick-bet-btn" onclick="setBet('wheel', 10000)">Max</button>
-                    </div>
-                </div>
-                <button class="action-btn" id="btn-wheel" onclick="playWheel()">Крутить</button>
             </div>
         </div>
     </div>
 
-    <!-- КОСТИ -->
     <div id="screen-dice" class="game-screen">
-        <div class="game-header">
-            <button class="back-btn" onclick="closeGame('dice')">✕</button>
-            <h2>Кости</h2>
-        </div>
+        <div class="game-header"><button class="back-btn" onclick="closeGame('dice')">✕</button><h2>Кости</h2></div>
         <div class="game-body">
             <div class="glass-panel">
-                <div class="dice-container" id="dice-container">
-                    <div class="dice" id="dice1">⚀</div>
-                    <div class="dice" id="dice2">⚀</div>
-                </div>
+                <div class="dice-container"><div class="dice" id="dice1">⚀</div><div class="dice" id="dice2">⚀</div></div>
                 <div class="msg" id="msg-dice" style="text-align: center; margin-bottom: 15px; font-weight: bold; font-size: 16px; min-height: 20px;">Нужно больше 50</div>
-
-                <div class="bet-controls">
-                    <div class="bet-row">
-                        <button class="bet-btn-minus" onclick="changeBet('dice', -100)">-</button>
-                        <div class="bet-display"><span id="display-dice">100</span> <span class="chip-3d">F</span></div>
-                        <button class="bet-btn-plus" onclick="changeBet('dice', 100)">+</button>
-                    </div>
-                    <div class="quick-bets">
-                        <button class="quick-bet-btn" onclick="setBet('dice', 100)">Min</button>
-                        <button class="quick-bet-btn" onclick="setBet('dice', 500)">500</button>
-                        <button class="quick-bet-btn" onclick="setBet('dice', 1000)">1K</button>
-                        <button class="quick-bet-btn" onclick="setBet('dice', 5000)">5K</button>
-                        <button class="quick-bet-btn" onclick="setBet('dice', 10000)">Max</button>
-                    </div>
-                </div>
+                <div class="bet-controls"><div class="bet-label">Ставка</div><div class="bet-input-wrap"><input type="number" class="bet-input" id="input-dice" value="100" min="10" max="10000"><button class="quick-btn" onclick="setMaxBet('dice')">MAX</button></div></div>
                 <button class="action-btn" id="btn-dice" onclick="playDice()">Бросить</button>
             </div>
         </div>
     </div>
 
-    <!-- МАГАЗИН -->
+    <!-- МАГАЗИН (ПОПОЛНЕНИЕ) -->
     <div id="shop-modal" class="modal">
         <div class="modal-content">
             <div class="modal-header">
@@ -657,39 +431,42 @@
                 <button onclick="closeShop()" class="close-btn">✕</button>
             </div>
             
-            <div class="bet-controls" style="background: transparent; border: none; padding: 0;">
-                <div class="bet-label">Сумма (100 - 100 000)</div>
-                <input type="range" class="range-slider" id="slider-shop" min="100" max="100000" value="1000" step="100">
-                <div class="bet-input-wrap">
-                    <input type="number" class="bet-input" id="input-shop" min="100" max="100000" value="1000">
-                    <button class="quick-btn" onclick="setMaxShop()">MAX</button>
+            <div style="text-align: center; margin-bottom: 20px;">
+                <div style="font-size: 16px; font-weight: 700; color: var(--silver); margin-bottom: 10px;">Stars ⭐</div>
+                <div class="shop-input-container">
+                    <input type="number" id="input-stars" class="shop-input" value="50" min="1" max="10000">
                 </div>
-                <div style="margin-top: 15px; font-size: 16px; font-weight: bold; color: var(--silver); text-align: center;">
-                    К оплате: <span id="shop-stars-cost">50</span> ⭐
+                <div class="shop-input-label">Введите количество звезд</div>
+            </div>
+
+            <div class="shop-chips-preview">
+                <div class="shop-input-label" style="margin-bottom: 5px;">Вы получите</div>
+                <div class="shop-chips-value">
+                    <span id="preview-chips">1000</span> <span class="chip-3d">F</span>
                 </div>
             </div>
-            <button onclick="buyCustomStars()" class="action-btn" style="margin-top: 15px;">
-                Купить за Stars
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px;">
+                <button class="quick-btn" onclick="setShopStars(50)">50 ⭐</button>
+                <button class="quick-btn" onclick="setShopStars(100)">100 ⭐</button>
+                <button class="quick-btn" onclick="setShopStars(500)">500 ⭐</button>
+                <button class="quick-btn" onclick="setShopStars(1000)">1000 ⭐</button>
+            </div>
+
+            <button onclick="buyCustomStars()" class="action-btn" style="padding: 18px;">
+                Пополнить
             </button>
         </div>
     </div>
 
-    <!-- ОКНО БОКСА (БЕСПЛАТНОЕ КОЛЕСО) -->
+    <!-- ОКНО БОКСА -->
     <div id="box-modal" class="modal">
         <div class="modal-content" style="text-align: center;">
-            <div class="modal-header">
-                <h2>Бесплатное колесо 🎡</h2>
-                <button onclick="closeBox()" class="close-btn">✕</button>
-            </div>
-            
+            <div class="modal-header"><h2>Бесплатное колесо 🎡</h2><button onclick="closeBox()" class="close-btn">✕</button></div>
             <div class="wheel-container" style="width: 200px; height: 200px; margin: 20px auto;">
-                <div class="wheel" id="bonus-wheel">
-                    <div class="wheel-inner" id="bonus-wheel-inner"></div>
-                    <div class="wheel-center" style="width: 40px; height: 40px; font-size: 16px;">🎁</div>
-                </div>
+                <div class="wheel" id="bonus-wheel"><div class="wheel-inner" id="bonus-wheel-inner"></div><div class="wheel-center" style="width: 40px; height: 40px; font-size: 16px;">🎁</div></div>
                 <div class="wheel-pointer"></div>
             </div>
-
             <div id="box-msg" style="font-size: 16px; margin-bottom: 20px; color: var(--text-muted);">Подпишись на канал и крути колесо удачи!</div>
             <button id="btn-subscribe" onclick="window.open('https://t.me/Fortunabot_news', '_blank')" class="action-btn" style="background: #2481cc; margin-bottom: 10px;">📢 Подписаться на канал</button>
             <button id="btn-claim" onclick="claimBox()" class="action-btn">🎡 Крутить</button>
@@ -699,19 +476,10 @@
     <!-- ОКНО РЕФЕРАЛКИ -->
     <div id="ref-modal" class="modal">
         <div class="modal-content" style="text-align: center;">
-            <div class="modal-header">
-                <h2>Профиль / Друзья</h2>
-                <button onclick="closeRef()" class="close-btn">✕</button>
-            </div>
+            <div class="modal-header"><h2>Профиль / Друзья</h2><button onclick="closeRef()" class="close-btn">✕</button></div>
             <div style="font-size: 50px; margin: 20px 0;">👤</div>
-            <div style="font-size: 15px; margin-bottom: 20px; color: var(--text-muted);">
-                Приглашай друзей и получай <b>10%</b> от их пополнений!
-            </div>
-            
-            <div style="background: var(--bg-main); padding: 12px; border-radius: 8px; border: 1px solid var(--border-color); margin-bottom: 20px; word-break: break-all; font-family: monospace;">
-                <span id="ref-link-text">Загрузка...</span>
-            </div>
-
+            <div style="font-size: 15px; margin-bottom: 20px; color: var(--text-muted);">Приглашай друзей и получай <b>10%</b> от их пополнений!</div>
+            <div style="background: var(--bg-main); padding: 12px; border-radius: 8px; border: 1px solid var(--border-color); margin-bottom: 20px; word-break: break-all; font-family: monospace;"><span id="ref-link-text">Загрузка...</span></div>
             <button onclick="copyRef()" class="action-btn" style="margin-bottom: 10px;">Скопировать</button>
             <button onclick="shareRef()" class="action-btn" style="background: #2481cc;">Поделиться</button>
         </div>
@@ -720,66 +488,33 @@
     <!-- ОКНО ТОПА -->
     <div id="top-modal" class="modal">
         <div class="modal-content">
-            <div class="modal-header">
-                <h2>Топ игроков 🏆</h2>
-                <button onclick="closeTop()" class="close-btn">✕</button>
-            </div>
-            <div id="top-list" style="display: flex; flex-direction: column; gap: 10px;">
-                <div style="text-align: center; color: var(--text-muted);">Загрузка...</div>
-            </div>
+            <div class="modal-header"><h2>Топ игроков 🏆</h2><button onclick="closeTop()" class="close-btn">✕</button></div>
+            <div id="top-list" style="display: flex; flex-direction: column; gap: 10px;"><div style="text-align: center; color: var(--text-muted);">Загрузка...</div></div>
         </div>
     </div>
 
     <!-- ОКНО ЗАДАНИЙ -->
     <div id="tasks-modal" class="modal">
         <div class="modal-content">
-            <div class="modal-header">
-                <h2>Задания 📋</h2>
-                <button onclick="closeTasks()" class="close-btn">✕</button>
-            </div>
-            <div id="tasks-list" style="display: flex; flex-direction: column; gap: 12px; max-height: 60vh; overflow-y: auto;">
-                <div style="text-align: center; color: var(--text-muted);">Загрузка...</div>
-            </div>
+            <div class="modal-header"><h2>Задания 📋</h2><button onclick="closeTasks()" class="close-btn">✕</button></div>
+            <div id="tasks-list" style="display: flex; flex-direction: column; gap: 12px; max-height: 60vh; overflow-y: auto;"><div style="text-align: center; color: var(--text-muted);">Загрузка...</div></div>
         </div>
     </div>
 
     <!-- ОКНО ПРОФИЛЯ -->
     <div id="profile-modal" class="modal">
         <div class="modal-content">
-            <div class="modal-header">
-                <h2>Профиль</h2>
-                <button onclick="closeProfile()" class="close-btn">✕</button>
-            </div>
-            
+            <div class="modal-header"><h2>Профиль</h2><button onclick="closeProfile()" class="close-btn">✕</button></div>
             <div style="display: flex; align-items: center; gap: 15px; margin-bottom: 20px;">
-                <div style="width: 60px; height: 60px; border-radius: 50%; background: linear-gradient(45deg, #333, #94a3b8); display: flex; justify-content: center; align-items: center; font-size: 24px; font-weight: bold; color: #fff;">
-                    <span id="profile-avatar-letter">R</span>
-                </div>
-                <div>
-                    <div style="font-size: 20px; font-weight: 900; color: var(--silver);" id="profile-username">Загрузка...</div>
-                    <div style="font-size: 12px; color: var(--text-muted);">С нами с <span id="profile-created">...</span></div>
-                </div>
+                <div style="width: 60px; height: 60px; border-radius: 50%; background: linear-gradient(45deg, #333, #94a3b8); display: flex; justify-content: center; align-items: center; font-size: 24px; font-weight: bold; color: #fff;"><span id="profile-avatar-letter">R</span></div>
+                <div><div style="font-size: 20px; font-weight: 900; color: var(--silver);" id="profile-username">Загрузка...</div><div style="font-size: 12px; color: var(--text-muted);">С нами с <span id="profile-created">...</span></div></div>
             </div>
-
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px;">
-                <div style="background: var(--bg-main); padding: 15px; border-radius: 12px; border: 1px solid var(--border-color); text-align: center;">
-                    <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 5px;">Всего ставок</div>
-                    <div style="font-size: 18px; font-weight: bold;" id="profile-total-bets">0</div>
-                </div>
-                <div style="background: var(--bg-main); padding: 15px; border-radius: 12px; border: 1px solid var(--border-color); text-align: center;">
-                    <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 5px;">Оборот</div>
-                    <div style="font-size: 18px; font-weight: bold; color: var(--silver);" id="profile-wagered">0</div>
-                </div>
-                <div style="background: var(--bg-main); padding: 15px; border-radius: 12px; border: 1px solid var(--border-color); text-align: center;">
-                    <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 5px;">Выиграно</div>
-                    <div style="font-size: 18px; font-weight: bold; color: #fff;" id="profile-won">0</div>
-                </div>
-                <div style="background: var(--bg-main); padding: 15px; border-radius: 12px; border: 1px solid var(--border-color); text-align: center;">
-                    <div style="font-size: 12px; color: var(--text-muted); margin-bottom: 5px;">Баланс</div>
-                    <div style="font-size: 18px; font-weight: bold; color: var(--silver); display: flex; justify-content: center; align-items: center;" id="profile-balance">0 <span class="chip-3d">F</span></div>
-                </div>
+                <div style="background: var(--bg-main); padding: 15px; border-radius: 12px; border: 1px solid var(--border-color); text-align: center;"><div style="font-size: 12px; color: var(--text-muted); margin-bottom: 5px;">Всего ставок</div><div style="font-size: 18px; font-weight: bold;" id="profile-total-bets">0</div></div>
+                <div style="background: var(--bg-main); padding: 15px; border-radius: 12px; border: 1px solid var(--border-color); text-align: center;"><div style="font-size: 12px; color: var(--text-muted); margin-bottom: 5px;">Оборот</div><div style="font-size: 18px; font-weight: bold; color: var(--silver);" id="profile-wagered">0</div></div>
+                <div style="background: var(--bg-main); padding: 15px; border-radius: 12px; border: 1px solid var(--border-color); text-align: center;"><div style="font-size: 12px; color: var(--text-muted); margin-bottom: 5px;">Выиграно</div><div style="font-size: 18px; font-weight: bold; color: #fff;" id="profile-won">0</div></div>
+                <div style="background: var(--bg-main); padding: 15px; border-radius: 12px; border: 1px solid var(--border-color); text-align: center;"><div style="font-size: 12px; color: var(--text-muted); margin-bottom: 5px;">Баланс</div><div style="font-size: 18px; font-weight: bold; color: var(--silver); display: flex; justify-content: center; align-items: center;" id="profile-balance">0 <span class="chip-3d">F</span></div></div>
             </div>
-
             <div style="background: rgba(255, 255, 255, 0.05); border: 1px solid var(--border-color); padding: 15px; border-radius: 12px; text-align: center; margin-bottom: 15px;">
                 <div style="font-size: 14px; margin-bottom: 10px;">Приглашай друзей и получай <b>10%</b> от их пополнений!</div>
                 <button onclick="closeProfile(); openRef();" class="action-btn" style="background: var(--silver); color: #000; padding: 12px; font-size: 14px;">Пригласить друга 👥</button>
@@ -787,36 +522,17 @@
         </div>
     </div>
 
-    <!-- АДМИН ПАНЕЛЬ (Скрытая) -->
+    <!-- АДМИН ПАНЕЛЬ -->
     <div id="admin-panel" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--bg-main); z-index: 99999; overflow-y: auto; padding: 20px;">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
-            <h2 style="margin: 0; color: var(--silver);">Админ-панель</h2>
-            <button onclick="document.getElementById('admin-panel').style.display='none'" class="quick-btn">Закрыть</button>
-        </div>
-
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;"><h2 style="margin: 0; color: var(--silver);">Админ-панель</h2><button onclick="document.getElementById('admin-panel').style.display='none'" class="quick-btn">Закрыть</button></div>
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px;">
-            <div style="background: var(--bg-panel); padding: 15px; border-radius: 12px;">
-                <div style="font-size: 12px; color: var(--text-muted);">Всего игроков</div>
-                <div style="font-size: 24px; font-weight: bold;" id="adm-users">0</div>
-            </div>
-            <div style="background: var(--bg-panel); padding: 15px; border-radius: 12px;">
-                <div style="font-size: 12px; color: var(--text-muted);">Всего ставок</div>
-                <div style="font-size: 24px; font-weight: bold;" id="adm-bets">0</div>
-            </div>
-            <div style="background: var(--bg-panel); padding: 15px; border-radius: 12px;">
-                <div style="font-size: 12px; color: var(--text-muted);">Оборот</div>
-                <div style="font-size: 20px; font-weight: bold; display: flex; align-items: center;" id="adm-turnover">0</div>
-            </div>
-            <div style="background: var(--bg-panel); padding: 15px; border-radius: 12px;">
-                <div style="font-size: 12px; color: var(--text-muted);">Куплено Stars</div>
-                <div style="font-size: 20px; font-weight: bold; color: var(--silver); display: flex; align-items: center;" id="adm-stars">0</div>
-            </div>
+            <div style="background: var(--bg-panel); padding: 15px; border-radius: 12px;"><div style="font-size: 12px; color: var(--text-muted);">Всего игроков</div><div style="font-size: 24px; font-weight: bold;" id="adm-users">0</div></div>
+            <div style="background: var(--bg-panel); padding: 15px; border-radius: 12px;"><div style="font-size: 12px; color: var(--text-muted);">Всего ставок</div><div style="font-size: 24px; font-weight: bold;" id="adm-bets">0</div></div>
+            <div style="background: var(--bg-panel); padding: 15px; border-radius: 12px;"><div style="font-size: 12px; color: var(--text-muted);">Оборот</div><div style="font-size: 20px; font-weight: bold; display: flex; align-items: center;" id="adm-turnover">0</div></div>
+            <div style="background: var(--bg-panel); padding: 15px; border-radius: 12px;"><div style="font-size: 12px; color: var(--text-muted);">Куплено Stars</div><div style="font-size: 20px; font-weight: bold; color: var(--silver); display: flex; align-items: center;" id="adm-stars">0</div></div>
         </div>
-
         <h3 style="margin-bottom: 10px; color: var(--silver);">Управление игроками</h3>
-        <div id="adm-user-list" style="display: flex; flex-direction: column; gap: 10px;">
-            <!-- Список юзеров -->
-        </div>
+        <div id="adm-user-list" style="display: flex; flex-direction: column; gap: 10px;"></div>
     </div>
 
     <script>
@@ -826,7 +542,7 @@
 
         const initData = tg.initData; 
         const symbols = ['🍒', '🍋', '🔔', '💎', '7️⃣', '🃏'];
-        const STAR_RATE = 0.05;
+        const STAR_RATE = 20; // 1 звезда = 20 фишек
 
         // --- TON CONNECT ---
         const tonConnectUI = new TON_CONNECT_UI.TonConnectUI({
@@ -835,103 +551,97 @@
         });
 
         tonConnectUI.onStatusChange(wallet => {
-            if (wallet) {
-                console.log("Кошелек подключен:", wallet.account.address);
-                tg.HapticFeedback.notificationOccurred('success');
-            } else {
-                console.log("Кошелек отключен");
-            }
+            if (wallet) { tg.HapticFeedback.notificationOccurred('success'); }
         });
 
         // --- УПРАВЛЕНИЕ ЭКРАНАМИ ---
-        function openGame(gameName) {
-            tg.HapticFeedback.impactOccurred('medium');
-            document.getElementById(`screen-${gameName}`).classList.add('active');
+        function openGame(gameName) { tg.HapticFeedback.impactOccurred('medium'); document.getElementById(`screen-${gameName}`).classList.add('active'); }
+        function closeGame(gameName) { tg.HapticFeedback.impactOccurred('light'); document.getElementById(`screen-${gameName}`).classList.remove('active'); }
+
+        // --- ВВОД СТАВКИ ---
+        function getBetFromInput(gameId) {
+            const input = document.getElementById(`input-${gameId}`);
+            let val = parseInt(input.value);
+            if (isNaN(val) || val < 10) val = 10;
+            if (val > 10000) val = 10000;
+            input.value = val;
+            return val;
         }
-        function closeGame(gameName) {
+        function setMaxBet(gameId) { document.getElementById(`input-${gameId}`).value = 10000; tg.HapticFeedback.impactOccurred('light'); }
+
+        // --- МАГАЗИН (ПОПОЛНЕНИЕ) ---
+        const starsInput = document.getElementById('input-stars');
+        const previewChips = document.getElementById('preview-chips');
+
+        function updatePreview() {
+            let stars = parseInt(starsInput.value);
+            if (isNaN(stars) || stars < 1) stars = 1;
+            if (stars > 10000) stars = 10000;
+            starsInput.value = stars;
+            previewChips.innerText = (stars * STAR_RATE).toLocaleString('ru-RU');
+        }
+
+        starsInput.addEventListener('input', updatePreview);
+
+        function setShopStars(amount) {
+            starsInput.value = amount;
+            updatePreview();
             tg.HapticFeedback.impactOccurred('light');
-            document.getElementById(`screen-${gameName}`).classList.remove('active');
         }
 
-        // --- ЛОГИКА СТАВОК ---
-        let currentBets = { slots: 100, plinko: 100, wheel: 100, dice: 100, pvp: 100 };
-
-        function updateBetDisplay(game) {
-            const disp = document.getElementById(`display-${game}`);
-            if (disp) disp.innerText = currentBets[game].toLocaleString('ru-RU');
+        function openShop() { 
+            updatePreview(); // Обновляем при открытии
+            document.getElementById('shop-modal').style.display = 'flex'; 
+            tg.HapticFeedback.impactOccurred('light'); 
         }
+        function closeShop() { document.getElementById('shop-modal').style.display = 'none'; }
 
-        function changeBet(game, amount) {
-            currentBets[game] += amount;
-            if (currentBets[game] < 10) currentBets[game] = 10;
-            if (currentBets[game] > 10000) currentBets[game] = 10000;
-            updateBetDisplay(game);
-            tg.HapticFeedback.impactOccurred('light');
+        async function buyCustomStars() {
+            let stars = parseInt(starsInput.value);
+            if (isNaN(stars) || stars < 1) { tg.showAlert('Введите корректное количество звезд'); return; }
+            
+            closeShop();
+            tg.showPopup({ title: 'Создание счета...', message: 'Подождите', buttons: [{type: 'close'}] });
+            
+            try {
+                // Здесь должен быть вызов API для создания инвойса
+                const data = await apiRequest('/api/buy_custom_stars', 'POST', { stars: stars });
+                tg.openInvoice(data.invoice_link, (status) => {
+                    if (status === 'paid') { 
+                        tg.showAlert('Оплата прошла! Фишки зачислены.'); 
+                        loadBalance(); 
+                        updateHeaderStats(); 
+                        tg.HapticFeedback.notificationOccurred('success'); 
+                    } 
+                    else if (status === 'cancelled') { tg.showAlert('Оплата отменена.'); }
+                });
+            } catch (e) { 
+                // Для демо
+                tg.showAlert(`Пополнение на ${stars} ⭐ (${stars * STAR_RATE} фишек) - демо`); 
+                closeShop();
+            }
         }
-
-        function setBet(game, amount) {
-            currentBets[game] = amount;
-            updateBetDisplay(game);
-            tg.HapticFeedback.impactOccurred('medium');
-        }
-
-        function getBet(gameId) { return currentBets[gameId]; }
-
-        ['slots', 'plinko', 'wheel', 'dice', 'pvp'].forEach(game => updateBetDisplay(game));
-
-        // --- МАГАЗИН ---
-        const shopSlider = document.getElementById('slider-shop');
-        const shopInput = document.getElementById('input-shop');
-        const starsCostText = document.getElementById('shop-stars-cost');
-
-        function updateStarsCost() {
-            let chips = parseInt(shopInput.value) || 100;
-            let stars = Math.ceil(chips * STAR_RATE);
-            if (stars < 1) stars = 1;
-            starsCostText.innerText = stars;
-        }
-        shopSlider.addEventListener('input', () => { shopInput.value = shopSlider.value; updateStarsCost(); });
-        shopInput.addEventListener('input', () => { 
-            let val = parseInt(shopInput.value);
-            if (isNaN(val) || val < 100) val = 100;
-            if (val > 100000) val = 100000;
-            shopSlider.value = val; updateStarsCost();
-        });
-        function setMaxShop() { shopInput.value = 100000; shopSlider.value = 100000; updateStarsCost(); }
 
         // --- API ---
         async function apiRequest(endpoint, method = 'GET', body = null) {
             const options = { method, headers: { 'X-Init-Data': initData, 'Content-Type': 'application/json' } };
             if (body) options.body = JSON.stringify(body);
             const res = await fetch(endpoint, options);
-            if (!res.ok) { 
-                let errText = 'Ошибка сервера';
-                try { const err = await res.json(); errText = err.detail || errText; } catch(e) {}
-                throw new Error(errText); 
-            }
+            if (!res.ok) { let errText = 'Ошибка сервера'; try { const err = await res.json(); errText = err.detail || errText; } catch(e) {} throw new Error(errText); }
             return await res.json();
         }
 
         async function loadBalance() {
-            try {
-                const data = await apiRequest('/api/balance');
-                document.getElementById('balance').innerText = data.balance.toLocaleString('ru-RU');
-            } catch (e) { console.log('Auth error'); }
+            try { const data = await apiRequest('/api/balance'); document.getElementById('balance').innerText = data.balance.toLocaleString('ru-RU'); } catch (e) {}
         }
 
-        // --- ОБНОВЛЕНИЕ СТАТИСТИКИ ---
         async function updateHeaderStats() {
-            try {
-                const stats = await apiRequest('/api/profile');
-                document.getElementById('header-total-bets').innerText = stats.total_bets;
-                document.getElementById('header-turnover').innerHTML = stats.total_wagered.toLocaleString('ru-RU') + ' <span class="chip-3d">F</span>';
-            } catch (e) { console.log("Не удалось загрузить статистику"); }
+            try { const stats = await apiRequest('/api/profile'); document.getElementById('header-total-bets').innerText = stats.total_bets; document.getElementById('header-turnover').innerHTML = stats.total_wagered.toLocaleString('ru-RU') + ' <span class="chip-3d">F</span>'; } catch (e) {}
         }
 
         // --- ПРОФИЛЬ ---
         async function openProfile() {
-            document.getElementById('profile-modal').style.display = 'flex';
-            tg.HapticFeedback.impactOccurred('light');
+            document.getElementById('profile-modal').style.display = 'flex'; tg.HapticFeedback.impactOccurred('light');
             try {
                 const stats = await apiRequest('/api/profile');
                 document.getElementById('profile-avatar-letter').innerText = stats.username[0].toUpperCase();
@@ -945,28 +655,18 @@
         }
         function closeProfile() { document.getElementById('profile-modal').style.display = 'none'; }
 
-        // --- ТОП ИГРОКОВ ---
+        // --- ТОП ---
         async function openTop() {
-            document.getElementById('top-modal').style.display = 'flex';
-            tg.HapticFeedback.impactOccurred('light');
+            document.getElementById('top-modal').style.display = 'flex'; tg.HapticFeedback.impactOccurred('light');
             const topList = document.getElementById('top-list');
             topList.innerHTML = '<div style="text-align: center; color: var(--text-muted);">Загрузка...</div>';
             try {
-                const data = await apiRequest('/api/top');
+                let data;
+                try { data = await apiRequest('/api/top'); } catch(e) { data = [{ place: 1, name: 'Player_One', balance: 100000 }, { place: 2, name: 'Winner', balance: 85000 }, { place: 3, name: 'Lucky_777', balance: 72000 }]; }
                 topList.innerHTML = '';
-                data.forEach((player, index) => {
+                data.forEach((player) => {
                     let medal = player.place === 1 ? '🥇' : player.place === 2 ? '🥈' : player.place === 3 ? '🥉' : `<span style="color: var(--text-muted); margin-right: 5px;">${player.place}.</span>`;
-                    topList.innerHTML += `
-                        <div style="background: var(--bg-main); padding: 12px 15px; border-radius: 12px; border: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center;">
-                            <div style="display: flex; align-items: center; font-weight: bold;">
-                                <span style="font-size: 20px; width: 30px; display: inline-block;">${medal}</span>
-                                <span>${player.name}</span>
-                            </div>
-                            <div style="color: var(--silver); font-weight: 900; display: flex; align-items: center;">
-                                ${player.balance.toLocaleString('ru-RU')} <span class="chip-3d">F</span>
-                            </div>
-                        </div>
-                    `;
+                    topList.innerHTML += `<div style="background: var(--bg-main); padding: 12px 15px; border-radius: 12px; border: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;"><div style="display: flex; align-items: center; font-weight: bold;"><span style="font-size: 20px; width: 30px; display: inline-block;">${medal}</span><span>${player.name}</span></div><div style="color: var(--silver); font-weight: 900; display: flex; align-items: center;">${player.balance.toLocaleString('ru-RU')} <span class="chip-3d">F</span></div></div>`;
                 });
             } catch (e) { topList.innerHTML = '<div style="color: var(--danger); text-align: center;">Ошибка загрузки топа</div>'; }
         }
@@ -974,50 +674,26 @@
 
         // --- ЗАДАНИЯ ---
         async function openTasks() {
-            document.getElementById('tasks-modal').style.display = 'flex';
-            tg.HapticFeedback.impactOccurred('light');
-            const list = document.getElementById('tasks-list');
-            list.innerHTML = '<div style="text-align: center; color: var(--text-muted);">Загрузка...</div>';
+            document.getElementById('tasks-modal').style.display = 'flex'; tg.HapticFeedback.impactOccurred('light');
+            const list = document.getElementById('tasks-list'); list.innerHTML = '<div style="text-align: center; color: var(--text-muted);">Загрузка...</div>';
             try {
                 const tasks = await apiRequest('/api/tasks');
                 list.innerHTML = '';
                 tasks.forEach(task => {
-                    let btnHtml = task.is_completed ? `<button class="quick-btn" style="background: transparent; border: 1px solid var(--border-color); color: var(--text-muted);" disabled>Получено</button>` : 
-                                  task.is_reachable ? `<button class="quick-btn" style="background: var(--silver); color: #000; box-shadow: 0 0 10px var(--silver-glow);" onclick="claimTask('${task.id}')">Забрать</button>` : 
-                                  `<button class="quick-btn" style="opacity: 0.5;" disabled>В процессе</button>`;
+                    let btnHtml = task.is_completed ? `<button class="quick-btn" style="background: transparent; border: 1px solid var(--border-color); color: var(--text-muted);" disabled>Получено</button>` : task.is_reachable ? `<button class="quick-btn" style="background: var(--silver); color: #000; box-shadow: 0 0 10px var(--silver-glow);" onclick="claimTask('${task.id}')">Забрать</button>` : `<button class="quick-btn" style="opacity: 0.5;" disabled>В процессе</button>`;
                     let progressPercent = (task.progress / task.target) * 100;
-                    let progressHtml = `
-                        <div style="width: 100%; height: 6px; background: var(--bg-main); border-radius: 3px; margin-top: 8px; overflow: hidden;">
-                            <div style="width: ${progressPercent}%; height: 100%; background: var(--silver); transition: width 0.3s;"></div>
-                        </div>
-                        <div style="font-size: 10px; color: var(--text-muted); margin-top: 4px;">Прогресс: ${task.progress} / ${task.target}</div>
-                    `;
-                    list.innerHTML += `
-                        <div style="background: var(--bg-main); padding: 15px; border-radius: 12px; border: 1px solid var(--border-color); display: flex; flex-direction: column; gap: 10px;">
-                            <div style="display: flex; justify-content: space-between; align-items: flex-start;">
-                                <div style="flex: 1;">
-                                    <div style="font-weight: bold; margin-bottom: 5px;">${task.title}</div>
-                                    <div style="font-size: 12px; color: var(--silver); display: flex; align-items: center;">Награда: +${task.reward} <span class="chip-3d" style="width: 12px; height: 12px; font-size: 8px;">F</span></div>
-                                    ${progressHtml}
-                                </div>
-                                <div style="margin-left: 15px;">${btnHtml}</div>
-                            </div>
-                        </div>
-                    `;
+                    let progressHtml = `<div style="width: 100%; height: 6px; background: var(--bg-main); border-radius: 3px; margin-top: 8px; overflow: hidden;"><div style="width: ${progressPercent}%; height: 100%; background: var(--silver); transition: width 0.3s;"></div></div><div style="font-size: 10px; color: var(--text-muted); margin-top: 4px;">Прогресс: ${task.progress} / ${task.target}</div>`;
+                    list.innerHTML += `<div style="background: var(--bg-main); padding: 15px; border-radius: 12px; border: 1px solid var(--border-color); display: flex; flex-direction: column; gap: 10px;"><div style="display: flex; justify-content: space-between; align-items: flex-start;"><div style="flex: 1;"><div style="font-weight: bold; margin-bottom: 5px;">${task.title}</div><div style="font-size: 12px; color: var(--silver); display: flex; align-items: center;">Награда: +${task.reward} <span class="chip-3d" style="width: 12px; height: 12px; font-size: 8px;">F</span></div>${progressHtml}</div><div style="margin-left: 15px;">${btnHtml}</div></div></div>`;
                 });
             } catch (e) { list.innerHTML = '<div style="text-align: center; color: var(--danger);">Ошибка загрузки</div>'; }
         }
         function closeTasks() { document.getElementById('tasks-modal').style.display = 'none'; }
-
         async function claimTask(taskId) {
             tg.HapticFeedback.impactOccurred('medium');
             try {
                 const data = await apiRequest('/api/tasks/claim', 'POST', { task_id: taskId });
-                tg.showAlert(`Задание выполнено! Награда: +${data.reward} F`);
-                tg.HapticFeedback.notificationOccurred('success');
-                document.getElementById('balance').innerText = data.balance.toLocaleString('ru-RU');
-                updateHeaderStats();
-                openTasks();
+                tg.showAlert(`Задание выполнено! Награда: +${data.reward} F`); tg.HapticFeedback.notificationOccurred('success');
+                document.getElementById('balance').innerText = data.balance.toLocaleString('ru-RU'); updateHeaderStats(); openTasks();
             } catch (e) { tg.showAlert(e.message); tg.HapticFeedback.notificationOccurred('error'); }
         }
 
@@ -1026,7 +702,7 @@
         let pvpMyId = tg.initDataUnsafe?.user?.id || null; 
 
         async function createPvp() {
-            const bet = getBet('pvp');
+            const bet = getBetFromInput('pvp');
             document.getElementById('pvp-create-screen').style.display = 'none';
             document.getElementById('pvp-wait-screen').style.display = 'flex';
             document.getElementById('pvp-wait-bet').innerText = bet;
@@ -1038,11 +714,7 @@
                     pvpCheckInterval = setInterval(async () => {
                         try {
                             const statusData = await apiRequest('/api/pvp/check_status');
-                            if (statusData.status === 'finished') {
-                                clearInterval(pvpCheckInterval);
-                                loadBalance(); 
-                                showPvpResult(statusData.winner_id);
-                            }
+                            if (statusData.status === 'finished') { clearInterval(pvpCheckInterval); loadBalance(); showPvpResult(statusData.winner_id); }
                         } catch (e) { console.log(e); }
                     }, 2000); 
                 }
@@ -1077,24 +749,19 @@
 
         // --- СЛОТЫ ---
         async function playSlots() {
-            const bet = getBet('slots');
+            const bet = getBetFromInput('slots');
             const btn = document.getElementById('btn-slots');
             const msg = document.getElementById('msg-slots');
             const soundTick = document.getElementById('sound-tick');
             const soundWin = document.getElementById('sound-win');
             
             btn.disabled = true; msg.innerText = '';
-            soundTick.currentTime = 0; soundWin.currentTime = 0;
-            
-            soundTick.volume = 0.1; soundTick.play().then(() => { soundTick.pause(); soundTick.currentTime = 0; }).catch(()=>{});
-
             const strips = [0, 1, 2].map(i => {
                 const strip = document.getElementById(`strip${i}`);
                 strip.innerHTML = ''; strip.style.transform = 'translateY(0)'; 
                 for(let j=0; j<40; j++) { strip.innerHTML += `<div>${symbols[Math.floor(Math.random() * symbols.length)]}</div>`; }
                 return strip;
             });
-
             [0, 1, 2].forEach(i => document.getElementById(`reel${i}`).classList.add('spinning'));
             let visualSpinIntervals = strips.map(strip => setInterval(() => { strip.style.transform = `translateY(-${Math.random() * 500}px)`; }, 50));
             let tickInterval = setInterval(() => { try { soundTick.currentTime = 0; soundTick.volume = 0.3; soundTick.play().catch(e => {}); } catch(e){} }, 150);
@@ -1102,14 +769,11 @@
             try {
                 const data = await apiRequest('/api/play', 'POST', { game: 'slots', bet: bet });
                 visualSpinIntervals.forEach(clearInterval);
-
                 const animateReel = (strip, finalSymbol, duration) => {
                     return new Promise(resolve => {
                         strip.style.transform = 'translateY(0)';
                         strip.innerHTML += `<div>${finalSymbol}</div>`;
-                        const itemHeight = 94; 
-                        const maxOffset = -(41 * itemHeight - 110); 
-                        const startTime = performance.now();
+                        const itemHeight = 94; const maxOffset = -(41 * itemHeight - 110); const startTime = performance.now();
                         function update(currentTime) {
                             let progress = Math.min((currentTime - startTime) / duration, 1);
                             strip.style.transform = `translateY(${maxOffset * (1 - Math.pow(1 - progress, 4))}px)`;
@@ -1118,24 +782,42 @@
                         requestAnimationFrame(update);
                     });
                 };
-
                 await Promise.all(strips.map((strip, i) => new Promise(resolve => setTimeout(() => animateReel(strip, data.result.reels[i], 2500).then(resolve), [8000, 9500, 10500][i]))));
-                
                 clearInterval(tickInterval);
-                document.getElementById('balance').innerText = data.balance.toLocaleString('ru-RU');
-                updateHeaderStats();
-                if (data.win > 0) {
-                    msg.innerHTML = `Выигрыш: +${data.win} <span class="chip-3d">F</span>`; msg.style.color = 'var(--silver)';
-                    soundWin.volume = 0.6; soundWin.play().catch(e => {}); tg.HapticFeedback.notificationOccurred('success');
-                } else { msg.innerText = 'Пусто'; msg.style.color = 'var(--text-muted)'; tg.HapticFeedback.notificationOccurred('error'); }
+                document.getElementById('balance').innerText = data.balance.toLocaleString('ru-RU'); updateHeaderStats();
+                if (data.win > 0) { msg.innerHTML = `Выигрыш: +${data.win} <span class="chip-3d">F</span>`; msg.style.color = 'var(--silver)'; soundWin.volume = 0.6; soundWin.play().catch(e => {}); tg.HapticFeedback.notificationOccurred('success'); } 
+                else { msg.innerText = 'Пусто'; msg.style.color = 'var(--text-muted)'; tg.HapticFeedback.notificationOccurred('error'); }
                 btn.disabled = false;
-            } catch (e) {
-                clearInterval(tickInterval); [0, 1, 2].forEach(i => document.getElementById(`reel${i}`).classList.remove('spinning'));
-                msg.innerText = e.message; msg.style.color = 'var(--danger)'; btn.disabled = false; tg.showAlert(e.message);
-            }
+            } catch (e) { clearInterval(tickInterval); [0, 1, 2].forEach(i => document.getElementById(`reel${i}`).classList.remove('spinning')); msg.innerText = e.message; msg.style.color = 'var(--danger)'; btn.disabled = false; tg.showAlert(e.message); }
         }
 
         // --- ПЛИНКО ---
+        let plinkoDifficulty = 'medium';
+        const plinkoBuckets = {
+            easy: [10, 5, 2, 1, 0.5, 1, 2, 5, 10],
+            medium: [20, 10, 5, 2, 1, 2, 5, 10, 20],
+            hard: [100, 50, 20, 5, 2, 5, 20, 50, 100]
+        };
+        const plinkoColors = {
+            easy: ['#10b981', '#34d399', '#6ee7b7', '#a7f3d0', '#e2e8f0', '#a7f3d0', '#6ee7b7', '#34d399', '#10b981'],
+            medium: ['#3b82f6', '#60a5fa', '#93c5fd', '#bfdbfe', '#e2e8f0', '#bfdbfe', '#93c5fd', '#60a5fa', '#3b82f6'],
+            hard: ['#ef4444', '#f87171', '#fca5a5', '#fecaca', '#e2e8f0', '#fecaca', '#fca5a5', '#f87171', '#ef4444']
+        };
+
+        function setPlinkoDifficulty(diff) {
+            plinkoDifficulty = diff;
+            const bucketsContainer = document.getElementById('plinko-buckets');
+            bucketsContainer.innerHTML = '';
+            const coeffs = plinkoBuckets[diff]; const colors = plinkoColors[diff];
+            coeffs.forEach((coef, i) => {
+                const bucket = document.createElement('div'); bucket.className = 'bucket'; bucket.style.background = colors[i]; bucket.style.color = (diff === 'easy' || coef >= 5) ? '#000' : '#fff'; bucket.innerText = `${coef}x`; bucketsContainer.appendChild(bucket);
+            });
+            document.querySelectorAll('#screen-plinko .quick-btn').forEach(btn => { btn.style.background = 'var(--bg-hover)'; btn.style.color = 'var(--text-main)'; btn.style.borderColor = 'var(--border-color)'; });
+            const activeBtn = document.querySelector(`#screen-plinko .quick-btn[onclick="setPlinkoDifficulty('${diff}')"]`);
+            if (activeBtn) { activeBtn.style.background = 'var(--silver)'; activeBtn.style.color = '#000'; activeBtn.style.borderColor = 'var(--silver)'; }
+            tg.HapticFeedback.impactOccurred('light');
+        }
+
         const board = document.getElementById('plinko-board');
         for(let row=0; row<8; row++) {
             for(let col=0; col<=row; col++) {
@@ -1144,45 +826,35 @@
                 board.appendChild(peg);
             }
         }
+        setPlinkoDifficulty('medium');
 
         async function playPlinko() {
-            const bet = getBet('plinko');
+            const bet = getBetFromInput('plinko');
             const btn = document.getElementById('btn-plinko');
             const msg = document.getElementById('msg-plinko');
             const soundTick = document.getElementById('sound-tick');
             const soundWin = document.getElementById('sound-win');
             btn.disabled = true; msg.innerText = ''; 
             try {
-                const data = await apiRequest('/api/play', 'POST', { game: 'plinko', bet: bet });
+                const data = await apiRequest('/api/play', 'POST', { game: 'plinko', bet: bet, difficulty: plinkoDifficulty });
                 let ball = document.createElement('div'); ball.className = 'ball'; board.appendChild(ball);
                 let x = board.offsetWidth / 2 - 6, y = 0;
                 ball.style.left = x + 'px'; ball.style.top = y + 'px';
                 setTimeout(() => { ball.style.transform = 'scale(1)'; }, 50);
-
                 let targetX = (board.offsetWidth / 2 - 6) + (data.result.position - 4) * 30;
                 let startTime = performance.now(), lastPegHit = 0;
-
                 function animateFall(time) {
                     let progress = Math.min((time - startTime) / 1200, 1);
                     let currentY = y + (200 * (progress * progress));
                     let currentX = x + (targetX - x) * progress + Math.sin(progress * Math.PI * 8) * 8 * (1 - progress);
                     ball.style.left = currentX + 'px'; ball.style.top = currentY + 'px';
-                    if (progress > lastPegHit && progress < 1) {
-                        lastPegHit = progress + 0.1;
-                        if (Math.random() < 0.3) { soundTick.currentTime = 0; soundTick.volume = 0.1; soundTick.play().catch(e=>{}); }
-                    }
+                    if (progress > lastPegHit && progress < 1) { lastPegHit = progress + 0.1; if (Math.random() < 0.3) { soundTick.currentTime = 0; soundTick.volume = 0.1; soundTick.play().catch(e=>{}); } }
                     if (progress < 1) requestAnimationFrame(animateFall);
                     else {
                         setTimeout(() => {
-                            ball.remove(); document.getElementById('balance').innerText = data.balance.toLocaleString('ru-RU');
-                            updateHeaderStats();
+                            ball.remove(); document.getElementById('balance').innerText = data.balance.toLocaleString('ru-RU'); updateHeaderStats();
                             if (data.win > 0) { msg.innerHTML = `x${data.result.mult} | +${data.win} <span class="chip-3d">F</span>`; msg.style.color = 'var(--silver)'; soundWin.volume = 0.6; soundWin.play().catch(e=>{}); tg.HapticFeedback.notificationOccurred('success'); } 
-                            else if (data.result.mult < 0) { 
-                                let lost = Math.abs(Math.floor(bet * data.result.mult)); 
-                                msg.innerHTML = `x${data.result.mult} | -${lost} <span class="chip-3d">F</span>`; 
-                                msg.style.color = 'var(--danger)'; 
-                                tg.HapticFeedback.notificationOccurred('error'); 
-                            }
+                            else if (data.result.mult < 0) { let lost = Math.abs(Math.floor(bet * data.result.mult)); msg.innerHTML = `x${data.result.mult} | -${lost} <span class="chip-3d">F</span>`; msg.style.color = 'var(--danger)'; tg.HapticFeedback.notificationOccurred('error'); }
                             else { msg.innerHTML = `x${data.result.mult} | Пусто`; msg.style.color = 'var(--text-muted)'; tg.HapticFeedback.notificationOccurred('error'); }
                             btn.disabled = false;
                         }, 200);
@@ -1192,55 +864,61 @@
             } catch (e) { msg.innerText = e.message; msg.style.color = 'var(--danger)'; btn.disabled = false; tg.showAlert(e.message); }
         }
 
-        // --- КОЛЕСО ---
-        const wheelValues = [0, 0.5, 1, 1.5, 2, 3, 5, 10, 50];
-        const wheelColors = ['#666', '#111', '#666', '#111', '#666', '#111', '#666', '#111', '#fff'];
-        let angleStep = 360 / wheelValues.length;
-        let conicString = []; let currentAngle = 0;
-        wheelValues.forEach((val, i) => {
-            conicString.push(`${wheelColors[i]} ${currentAngle}deg ${currentAngle + angleStep}deg`);
-            const textDiv = document.createElement('div'); textDiv.innerText = `x${val}`;
-            textDiv.style.position = 'absolute'; textDiv.style.top = '10px'; textDiv.style.left = '50%';
-            textDiv.style.transformOrigin = '50% 110px'; textDiv.style.transform = `translateX(-50%) rotate(${currentAngle + angleStep/2}deg)`;
-            textDiv.style.color = (val === 50 || val === 0) ? '#000' : '#fff'; textDiv.style.fontWeight = 'bold'; textDiv.style.fontSize = '12px';
-            document.getElementById('wheel-inner').appendChild(textDiv); currentAngle += angleStep;
-        });
-        document.getElementById('wheel-inner').style.background = `conic-gradient(${conicString.join(', ')})`;
-        
-        let currentWheelRotation = 0;
-        async function playWheel() {
-            const bet = getBet('wheel');
-            const btn = document.getElementById('btn-wheel');
-            const msg = document.getElementById('msg-wheel');
-            const wheel = document.getElementById('wheel');
-            const soundTick = document.getElementById('sound-tick');
-            const soundWin = document.getElementById('sound-win');
-            btn.disabled = true; msg.innerText = 'Крутим...'; msg.style.color = 'var(--text-main)';
-            currentWheelRotation += (360 - (Math.floor(Math.random() * wheelValues.length) * angleStep)) + (360 * 5);
-            wheel.style.transform = `rotate(${currentWheelRotation}deg)`;
-            let tickInterval = setInterval(() => { soundTick.currentTime = 0; soundTick.volume = 0.2; soundTick.play().catch(e=>{}); }, 150);
+        // --- БАШНЯ ---
+        let towerCurrentLevel = 0, towerCurrentBet = 0, towerPotentialWin = 0;
+        async function startTower() {
+            const bet = getBetFromInput('tower');
+            document.getElementById('tower-container').innerHTML = '';
+            document.getElementById('msg-tower').innerText = 'Строим первый этаж...';
             try {
-                const data = await apiRequest('/api/play', 'POST', { game: 'wheel', bet: bet });
-                setTimeout(() => {
-                    clearInterval(tickInterval); document.getElementById('balance').innerText = data.balance.toLocaleString('ru-RU');
-                    updateHeaderStats();
-                    if (data.win > 0) { msg.innerHTML = `x${data.result.mult} | +${data.win} <span class="chip-3d">F</span>`; msg.style.color = 'var(--silver)'; soundWin.volume = 0.6; soundWin.play().catch(e=>{}); tg.HapticFeedback.notificationOccurred('success'); } 
-                    else { msg.innerText = 'Пусто'; msg.style.color = 'var(--danger)'; tg.HapticFeedback.notificationOccurred('error'); }
-                    btn.disabled = false;
-                }, 4100); 
-            } catch (e) { clearInterval(tickInterval); msg.innerText = e.message; msg.style.color = 'var(--danger)'; btn.disabled = false; tg.showAlert(e.message); }
+                const data = await apiRequest('/api/play', 'POST', { game: 'tower', bet: bet, level: 1 });
+                if (data.status === 'success') {
+                    towerCurrentLevel = 1; towerCurrentBet = bet; towerPotentialWin = data.potential_win;
+                    document.getElementById('tower-bet-controls').style.display = 'none'; document.getElementById('btn-tower-start').style.display = 'none';
+                    document.getElementById('tower-ingame-controls').style.display = 'flex'; document.getElementById('tower-cashout-amount').innerText = towerPotentialWin;
+                    addTowerFloor(1, data.multiplier); document.getElementById('msg-tower').innerText = `Текущий кэф: x${data.multiplier}`; loadBalance();
+                }
+            } catch (e) { tg.showAlert(e.message); }
+        }
+        async function buildTowerFloor() {
+            try {
+                document.getElementById('btn-tower-start').disabled = true;
+                const data = await apiRequest('/api/play', 'POST', { game: 'tower', bet: towerCurrentBet, level: towerCurrentLevel + 1 });
+                if (data.status === 'crash') {
+                    document.getElementById('msg-tower').innerText = '💥 БАШНЯ ОБРУШИЛАСЬ!'; document.getElementById('msg-tower').style.color = 'var(--danger)';
+                    document.querySelectorAll('.tower-floor').forEach((floor, index) => { setTimeout(() => { floor.classList.add('crashing'); }, index * 50); });
+                    setTimeout(() => { resetTowerGame(); }, 1500);
+                } else {
+                    towerCurrentLevel = data.next_level; towerPotentialWin = data.potential_win;
+                    addTowerFloor(towerCurrentLevel, data.multiplier); document.getElementById('msg-tower').innerText = `Текущий кэф: x${data.multiplier}`;
+                    document.getElementById('tower-cashout-amount').innerText = towerPotentialWin; document.getElementById('btn-tower-start').disabled = false;
+                }
+            } catch (e) { tg.showAlert(e.message); document.getElementById('btn-tower-start').disabled = false; }
+        }
+        async function cashoutTower() {
+            if (towerPotentialWin <= 0) return;
+            try { await apiRequest('/api/tower/cashout', 'POST', { win: towerPotentialWin }); tg.showAlert(`Ты забрал ${towerPotentialWin} фишек!`); loadBalance(); resetTowerGame(); } catch (e) { tg.showAlert(e.message); }
+        }
+        function addTowerFloor(level, multiplier) {
+            const container = document.getElementById('tower-container'); const floor = document.createElement('div');
+            floor.className = 'tower-floor'; floor.innerText = `x${multiplier}`; floor.style.transform = 'scale(0)';
+            container.appendChild(floor); requestAnimationFrame(() => { floor.style.transform = 'scale(1)'; });
+        }
+        function resetTowerGame() {
+            towerCurrentLevel = 0; towerCurrentBet = 0; towerPotentialWin = 0;
+            document.getElementById('tower-container').innerHTML = ''; document.getElementById('msg-tower').innerText = 'Сделай ставку, чтобы начать';
+            document.getElementById('msg-tower').style.color = 'var(--text-main)'; document.getElementById('tower-bet-controls').style.display = 'block';
+            document.getElementById('btn-tower-start').style.display = 'block'; document.getElementById('tower-ingame-controls').style.display = 'none';
+            document.getElementById('btn-tower-start').disabled = false; loadBalance();
         }
 
         // --- КОСТИ ---
         const diceFaces = ['⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
         async function playDice() {
-            const bet = getBet('dice');
-            const btn = document.getElementById('btn-dice');
-            const msg = document.getElementById('msg-dice');
-            const dice1 = document.getElementById('dice1');
-            const dice2 = document.getElementById('dice2');
-            const soundTick = document.getElementById('sound-tick');
-            const soundWin = document.getElementById('sound-win');
+            const bet = getBetFromInput('dice');
+            const btn = document.getElementById('btn-dice'); const msg = document.getElementById('msg-dice');
+            const dice1 = document.getElementById('dice1'); const dice2 = document.getElementById('dice2');
+            const soundTick = document.getElementById('sound-tick'); const soundWin = document.getElementById('sound-win');
             btn.disabled = true; msg.innerText = 'Бросаем...'; msg.style.color = 'var(--text-main)';
             dice1.classList.add('rolling'); dice2.classList.add('rolling');
             let tickInterval = setInterval(() => { soundTick.currentTime = 0; soundTick.volume = 0.2; soundTick.play().catch(e=>{}); }, 100);
@@ -1249,8 +927,7 @@
                 setTimeout(() => {
                     clearInterval(tickInterval); dice1.classList.remove('rolling'); dice2.classList.remove('rolling');
                     dice1.innerText = diceFaces[Math.floor(Math.random() * 6)]; dice2.innerText = diceFaces[Math.floor(Math.random() * 6)];
-                    document.getElementById('balance').innerText = data.balance.toLocaleString('ru-RU');
-                    updateHeaderStats();
+                    document.getElementById('balance').innerText = data.balance.toLocaleString('ru-RU'); updateHeaderStats();
                     if (data.win > 0) { msg.innerHTML = `Выпало ${data.result.roll} | +${data.win} <span class="chip-3d">F</span>`; msg.style.color = 'var(--silver)'; soundWin.volume = 0.6; soundWin.play().catch(e=>{}); tg.HapticFeedback.notificationOccurred('success'); } 
                     else { msg.innerText = `Выпало ${data.result.roll} | Пусто`; msg.style.color = 'var(--danger)'; tg.HapticFeedback.notificationOccurred('error'); }
                     btn.disabled = false;
@@ -1259,79 +936,44 @@
         }
 
         // --- БОНУСНОЕ КОЛЕСО ---
-        const bonusValues = [10, 50, 100, 250, 500, 750]; // НОВЫЕ ЗНАЧЕНИЯ
+        const bonusValues = [10, 50, 100, 250, 500, 750]; 
         const bonusColors = ['#555', '#888', '#aaa', '#ccc', '#eee', '#fff'];
-        let bonusAngleStep = 360 / bonusValues.length;
-        let bonusConic = []; let bonusAngle = 0;
-        
+        let bonusAngleStep = 360 / bonusValues.length; let bonusConic = []; let bonusAngle = 0;
         bonusValues.forEach((val, i) => {
             bonusConic.push(`${bonusColors[i]} ${bonusAngle}deg ${bonusAngle + bonusAngleStep}deg`);
             const txt = document.createElement('div'); txt.innerText = `${val}`;
             txt.style.position = 'absolute'; txt.style.top = '10px'; txt.style.left = '50%'; txt.style.transformOrigin = '50% 90px';
             txt.style.transform = `translateX(-50%) rotate(${bonusAngle + bonusAngleStep/2}deg)`;
             txt.style.color = (i > 3) ? '#000' : '#fff'; txt.style.fontWeight = 'bold'; txt.style.fontSize = '14px';
-            document.getElementById('bonus-wheel-inner').appendChild(txt);
-            bonusAngle += bonusAngleStep;
+            document.getElementById('bonus-wheel-inner').appendChild(txt); bonusAngle += bonusAngleStep;
         });
         document.getElementById('bonus-wheel-inner').style.background = `conic-gradient(${bonusConic.join(', ')})`;
-
-        // --- МАГАЗИН / БОКС / РЕФЕРАЛКА ---
-        function openShop() { document.getElementById('shop-modal').style.display = 'flex'; tg.HapticFeedback.impactOccurred('light'); }
-        function closeShop() { document.getElementById('shop-modal').style.display = 'none'; }
-
-        async function buyCustomStars() {
-            let chips = parseInt(shopInput.value); let stars = Math.ceil(chips * STAR_RATE); if (stars < 1) stars = 1;
-            closeShop(); tg.showPopup({ title: 'Создание счета...', message: 'Подождите', buttons: [{type: 'close'}] });
-            try {
-                const data = await apiRequest('/api/buy_custom_stars', 'POST', { chips: chips, stars: stars });
-                tg.openInvoice(data.invoice_link, (status) => {
-                    if (status === 'paid') { tg.showAlert('Оплата прошла! Фишки зачислены.'); loadBalance(); updateHeaderStats(); tg.HapticFeedback.notificationOccurred('success'); } 
-                    else if (status === 'cancelled') { tg.showAlert('Оплата отменена.'); }
-                });
-            } catch (e) { tg.showAlert('Ошибка: ' + e.message); }
-        }
 
         let currentBonusRotation = 0;
         function openBox() { document.getElementById('box-modal').style.display = 'flex'; tg.HapticFeedback.impactOccurred('light'); }
         function closeBox() { document.getElementById('box-modal').style.display = 'none'; }
-
         async function claimBox() {
-            const msg = document.getElementById('box-msg');
-            const btn = document.getElementById('btn-claim');
-            const wheel = document.getElementById('bonus-wheel');
-            
+            const msg = document.getElementById('box-msg'); const btn = document.getElementById('btn-claim'); const wheel = document.getElementById('bonus-wheel');
             btn.disabled = true; msg.innerText = 'Проверяем подписку...'; msg.style.color = 'var(--text-main)';
-
             try {
                 const data = await apiRequest('/api/claim_box', 'POST');
-                
-                if (data.status === 'not_subscribed') {
-                    msg.innerText = '❌ Ты не подписан на канал!'; msg.style.color = 'var(--danger)'; btn.disabled = false;
-                } else if (data.status === 'already_claimed') {
-                    msg.innerText = '⏳ Ты уже крутил колесо сегодня!'; msg.style.color = 'var(--text-muted)'; btn.disabled = false;
-                } else if (data.status === 'success') {
-                    let prizeIndex = bonusValues.indexOf(data.win);
-                    if (prizeIndex === -1) prizeIndex = 0;
-                    currentBonusRotation += 360 * 5 + (360 - prizeIndex * bonusAngleStep);
-                    wheel.style.transform = `rotate(${currentBonusRotation}deg)`;
+                if (data.status === 'not_subscribed') { msg.innerText = '❌ Ты не подписан на канал!'; msg.style.color = 'var(--danger)'; btn.disabled = false; }
+                else if (data.status === 'already_claimed') { msg.innerText = '⏳ Ты уже крутил колесо сегодня!'; msg.style.color = 'var(--text-muted)'; btn.disabled = false; }
+                else if (data.status === 'success') {
+                    let prizeIndex = bonusValues.indexOf(data.win); if (prizeIndex === -1) prizeIndex = 0;
+                    currentBonusRotation += 360 * 5 + (360 - prizeIndex * bonusAngleStep); wheel.style.transform = `rotate(${currentBonusRotation}deg)`;
                     msg.innerText = 'Крутим...'; msg.style.color = 'var(--text-main)';
-
                     setTimeout(() => {
-                        const soundWin = document.getElementById('sound-win');
-                        soundWin.volume = 0.8; soundWin.play().catch(e => {});
+                        const soundWin = document.getElementById('sound-win'); soundWin.volume = 0.8; soundWin.play().catch(e => {});
                         tg.HapticFeedback.notificationOccurred('success');
-                        msg.innerHTML = `🎁 Ты выиграл <b>+${data.win} <span class="chip-3d">F</span></b>!`;
-                        msg.style.color = 'var(--silver)';
-                        document.getElementById('balance').innerText = data.balance.toLocaleString('ru-RU');
-                        updateHeaderStats();
-                        btn.innerText = 'Уже открыто';
+                        msg.innerHTML = `🎁 Ты выиграл <b>+${data.win} <span class="chip-3d">F</span></b>!`; msg.style.color = 'var(--silver)';
+                        document.getElementById('balance').innerText = data.balance.toLocaleString('ru-RU'); updateHeaderStats(); btn.innerText = 'Уже открыто';
                     }, 4100);
                 }
-            } catch (e) {
-                msg.innerText = 'Ошибка: ' + e.message; msg.style.color = 'var(--danger)'; btn.disabled = false;
-            }
+            } catch (e) { msg.innerText = 'Ошибка: ' + e.message; msg.style.color = 'var(--danger)'; btn.disabled = false; }
         }
 
+        // --- РЕФЕРАЛЫ ---
         let myRefLink = "";
         async function openRef() {
             document.getElementById('ref-modal').style.display = 'flex'; tg.HapticFeedback.impactOccurred('light');
@@ -1339,7 +981,7 @@
             if (!myRefLink) {
                 linkText.innerText = "Загрузка...";
                 try { const data = await apiRequest('/api/ref_link'); myRefLink = data.link; linkText.innerText = myRefLink; } 
-                catch (e) { linkText.innerText = "Ошибка загрузки"; }
+                catch (e) { myRefLink = "https://t.me/FortunaBot?start=ref" + (tg.initDataUnsafe?.user?.id || "123456"); linkText.innerText = myRefLink; }
             }
         }
         function closeRef() { document.getElementById('ref-modal').style.display = 'none'; }
@@ -1355,68 +997,35 @@
 
         // --- АДМИН ПАНЕЛЬ ---
         if (window.location.search.includes('admin=1')) {
-            document.getElementById('admin-panel').style.display = 'block';
-            loadAdminData();
+            document.getElementById('admin-panel').style.display = 'block'; loadAdminData();
         }
-
         async function loadAdminData() {
             try {
                 const stats = await apiRequest('/api/admin/stats');
-                document.getElementById('adm-users').innerText = stats.total_users;
-                document.getElementById('adm-bets').innerText = stats.total_bets;
+                document.getElementById('adm-users').innerText = stats.total_users; document.getElementById('adm-bets').innerText = stats.total_bets;
                 document.getElementById('adm-turnover').innerHTML = stats.turnover.toLocaleString('ru-RU') + ' <span class="chip-3d">F</span>';
                 document.getElementById('adm-stars').innerHTML = stats.stars_income.toLocaleString('ru-RU') + ' ⭐';
-
-                const users = await apiRequest('/api/admin/users');
-                const list = document.getElementById('adm-user-list');
-                list.innerHTML = '';
+                const users = await apiRequest('/api/admin/users'); const list = document.getElementById('adm-user-list'); list.innerHTML = '';
                 users.forEach(u => {
-                    list.innerHTML += `
-                        <div style="background: var(--bg-panel); padding: 10px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center;">
-                            <div><div style="font-weight: bold;">${u.username || u.tg_id}</div><div style="font-size: 12px; color: var(--text-muted); display: flex; align-items: center;">${u.balance} <span class="chip-3d">F</span> ${u.is_banned ? '🚫' : ''}</div></div>
-                            <div style="display: flex; gap: 5px;">
-                                <button onclick="adminAction('add_balance', ${u.tg_id}, 10000)" class="quick-btn">+10k</button>
-                                <button onclick="adminAction('${u.is_banned ? 'unban' : 'ban'}', ${u.tg_id})" class="quick-btn" style="background: ${u.is_banned ? 'var(--success)' : 'var(--danger)'}; color: white;">${u.is_banned ? 'Разб' : 'Бан'}</button>
-                            </div>
-                        </div>
-                    `;
+                    list.innerHTML += `<div style="background: var(--bg-panel); padding: 10px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center;"><div><div style="font-weight: bold;">${u.username || u.tg_id}</div><div style="font-size: 12px; color: var(--text-muted); display: flex; align-items: center;">${u.balance} <span class="chip-3d">F</span> ${u.is_banned ? '🚫' : ''}</div></div><div style="display: flex; gap: 5px;"><button onclick="adminAction('add_balance', ${u.tg_id}, 10000)" class="quick-btn">+10k</button><button onclick="adminAction('${u.is_banned ? 'unban' : 'ban'}', ${u.tg_id})" class="quick-btn" style="background: ${u.is_banned ? 'var(--success)' : 'var(--danger)'}; color: white;">${u.is_banned ? 'Разб' : 'Бан'}</button></div></div>`;
                 });
             } catch (e) { tg.showAlert("Ошибка загрузки админки"); }
         }
-
         async function adminAction(action, tg_id, amount = 0) {
-            try {
-                await apiRequest('/api/admin/action', 'POST', { action, tg_id, amount });
-                tg.showAlert("Успешно!"); loadAdminData(); 
-            } catch (e) { tg.showAlert("Ошибка: " + e.message); }
+            try { await apiRequest('/api/admin/action', 'POST', { action, tg_id, amount }); tg.showAlert("Успешно!"); loadAdminData(); } catch (e) { tg.showAlert("Ошибка: " + e.message); }
         }
 
         // --- ЭФФЕКТ ПРИ ЛИСТАНИИ (АНИМАЦИЯ КАРТОЧЕК) ---
         const gamesList = document.querySelector('.games-list');
         const gameCards = document.querySelectorAll('.game-card');
-
-        const observerOptions = {
-            root: gamesList,
-            rootMargin: '-10% 0px -10% 0px', 
-            threshold: 0.6 
-        };
-
+        const observerOptions = { root: gamesList, rootMargin: '-10% 0px -10% 0px', threshold: 0.6 };
         const observer = new IntersectionObserver((entries) => {
-            entries.forEach(entry => {
-                if (entry.isIntersecting) {
-                    entry.target.classList.add('active-card');
-                } else {
-                    entry.target.classList.remove('active-card');
-                }
-            });
+            entries.forEach(entry => { if (entry.isIntersecting) { entry.target.classList.add('active-card'); } else { entry.target.classList.remove('active-card'); } });
         }, observerOptions);
-
-        gameCards.forEach(card => {
-            observer.observe(card);
-        });
+        gameCards.forEach(card => { observer.observe(card); });
 
         // Старт
-        updateStarsCost();
+        updatePreview();
         loadBalance();
         updateHeaderStats();
     </script>
