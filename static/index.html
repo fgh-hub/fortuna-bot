@@ -204,27 +204,37 @@ button{font:inherit;color:inherit;cursor:pointer}
 @keyframes stickerPop{0%{transform:scale(0) rotate(-20deg);opacity:0;}100%{transform:scale(1) rotate(var(--rot,0deg));opacity:1;}}
 @keyframes neonPulse{0%,100%{filter:drop-shadow(0 0 10px currentColor) drop-shadow(0 0 20px currentColor);}50%{filter:drop-shadow(0 0 20px currentColor) drop-shadow(0 0 40px currentColor);}}
 
-/* --- СТИКЕРЫ (МАГАЗИН) --- */
-.sticker-packs{display:flex;flex-direction:column;gap:12px;margin-top:14px;}
-.sticker-pack{background:#0a0a0a;border:1px solid var(--line);border-radius:16px;padding:14px;cursor:pointer;transition:.2s;}
-.sticker-pack:active{transform:scale(0.98)}
-.sticker-pack-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;}
-.sticker-pack-title{font-size:15px;font-weight:900;color:var(--silver);}
-.sticker-pack-price{background:var(--silver);color:#000;padding:3px 10px;border-radius:12px;font-size:11px;font-weight:900;display:flex;align-items:center;gap:4px;}
-.sticker-pack-price .token{width:14px;height:14px;font-size:8px;}
-.sticker-pack-preview{display:flex;gap:6px;flex-wrap:wrap;}
-.sticker-preview-item{width:44px;height:44px;background:#111;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:24px;border:1px solid var(--line);overflow:hidden;}
-.sticker-preview-item.owned{border-color:var(--success);background:rgba(16,185,129,0.1);}
-.sticker-preview-item img{width:80%;height:80%;object-fit:contain;}
-.sticker-pack-desc{font-size:11px;color:var(--muted);margin-top:8px;}
-.sticker-pack-desc.owned{color:var(--success);font-weight:700;}
+/* --- КВАДРАТНЫЕ ПЛАШКИ ПАКОВ --- */
+.sticker-packs-grid {display: grid;grid-template-columns: 1fr 1fr;gap: 12px;margin-top: 14px;}
+.sticker-pack-square {aspect-ratio: 1;background: #0a0a0a;border: 1px solid var(--line);border-radius: 18px;padding: 12px;display: flex;flex-direction: column;justify-content: space-between;cursor: pointer;transition: 0.2s;position: relative;overflow: hidden;}
+.sticker-pack-square:active { transform: scale(0.96); border-color: var(--silver); }
+.sticker-pack-square.owned { border-color: var(--success); }
+.sticker-pack-square .pack-title {font-size: 13px;font-weight: 900;color: var(--silver);text-align: center;z-index: 2;line-height: 1.1;}
+.sticker-pack-square .pack-preview {display: flex;justify-content: center;align-items: center;gap: 4px;flex: 1;z-index: 1;}
+.sticker-pack-square .pack-preview img {width: 32px;height: 32px;object-fit: contain;filter: drop-shadow(0 4px 6px rgba(0,0,0,0.6));}
+.sticker-pack-square .pack-preview.neon img {filter: drop-shadow(0 0 8px currentColor) drop-shadow(0 0 16px currentColor);}
+.sticker-pack-square .pack-price {background: var(--silver);color: #000;padding: 4px 10px;border-radius: 12px;font-size: 11px;font-weight: 900;display: flex;align-items: center;justify-content: center;gap: 4px;z-index: 2;}
+.sticker-pack-square.owned .pack-price {background: var(--success);color: #fff;}
 
-/* --- МОДАЛКА СТИКЕРОВ --- */
-.sticker-modal-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:16px;}
-.sticker-modal-item{aspect-ratio:1;background:#0a0a0a;border:1px solid var(--line);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:28px;cursor:pointer;transition:.2s;position:relative;overflow:hidden;}
-.sticker-modal-item:active{transform:scale(0.9);border-color:var(--silver);}
-.sticker-modal-item.neon-sticker{filter:drop-shadow(0 0 8px currentColor);}
-.sticker-modal-item img{width:85%;height:85%;object-fit:contain;}
+/* --- ЭКРАН ПРОКРУТКИ (РУЛЕТКА) --- */
+.sticker-roulette-screen {position: fixed;inset: 0;z-index: 250;background: var(--bg);display: none;flex-direction: column;transform: translateY(100%);transition: transform 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);}
+.sticker-roulette-screen.active { display: flex; transform: translateY(0); }
+.roulette-header {display: flex;align-items: center;padding: 14px 16px;gap: 14px;border-bottom: 1px solid var(--line);background: var(--panel);}
+.roulette-header .back-btn { background: none; border: none; color: var(--text); font-size: 22px; cursor: pointer; }
+.roulette-header h2 { margin: 0; font-size: 16px; font-weight: 700; color: var(--silver); }
+.roulette-body {flex: 1;overflow: hidden;display: flex;flex-direction: column;justify-content: center;align-items: center;padding: 16px;}
+.roulette-track-wrapper {width: 100%;overflow: hidden;background: #000;border-radius: 16px;border: 2px solid var(--border-color);position: relative;padding: 20px 0;margin-bottom: 30px;box-shadow: inset 0 0 30px rgba(0,0,0,0.8);}
+.roulette-track {display: flex;gap: 10px;transition: transform 4s cubic-bezier(0.1, 0.7, 0.1, 1);}
+.roulette-item {flex: 0 0 80px;height: 100px;background: var(--panel);border: 1px solid var(--line);border-radius: 12px;display: flex;align-items: center;justify-content: center;position: relative;}
+.roulette-item img {width: 70%;height: 70%;object-fit: contain;filter: drop-shadow(0 4px 6px rgba(0,0,0,0.6));}
+.roulette-item.neon img {filter: drop-shadow(0 0 8px currentColor) drop-shadow(0 0 16px currentColor);}
+.roulette-marker {position: absolute;top: 0;left: 50%;transform: translateX(-50%);width: 4px;height: 100%;background: var(--silver);z-index: 10;box-shadow: 0 0 15px var(--silver);}
+.roulette-marker::before {content: '';position: absolute;top: -6px;left: -6px;border-left: 8px solid transparent;border-right: 8px solid transparent;border-top: 10px solid var(--silver);}
+.roulette-marker::after {content: '';position: absolute;bottom: -6px;left: -6px;border-left: 8px solid transparent;border-right: 8px solid transparent;border-bottom: 10px solid var(--silver);}
+.spin-button-wrap {text-align: center;width: 100%;max-width: 400px;}
+.spin-button {width: 100%;background: var(--silver);color: #000;border: none;padding: 18px;border-radius: 16px;font-size: 18px;font-weight: 900;cursor: pointer;box-shadow: 0 5px 15px var(--silver-glow);}
+.spin-button:disabled {background: var(--panel2);color: var(--muted);cursor: not-allowed;}
+.spin-result-text {margin-top: 16px;font-size: 18px;font-weight: 900;min-height: 24px;color: var(--silver);text-align: center;}
 
 /* --- МОДАЛЬНЫЕ ОКНА --- */
 .modal{position:fixed;inset:0;z-index:300;background:#000d;display:none;align-items:flex-end;justify-content:center;padding:12px}
@@ -287,7 +297,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 
     <section class="page" id="stickersPage">
       <div class="section-title" style="margin-top:14px">Стикеры 🎨</div>
-      <div class="sticker-packs" id="stickerPacks"></div>
+      <div class="sticker-packs-grid" id="stickerPacksGrid"></div>
     </section>
 
     <section class="page" id="refsPage">
@@ -396,16 +406,15 @@ button{font:inherit;color:inherit;cursor:pointer}
   <div class="sheet">
     <div class="sheet-head"><h2>Привязать кошелек</h2><button class="close" onclick="closeWalletModal()">×</button></div>
     <p style="color:var(--muted);font-size:13px;margin-bottom:16px;">Подключите TON для оплаты.</p>
-    <button class="action-btn" onclick="connectTonWallet()" style="background:#0098EA;color:#fff;margin-bottom:8px;">Подключить TON</button>
-    <button class="action-btn" onclick="showToast('MetaMask пока не поддерживается')" style="background:#F6851B;color:#fff;">Подключить MetaMask</button>
+    <button class="action-btn" onclick="connectTonWallet()" style="background:#0098EA;color:#fff;">Подключить TON</button>
   </div>
 </div>
 
 <div class="modal" id="stickerPickModal" onclick="if(event.target===this)closeStickerPicker()">
   <div class="sheet">
     <div class="sheet-head"><h2>Выберите стикер</h2><button class="close" onclick="closeStickerPicker()">×</button></div>
-    <div class="sticker-modal-grid" id="stickerPickGrid"></div>
-    <p style="color:var(--muted);font-size:11px;text-align:center;">Нажмите на стикер, чтобы приклеить его на карту</p>
+    <div class="sticker-modal-grid" id="stickerPickGrid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;"></div>
+    <p style="color:var(--muted);font-size:11px;text-align:center;margin-top:12px;">Нажмите на стикер, чтобы приклеить его на карту</p>
   </div>
 </div>
 
@@ -417,6 +426,23 @@ button{font:inherit;color:inherit;cursor:pointer}
   <div class="game-body" id="gameBody"></div>
 </div>
 
+<div class="sticker-roulette-screen" id="stickerRouletteScreen">
+  <div class="roulette-header">
+    <button class="back-btn" onclick="closeRoulette()">←</button>
+    <h2 id="rouletteTitle">Пак</h2>
+  </div>
+  <div class="roulette-body">
+    <div class="roulette-track-wrapper">
+      <div class="roulette-track" id="rouletteTrack"></div>
+      <div class="roulette-marker"></div>
+    </div>
+    <div class="spin-button-wrap">
+      <button class="spin-button" id="spinButton" onclick="spinStickerRoulette()">Крутить</button>
+      <div class="spin-result-text" id="spinResultText"></div>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script>
@@ -426,7 +452,7 @@ tg.setHeaderColor('#050505'); tg.setBackgroundColor('#050505');
 
 const $ = id => document.getElementById(id);
 let toastTimer;
-let currentBalance = 150000; // Увеличил баланс для демо, чтобы хватило на всё
+let currentBalance = 150000;
 const STAR_RATE = 20;
 const CHANNEL_URL = 'https://t.me/Fortunabot_news';
 
@@ -441,142 +467,168 @@ function updateBalanceUI() {
   if ($('profileBalance')) $('profileBalance').innerText = formatBalance(currentBalance) + ' F';
 }
 
-// --- СТИКЕРЫ (ПАКИ ИЗ ВАШИХ СКРИНШОТОВ) ---
+// --- СТИКЕРЫ (ПАКИ) ---
 const stickerPacks = [
-  {
-    id: 'durov',
-    name: "Durov Cap's",
-    price: 5000, // Средняя цена, т.к. на скринах ~950-1040 звезд, 1 звезда = 20 F
-    desc: 'Стикеры из коллекции Myth Mask (Durov Cap\'s)',
-    stickers: [
-      // Вам нужно заменить пути на локальные файлы, например 'stickers/durov_1.png'
-      { id: 'durov1', src: 'https://i.ibb.co/6PZ4Z5M/tower-rush.jpg' }, // Заглушка, замените на маску 1
-      { id: 'durov2', src: 'https://i.ibb.co/3Wq2Z9x/upgrade.jpg' }, // Заглушка, замените на маску 2
-      { id: 'durov3', src: 'https://i.ibb.co/KzQx6y1/plinko.jpg' }, // Заглушка, замените на маску 3
-      { id: 'durov4', src: 'https://i.ibb.co/6PZ4Z5M/tower-rush.jpg' } // Заглушка, замените на маску 4
-    ]
-  },
-  {
-    id: 'helmet',
-    name: 'Heroic Helmet',
-    price: 50000, // Дорогой пак, т.к. на скринах цены до 100к звезд
-    desc: 'Легендарные шлемы из коллекции Heroic Helmet',
-    stickers: [
-      // Вам нужно заменить пути на локальные файлы, например 'stickers/helmet_1.png'
-      { id: 'helmet1', src: 'https://i.ibb.co/3Wq2Z9x/upgrade.jpg' }, // Заглушка, замените на шлем 1
-      { id: 'helmet2', src: 'https://i.ibb.co/KzQx6y1/plinko.jpg' }, // Заглушка, замените на шлем 2
-      { id: 'helmet3', src: 'https://i.ibb.co/6PZ4Z5M/tower-rush.jpg' }, // Заглушка, замените на шлем 3
-      { id: 'helmet4', src: 'https://i.ibb.co/3Wq2Z9x/upgrade.jpg' } // Заглушка, замените на шлем 4
-    ]
-  },
-  {
-    id: 'fortuna',
-    name: 'FORTUNA',
-    price: 50000,
-    desc: 'Эксклюзивные неоновые стикеры с логотипом',
-    stickers: [
-      { id: 'fortuna1', src: 'https://i.ibb.co/KzQx6y1/plinko.jpg' }, // Заглушка, замените на F
-      { id: 'fortuna2', src: 'https://i.ibb.co/6PZ4Z5M/tower-rush.jpg' } // Заглушка, замените на F
-    ],
-    isNeon: true
-  }
+  { id: 'ufc', name: 'UFC', price: 5000, desc: 'Стикеры UFC', stickers: [{ id: 'ufc1', src: 'https://i.ibb.co/6PZ4Z5M/tower-rush.jpg' }, { id: 'ufc2', src: 'https://i.ibb.co/3Wq2Z9x/upgrade.jpg' }, { id: 'ufc3', src: 'https://i.ibb.co/KzQx6y1/plinko.jpg' }, { id: 'ufc4', src: 'https://i.ibb.co/6PZ4Z5M/tower-rush.jpg' }] },
+  { id: 'snoop', name: 'Snoop Dogg', price: 9000, desc: 'Стикеры Snoop Dogg', stickers: [{ id: 'snoop1', src: 'https://i.ibb.co/3Wq2Z9x/upgrade.jpg' }, { id: 'snoop2', src: 'https://i.ibb.co/KzQx6y1/plinko.jpg' }, { id: 'snoop3', src: 'https://i.ibb.co/6PZ4Z5M/tower-rush.jpg' }, { id: 'snoop4', src: 'https://i.ibb.co/3Wq2Z9x/upgrade.jpg' }] },
+  { id: 'durov', name: "Durov Cap's", price: 15000, desc: 'Кепки Дурова', stickers: [{ id: 'durov1', src: 'https://i.ibb.co/KzQx6y1/plinko.jpg' }, { id: 'durov2', src: 'https://i.ibb.co/6PZ4Z5M/tower-rush.jpg' }, { id: 'durov3', src: 'https://i.ibb.co/3Wq2Z9x/upgrade.jpg' }, { id: 'durov4', src: 'https://i.ibb.co/KzQx6y1/plinko.jpg' }] },
+  { id: 'helmet', name: 'Heroic Helmet', price: 10000, desc: 'Легендарные шлемы', stickers: [{ id: 'helmet1', src: 'https://i.ibb.co/6PZ4Z5M/tower-rush.jpg' }, { id: 'helmet2', src: 'https://i.ibb.co/3Wq2Z9x/upgrade.jpg' }, { id: 'helmet3', src: 'https://i.ibb.co/KzQx6y1/plinko.jpg' }, { id: 'helmet4', src: 'https://i.ibb.co/6PZ4Z5M/tower-rush.jpg' }] },
+  { id: 'dog', name: 'Resistance Dog', price: 20000, desc: 'Пёс сопротивления', stickers: [{ id: 'dog1', src: 'https://i.ibb.co/3Wq2Z9x/upgrade.jpg' }, { id: 'dog2', src: 'https://i.ibb.co/KzQx6y1/plinko.jpg' }, { id: 'dog3', src: 'https://i.ibb.co/6PZ4Z5M/tower-rush.jpg' }, { id: 'dog4', src: 'https://i.ibb.co/3Wq2Z9x/upgrade.jpg' }] },
+  { id: 'fortuna', name: 'FORTUNA', price: 50000, desc: 'Неоновые стикеры', isNeon: true, stickers: [
+      { id: 'fortuna1', src: 'https://i.ibb.co/KzQx6y1/plinko.jpg', color: '#a855f7' },
+      { id: 'fortuna2', src: 'https://i.ibb.co/6PZ4Z5M/tower-rush.jpg', color: '#06b6d4' },
+      { id: 'fortuna3', src: 'https://i.ibb.co/3Wq2Z9x/upgrade.jpg', color: '#ec4899' },
+      { id: 'fortuna4', src: 'https://i.ibb.co/KzQx6y1/plinko.jpg', color: '#10b981' }
+  ]}
 ];
 
-// Купленные паки
 let ownedPacks = JSON.parse(localStorage.getItem('owned_packs') || '[]');
-// Стикеры на карте
+let ownedStickers = JSON.parse(localStorage.getItem('owned_stickers') || '[]');
 let cardStickers = JSON.parse(localStorage.getItem('card_stickers') || '[]');
+let currentRoulettePack = null;
 
-function getOwnedStickers() {
-  const all = [];
-  ownedPacks.forEach(packId => {
-    const pack = stickerPacks.find(p => p.id === packId);
-    if (pack) {
-      pack.stickers.forEach(s => all.push({ ...s, isNeon: pack.isNeon || false, packId }));
-    }
-  });
-  return all;
-}
-
-// --- РЕНДЕР МАГАЗИНА СТИКЕРОВ ---
+// --- РЕНДЕР ПАКОВ ---
 function renderStickerPacks() {
-  const container = $('stickerPacks');
+  const container = $('stickerPacksGrid');
   if (!container) return;
   container.innerHTML = '';
   
   stickerPacks.forEach(pack => {
     const isOwned = ownedPacks.includes(pack.id);
     const div = document.createElement('div');
-    div.className = 'sticker-pack';
-    div.onclick = () => openPackBuyModal(pack);
+    div.className = 'sticker-pack-square' + (isOwned ? ' owned' : '');
+    div.onclick = () => openRoulette(pack);
     
-    const previewItems = pack.stickers.slice(0, 4).map(s => {
-      const neonClass = pack.isNeon ? 'neon-sticker' : '';
-      return `<div class="sticker-preview-item ${isOwned ? 'owned' : ''} ${neonClass}">
-        <img src="${s.src}" alt="sticker" style="width:80%;height:80%;object-fit:contain;">
-      </div>`;
+    const previewItems = pack.stickers.slice(0, 2).map(s => {
+      const neonClass = pack.isNeon ? 'neon' : '';
+      const colorStyle = pack.isNeon && s.color ? `style="color: ${s.color}"` : '';
+      return `<img src="${s.src}" alt="sticker" class="${neonClass}" ${colorStyle}>`;
     }).join('');
     
     div.innerHTML = `
-      <div class="sticker-pack-header">
-        <div class="sticker-pack-title">${pack.name}</div>
-        <div class="sticker-pack-price">
-          ${isOwned ? '✅ Куплено' : `<span class="token"><span>F</span></span> ${formatBalance(pack.price)}`}
-        </div>
+      <div class="pack-title">${pack.name}</div>
+      <div class="pack-preview ${pack.isNeon ? 'neon' : ''}" ${pack.isNeon ? 'style="color: #a855f7;"' : ''}>
+        ${previewItems}
       </div>
-      <div class="sticker-pack-preview">${previewItems}</div>
-      <div class="sticker-pack-desc ${isOwned ? 'owned' : ''}">${isOwned ? '✅ Пак куплен • Нажмите, чтобы приклеить' : pack.desc}</div>
+      <div class="pack-price">
+        ${isOwned ? '✅ Куплено' : `<span class="token"><span>F</span></span> ${formatBalance(pack.price)}`}
+      </div>
     `;
     container.appendChild(div);
   });
 }
 
-function openPackBuyModal(pack) {
+// --- РУЛЕТКА ---
+function openRoulette(pack) {
   const isOwned = ownedPacks.includes(pack.id);
-  
-  if (isOwned) {
-    openStickerPicker();
-    return;
-  }
-  
-  tg.showPopup({
-    title: 'Покупка пака',
-    message: `Купить пак "${pack.name}" за ${formatBalance(pack.price)} F?\n\n${pack.desc}`,
-    buttons: [{type: 'ok'}, {type: 'cancel'}]
-  }, (buttonId) => {
-    if (buttonId === 'ok') {
-      if (currentBalance < pack.price) {
-        showToast('Недостаточно средств!');
-        return;
+  if (!isOwned) {
+    tg.showPopup({
+      title: 'Покупка пака',
+      message: `Купить пак "${pack.name}" за ${formatBalance(pack.price)} F?`,
+      buttons: [{type: 'ok'}, {type: 'cancel'}]
+    }, (buttonId) => {
+      if (buttonId === 'ok') {
+        if (currentBalance < pack.price) { showToast('Недостаточно средств!'); return; }
+        currentBalance -= pack.price;
+        ownedPacks.push(pack.id);
+        localStorage.setItem('owned_packs', JSON.stringify(ownedPacks));
+        updateBalanceUI();
+        renderStickerPacks();
+        showToast(`Пак "${pack.name}" куплен!`);
+        tg.HapticFeedback.notificationOccurred('success');
+        openRouletteScreen(pack);
       }
-      currentBalance -= pack.price;
-      ownedPacks.push(pack.id);
-      localStorage.setItem('owned_packs', JSON.stringify(ownedPacks));
-      updateBalanceUI();
-      renderStickerPacks();
-      showToast(`Пак "${pack.name}" куплен!`);
-      tg.HapticFeedback.notificationOccurred('success');
-    }
-  });
+    });
+  } else {
+    openRouletteScreen(pack);
+  }
 }
 
-// --- КЛЕИТЬ СТИКЕРЫ НА КАРТУ ---
+function openRouletteScreen(pack) {
+  currentRoulettePack = pack;
+  $('rouletteTitle').textContent = pack.name;
+  $('spinResultText').innerText = '';
+  $('spinButton').disabled = false;
+  $('spinButton').innerText = 'Крутить';
+  buildRouletteTrack(pack);
+  $('stickerRouletteScreen').classList.add('active');
+}
+
+function closeRoulette() {
+  $('stickerRouletteScreen').classList.remove('active');
+  currentRoulettePack = null;
+}
+
+function buildRouletteTrack(pack) {
+  const track = $('rouletteTrack');
+  track.innerHTML = '';
+  track.style.transform = 'translateX(0)';
+  for (let i = 0; i < 50; i++) {
+    const randomSticker = pack.stickers[Math.floor(Math.random() * pack.stickers.length)];
+    const item = document.createElement('div');
+    item.className = 'roulette-item' + (pack.isNeon ? ' neon' : '');
+    if (pack.isNeon && randomSticker.color) item.style.color = randomSticker.color;
+    item.innerHTML = `<img src="${randomSticker.src}" alt="sticker">`;
+    track.appendChild(item);
+  }
+}
+
+async function spinStickerRoulette() {
+  if (!currentRoulettePack) return;
+  const pack = currentRoulettePack;
+  const btn = $('spinButton');
+  const resultText = $('spinResultText');
+  const track = $('rouletteTrack');
+  
+  btn.disabled = true;
+  btn.innerText = 'Крутим...';
+  resultText.innerText = '';
+  
+  const winSticker = pack.stickers[Math.floor(Math.random() * pack.stickers.length)];
+  const winItem = document.createElement('div');
+  winItem.className = 'roulette-item' + (pack.isNeon ? ' neon' : '');
+  if (pack.isNeon && winSticker.color) winItem.style.color = winSticker.color;
+  winItem.innerHTML = `<img src="${winSticker.src}" alt="sticker">`;
+  track.appendChild(winItem);
+  
+  const itemWidth = 90;
+  const targetTranslate = -((50 * itemWidth) + (itemWidth / 2) - (window.innerWidth / 2));
+  track.style.transform = `translateX(${targetTranslate}px)`;
+  
+  tg.HapticFeedback.impactOccurred('medium');
+  
+  setTimeout(() => {
+    tg.HapticFeedback.notificationOccurred('success');
+    resultText.innerHTML = `🎁 Вы получили стикер!`;
+    
+    ownedStickers.push({ ...winSticker, isNeon: pack.isNeon || false, packId: pack.id });
+    localStorage.setItem('owned_stickers', JSON.stringify(ownedStickers));
+    
+    btn.innerText = 'Крутить ещё';
+    btn.disabled = false;
+    
+    setTimeout(() => {
+      if (currentRoulettePack) buildRouletteTrack(pack);
+    }, 2000);
+  }, 4200);
+}
+
+// --- КЛЕИТЬ СТИКЕРЫ ---
 function openStickerPicker() {
-  const stickers = getOwnedStickers();
-  if (stickers.length === 0) {
-    showToast('Сначала купите пак со стикерами!');
+  if (ownedStickers.length === 0) {
+    showToast('Сначала прокрутите рулетку в разделе Стикеры!');
     return;
   }
   
   const grid = $('stickerPickGrid');
   grid.innerHTML = '';
   
-  stickers.forEach((s) => {
+  ownedStickers.forEach((s) => {
     const div = document.createElement('div');
     div.className = 'sticker-modal-item' + (s.isNeon ? ' neon-sticker' : '');
-    
+    if (s.isNeon && s.color) div.style.color = s.color;
+    div.style.cssText = 'aspect-ratio:1;background:#0a0a0a;border:1px solid var(--line);border-radius:10px;display:flex;align-items:center;justify-content:center;cursor:pointer;overflow:hidden;';
     div.innerHTML = `<img src="${s.src}" alt="sticker" style="width:85%;height:85%;object-fit:contain;filter:${s.isNeon ? 'drop-shadow(0 0 6px currentColor)' : 'drop-shadow(0 2px 4px rgba(0,0,0,0.5))'};">`;
-    
     div.onclick = () => placeSticker(s);
     grid.appendChild(div);
   });
@@ -584,24 +636,15 @@ function openStickerPicker() {
   $('stickerPickModal').classList.add('open');
 }
 
-function closeStickerPicker() {
-  $('stickerPickModal').classList.remove('open');
-}
+function closeStickerPicker() { $('stickerPickModal').classList.remove('open'); }
 
 function placeSticker(stickerData) {
   const x = Math.random() * 70 + 5;
   const y = Math.random() * 60 + 15;
   const rot = Math.random() * 60 - 30;
-  
-  const sticker = {
-    ...stickerData,
-    x, y, rot,
-    side: 'front'
-  };
-  
+  const sticker = { ...stickerData, x, y, rot, side: 'front' };
   cardStickers.push(sticker);
   localStorage.setItem('card_stickers', JSON.stringify(cardStickers));
-  
   renderCardStickers();
   closeStickerPicker();
   showToast('Стикер приклеен!');
@@ -620,20 +663,15 @@ function renderCardStickers() {
     el.style.left = s.x + '%';
     el.style.top = s.y + '%';
     el.style.setProperty('--rot', s.rot + 'deg');
-    
+    if (s.color) el.style.color = s.color;
     el.innerHTML = `<img src="${s.src}" alt="sticker" style="width:100%;height:100%;object-fit:contain;">`;
-    
     const container = s.side === 'back' ? back : front;
     if (container) container.appendChild(el);
   });
 }
 
 function clearStickers() {
-  tg.showPopup({
-    title: 'Очистить карту?',
-    message: 'Все стикеры будут удалены с карты',
-    buttons: [{type: 'ok'}, {type: 'cancel'}]
-  }, (buttonId) => {
+  tg.showPopup({ title: 'Очистить карту?', message: 'Все стикеры будут удалены', buttons: [{type: 'ok'}, {type: 'cancel'}] }, (buttonId) => {
     if (buttonId === 'ok') {
       cardStickers = [];
       localStorage.setItem('card_stickers', JSON.stringify(cardStickers));
@@ -891,15 +929,45 @@ function updateDepositPreview() {
 function setDepositStars(amount) { depositInput.value = amount; updateDepositPreview(); }
 function openDepositModal() { updateDepositPreview(); $('depositModal').classList.add('open'); }
 function closeDepositModal() { $('depositModal').classList.remove('open'); }
-function processDeposit() {
+
+async function processDeposit() {
   const stars = parseInt(depositInput.value);
   if (isNaN(stars) || stars < 1) { showToast('Введите корректное количество'); return; }
-  showToast(`Пополнение на ${stars} ⭐ (${stars * STAR_RATE} F) — демо`);
-  currentBalance += stars * STAR_RATE;
-  updateBalanceUI();
+  
   closeDepositModal();
+  tg.showPopup({ title: 'Создание счета...', message: 'Подождите', buttons: [{type: 'close'}] });
+  
+  try {
+    // ЗАМЕНИТЕ НА ВАШ РЕАЛЬНЫЙ API
+    const res = await fetch('/api/buy_custom_stars', {
+      method: 'POST',
+      headers: { 'X-Init-Data': tg.initData, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ stars: stars })
+    });
+    
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || 'Ошибка сервера');
+    tg.openInvoice(data.invoice_link, (status) => {
+      if (status === 'paid') {
+        tg.showAlert('Оплата прошла успешно! Фишки зачислены.');
+        tg.HapticFeedback.notificationOccurred('success');
+        fetchBalanceFromServer();
+      } else if (status === 'cancelled') {
+        tg.showAlert('Оплата отменена.');
+      }
+    });
+  } catch (e) {
+    tg.showAlert('Ошибка: ' + e.message);
+  }
 }
 depositInput.addEventListener('input', updateDepositPreview);
+
+async function fetchBalanceFromServer() {
+  try {
+    const res = await fetch('/api/balance', { headers: { 'X-Init-Data': tg.initData } });
+    if (res.ok) { const data = await res.json(); currentBalance = data.balance; updateBalanceUI(); }
+  } catch (e) { console.error(e); }
+}
 
 // --- КОШЕЛЕК ---
 let tonConnectUI = null;
@@ -933,7 +1001,7 @@ function getBet(inputId) {
   return val;
 }
 
-// --- ИГРОВОЙ ЭКРАН ---
+// --- ИГРЫ (Кратко) ---
 let currentGame = '';
 function openGame(gameId) {
   currentGame = gameId;
@@ -950,101 +1018,21 @@ function closeGame() {
 function renderGame(gameId) {
   const body = $('gameBody');
   if (gameId === 'pvp') {
-    body.innerHTML = `
-      <div class="glass-panel" style="text-align:center;">
-        <div style="font-size:36px;margin-bottom:10px;">⚔️</div>
-        <h3 style="margin:0 0 14px;font-size:15px;">Найти соперника</h3>
-        <div class="bet-label">Ваша ставка</div>
-        <div class="bet-input-wrap">
-          <input type="number" class="bet-input" id="input-pvp" value="100" min="10" max="10000">
-          <button class="quick-btn" onclick="$('input-pvp').value=10000">MAX</button>
-        </div>
-        <button class="action-btn" onclick="playPvp()">Найти игру</button>
-      </div>`;
+    body.innerHTML = `<div class="glass-panel" style="text-align:center;"><div style="font-size:36px;margin-bottom:10px;">⚔️</div><h3 style="margin:0 0 14px;font-size:15px;">Найти соперника</h3><div class="bet-label">Ваша ставка</div><div class="bet-input-wrap"><input type="number" class="bet-input" id="input-pvp" value="100" min="10" max="10000"><button class="quick-btn" onclick="$('input-pvp').value=10000">MAX</button></div><button class="action-btn" onclick="playPvp()">Найти игру</button></div>`;
   } else if (gameId === 'slots') {
-    body.innerHTML = `
-      <div class="glass-panel machine-panel">
-        <div class="machine-title">JACKPOT</div>
-        <div class="reels-window">
-          <div class="reel"><div class="reel-strip" id="strip0"></div></div>
-          <div class="reel"><div class="reel-strip" id="strip1"></div></div>
-          <div class="reel"><div class="reel-strip" id="strip2"></div></div>
-        </div>
-        <div class="msg" id="msg-slots" style="text-align:center;margin-bottom:12px;font-weight:bold;font-size:14px;min-height:18px;"></div>
-        <div class="bet-label">Ставка</div>
-        <div class="bet-input-wrap">
-          <input type="number" class="bet-input" id="input-slots" value="100" min="10" max="10000">
-          <button class="quick-btn" onclick="$('input-slots').value=10000">MAX</button>
-        </div>
-        <button class="btn-spin-casino" id="btn-slots" onclick="playSlots()">SPIN</button>
-      </div>`;
+    body.innerHTML = `<div class="glass-panel machine-panel"><div class="machine-title">JACKPOT</div><div class="reels-window"><div class="reel"><div class="reel-strip" id="strip0"></div></div><div class="reel"><div class="reel-strip" id="strip1"></div></div><div class="reel"><div class="reel-strip" id="strip2"></div></div></div><div class="msg" id="msg-slots" style="text-align:center;margin-bottom:12px;font-weight:bold;font-size:14px;min-height:18px;"></div><div class="bet-label">Ставка</div><div class="bet-input-wrap"><input type="number" class="bet-input" id="input-slots" value="100" min="10" max="10000"><button class="quick-btn" onclick="$('input-slots').value=10000">MAX</button></div><button class="btn-spin-casino" id="btn-slots" onclick="playSlots()">SPIN</button></div>`;
   } else if (gameId === 'plinko') {
-    body.innerHTML = `
-      <div class="glass-panel">
-        <div style="display:flex;gap:6px;margin-bottom:10px;">
-          <button class="quick-btn" style="flex:1;background:var(--silver);color:#000;" onclick="setPlinkoDifficulty('easy')">Easy</button>
-          <button class="quick-btn" style="flex:1;" onclick="setPlinkoDifficulty('medium')">Medium</button>
-          <button class="quick-btn" style="flex:1;" onclick="setPlinkoDifficulty('hard')">Hard</button>
-        </div>
-        <div class="plinko-board" id="plinko-board"></div>
-        <div class="plinko-buckets" id="plinko-buckets"></div>
-        <div class="msg" id="msg-plinko" style="text-align:center;margin-top:10px;font-weight:bold;font-size:14px;min-height:18px;"></div>
-        <div class="bet-label" style="margin-top:10px;">Ставка</div>
-        <div class="bet-input-wrap">
-          <input type="number" class="bet-input" id="input-plinko" value="100" min="10" max="10000">
-          <button class="quick-btn" onclick="$('input-plinko').value=10000">MAX</button>
-        </div>
-        <button class="action-btn" id="btn-plinko" onclick="playPlinko()">Бросить</button>
-      </div>`;
-    setTimeout(() => {
-      const board = $('plinko-board');
-      if (!board) return;
-      board.innerHTML = '';
-      for (let r = 0; r < 8; r++) {
-        for (let c = 0; c <= r; c++) {
-          const peg = document.createElement('div'); peg.className = 'peg';
-          peg.style.top = `${16 + r * 20}px`; peg.style.left = `calc(50% + ${(c - r/2) * 24}px)`;
-          board.appendChild(peg);
-        }
-      }
-      setPlinkoDifficulty('medium');
-    }, 50);
+    body.innerHTML = `<div class="glass-panel"><div style="display:flex;gap:6px;margin-bottom:10px;"><button class="quick-btn" style="flex:1;background:var(--silver);color:#000;" onclick="setPlinkoDifficulty('easy')">Easy</button><button class="quick-btn" style="flex:1;" onclick="setPlinkoDifficulty('medium')">Medium</button><button class="quick-btn" style="flex:1;" onclick="setPlinkoDifficulty('hard')">Hard</button></div><div class="plinko-board" id="plinko-board"></div><div class="plinko-buckets" id="plinko-buckets"></div><div class="msg" id="msg-plinko" style="text-align:center;margin-top:10px;font-weight:bold;font-size:14px;min-height:18px;"></div><div class="bet-label" style="margin-top:10px;">Ставка</div><div class="bet-input-wrap"><input type="number" class="bet-input" id="input-plinko" value="100" min="10" max="10000"><button class="quick-btn" onclick="$('input-plinko').value=10000">MAX</button></div><button class="action-btn" id="btn-plinko" onclick="playPlinko()">Бросить</button></div>`;
+    setTimeout(() => { const board = $('plinko-board'); if (!board) return; board.innerHTML = ''; for (let r = 0; r < 8; r++) { for (let c = 0; c <= r; c++) { const peg = document.createElement('div'); peg.className = 'peg'; peg.style.top = `${16 + r * 20}px`; peg.style.left = `calc(50% + ${(c - r/2) * 24}px)`; board.appendChild(peg); } } setPlinkoDifficulty('medium'); }, 50);
   } else if (gameId === 'tower') {
-    body.innerHTML = `
-      <div class="glass-panel">
-        <div class="tower-viewport">
-          <div class="tower-container" id="tower-container"></div>
-        </div>
-        <div class="msg" id="msg-tower" style="text-align:center;margin-bottom:12px;font-weight:bold;font-size:14px;min-height:18px;">Сделай ставку</div>
-        <div class="bet-label">Ставка</div>
-        <div class="bet-input-wrap" id="tower-bet-controls">
-          <input type="number" class="bet-input" id="input-tower" value="100" min="10" max="10000">
-          <button class="quick-btn" onclick="$('input-tower').value=10000">MAX</button>
-        </div>
-        <button class="action-btn" id="btn-tower-start" onclick="startTower()">Сделать ставку</button>
-        <div id="tower-ingame-controls" style="display:none;gap:8px;width:100%;margin-top:8px;">
-          <button class="action-btn" style="background:var(--success);color:#fff;flex:1;" onclick="buildTowerFloor()">Построить</button>
-          <button class="action-btn" style="background:var(--gold);color:#000;flex:1;" onclick="cashoutTower()">Забрать <span id="tower-cashout-amount">0</span></button>
-        </div>
-      </div>`;
+    body.innerHTML = `<div class="glass-panel"><div class="tower-viewport"><div class="tower-container" id="tower-container"></div></div><div class="msg" id="msg-tower" style="text-align:center;margin-bottom:12px;font-weight:bold;font-size:14px;min-height:18px;">Сделай ставку</div><div class="bet-label">Ставка</div><div class="bet-input-wrap" id="tower-bet-controls"><input type="number" class="bet-input" id="input-tower" value="100" min="10" max="10000"><button class="quick-btn" onclick="$('input-tower').value=10000">MAX</button></div><button class="action-btn" id="btn-tower-start" onclick="startTower()">Сделать ставку</button><div id="tower-ingame-controls" style="display:none;gap:8px;width:100%;margin-top:8px;"><button class="action-btn" style="background:var(--success);color:#fff;flex:1;" onclick="buildTowerFloor()">Построить</button><button class="action-btn" style="background:var(--gold);color:#000;flex:1;" onclick="cashoutTower()">Забрать <span id="tower-cashout-amount">0</span></button></div></div>`;
   } else if (gameId === 'dice') {
-    body.innerHTML = `
-      <div class="glass-panel">
-        <div class="dice-container"><div class="dice" id="dice1">⚀</div><div class="dice" id="dice2">⚀</div></div>
-        <div class="msg" id="msg-dice" style="text-align:center;margin-bottom:12px;font-weight:bold;font-size:14px;min-height:18px;">Брось кости</div>
-        <div class="bet-label">Ставка</div>
-        <div class="bet-input-wrap">
-          <input type="number" class="bet-input" id="input-dice" value="100" min="10" max="10000">
-          <button class="quick-btn" onclick="$('input-dice').value=10000">MAX</button>
-        </div>
-        <button class="action-btn" id="btn-dice" onclick="playDice()">Бросить</button>
-      </div>`;
+    body.innerHTML = `<div class="glass-panel"><div class="dice-container"><div class="dice" id="dice1">⚀</div><div class="dice" id="dice2">⚀</div></div><div class="msg" id="msg-dice" style="text-align:center;margin-bottom:12px;font-weight:bold;font-size:14px;min-height:18px;">Брось кости</div><div class="bet-label">Ставка</div><div class="bet-input-wrap"><input type="number" class="bet-input" id="input-dice" value="100" min="10" max="10000"><button class="quick-btn" onclick="$('input-dice').value=10000">MAX</button></div><button class="action-btn" id="btn-dice" onclick="playDice()">Бросить</button></div>`;
   } else if (gameId === 'wheel') {
     renderWheelGate();
   }
 }
 
-// --- КОЛЕСО ---
 let wheelSubscribed = false;
 let wheelCanSpin = true;
 let currentWheelRotation = 0;
@@ -1057,337 +1045,143 @@ function renderWheelGate() {
   const savedSub = localStorage.getItem('wheel_subscribed');
   if (savedSub === 'true') wheelSubscribed = true;
   if (!wheelSubscribed) {
-    body.innerHTML = `
-      <div class="glass-panel spin-gate">
-        <span class="channel-icon">📢</span>
-        <h3>Подпишись на канал</h3>
-        <p>Чтобы крутить бесплатное колесо, подпишись на наш Telegram-канал.</p>
-        <button class="subscribe-btn" onclick="window.open('${CHANNEL_URL}', '_blank'); tg.HapticFeedback.impactOccurred('medium');">
-          📢 Подписаться на канал
-        </button>
-        <button class="check-btn" onclick="checkWheelSubscription()">
-          ✅ Я подписался
-        </button>
-        <p style="font-size:11px;color:var(--muted);margin-top:12px;">Крутить можно раз в 12 часов</p>
-      </div>
-    `;
+    body.innerHTML = `<div class="glass-panel spin-gate"><span class="channel-icon">📢</span><h3>Подпишись на канал</h3><p>Чтобы крутить бесплатное колесо, подпишись на наш Telegram-канал.</p><button class="subscribe-btn" onclick="window.open('${CHANNEL_URL}', '_blank'); tg.HapticFeedback.impactOccurred('medium');">📢 Подписаться на канал</button><button class="check-btn" onclick="checkWheelSubscription()">✅ Я подписался</button><p style="font-size:11px;color:var(--muted);margin-top:12px;">Крутить можно раз в 12 часов</p></div>`;
   } else if (!wheelCanSpin) {
-    body.innerHTML = `
-      <div class="glass-panel spin-gate">
-        <span class="channel-icon">⏳</span>
-        <h3>Колесо недоступно</h3>
-        <p>Ты уже крутил колесо. Возвращайся через 12 часов!</p>
-        <button class="action-btn" onclick="closeGame()">Вернуться</button>
-      </div>
-    `;
+    body.innerHTML = `<div class="glass-panel spin-gate"><span class="channel-icon">⏳</span><h3>Колесо недоступно</h3><p>Ты уже крутил колесо. Возвращайся через 12 часов!</p><button class="action-btn" onclick="closeGame()">Вернуться</button></div>`;
   } else {
-    body.innerHTML = `
-      <div class="glass-panel wheel-wrapper">
-        <div class="wheel-container">
-          <div class="wheel-spin" id="wheelSpin"></div>
-          <div class="wheel-center">🎁</div>
-          <div class="wheel-pointer"></div>
-        </div>
-        <div class="spin-result" id="spinResult"></div>
-        <button class="action-btn" id="btnWheelSpin" onclick="spinFreeWheel()">🎡 Крутить бесплатно</button>
-        <p style="font-size:11px;color:var(--muted);margin-top:12px;">Доступно раз в 12 часов</p>
-      </div>
-    `;
+    body.innerHTML = `<div class="glass-panel wheel-wrapper"><div class="wheel-container"><div class="wheel-spin" id="wheelSpin"></div><div class="wheel-center">🎁</div><div class="wheel-pointer"></div></div><div class="spin-result" id="spinResult"></div><button class="action-btn" id="btnWheelSpin" onclick="spinFreeWheel()">🎡 Крутить бесплатно</button><p style="font-size:11px;color:var(--muted);margin-top:12px;">Доступно раз в 12 часов</p></div>`;
     buildWheel();
   }
 }
+
 function buildWheel() {
-  const wheel = $('wheelSpin');
-  if (!wheel) return;
-  let conic = [];
-  let angle = 0;
-  wheel.innerHTML = '';
-  wheelPrizes.forEach((prize, i) => {
-    conic.push(`${wheelColors[i]} ${angle}deg ${angle + wheelAngleStep}deg`);
-    const txt = document.createElement('div');
-    txt.innerText = prize;
-    txt.style.position = 'absolute';
-    txt.style.top = '10px';
-    txt.style.left = '50%';
-    txt.style.transformOrigin = '50% 90px';
-    txt.style.transform = `translateX(-50%) rotate(${angle + wheelAngleStep/2}deg)`;
-    txt.style.color = (i > 3) ? '#000' : '#fff';
-    txt.style.fontWeight = 'bold';
-    txt.style.fontSize = '14px';
-    txt.style.zIndex = '2';
-    wheel.appendChild(txt);
-    angle += wheelAngleStep;
-  });
+  const wheel = $('wheelSpin'); if (!wheel) return; let conic = []; let angle = 0; wheel.innerHTML = '';
+  wheelPrizes.forEach((prize, i) => { conic.push(`${wheelColors[i]} ${angle}deg ${angle + wheelAngleStep}deg`); const txt = document.createElement('div'); txt.innerText = prize; txt.style.position = 'absolute'; txt.style.top = '10px'; txt.style.left = '50%'; txt.style.transformOrigin = '50% 90px'; txt.style.transform = `translateX(-50%) rotate(${angle + wheelAngleStep/2}deg)`; txt.style.color = (i > 3) ? '#000' : '#fff'; txt.style.fontWeight = 'bold'; txt.style.fontSize = '14px'; txt.style.zIndex = '2'; wheel.appendChild(txt); angle += wheelAngleStep; });
   wheel.style.background = `conic-gradient(${conic.join(', ')})`;
 }
+
 function checkWheelSubscription() {
-  tg.HapticFeedback.impactOccurred('medium');
-  showToast('Проверяем подписку...');
-  setTimeout(() => {
-    wheelSubscribed = true;
-    localStorage.setItem('wheel_subscribed', 'true');
-    showToast('✅ Подписка подтверждена!');
-    renderWheelGate();
-  }, 1000);
+  tg.HapticFeedback.impactOccurred('medium'); showToast('Проверяем подписку...');
+  setTimeout(() => { wheelSubscribed = true; localStorage.setItem('wheel_subscribed', 'true'); showToast('✅ Подписка подтверждена!'); renderWheelGate(); }, 1000);
 }
+
 function spinFreeWheel() {
   if (!wheelCanSpin) { showToast('Колесо уже крутилось'); return; }
-  const btn = $('btnWheelSpin');
-  if (btn) btn.disabled = true;
-  const result = $('spinResult');
-  if (result) { result.innerText = 'Крутим...'; result.style.color = 'var(--text)'; }
-  const prizeIndex = Math.floor(Math.random() * wheelPrizes.length);
-  const prize = wheelPrizes[prizeIndex];
+  const btn = $('btnWheelSpin'); if (btn) btn.disabled = true;
+  const result = $('spinResult'); if (result) { result.innerText = 'Крутим...'; result.style.color = 'var(--text)'; }
+  const prizeIndex = Math.floor(Math.random() * wheelPrizes.length); const prize = wheelPrizes[prizeIndex];
   currentWheelRotation += 360 * 5 + (360 - prizeIndex * wheelAngleStep);
-  const wheel = $('wheelSpin');
-  if (wheel) wheel.style.transform = `rotate(${currentWheelRotation}deg)`;
+  const wheel = $('wheelSpin'); if (wheel) wheel.style.transform = `rotate(${currentWheelRotation}deg)`;
   tg.HapticFeedback.impactOccurred('heavy');
-  setTimeout(() => {
-    currentBalance += prize;
-    updateBalanceUI();
-    if (result) {
-      result.innerHTML = `🎁 Выигрыш: <b style="color:var(--silver)">+${prize} F</b>`;
-      result.style.color = 'var(--silver)';
-    }
-    tg.HapticFeedback.notificationOccurred('success');
-    wheelCanSpin = false;
-    localStorage.setItem('wheel_last_spin', Date.now().toString());
-    if (btn) { btn.disabled = true; btn.innerText = 'Уже открыто'; }
-    setTimeout(() => { renderWheelGate(); }, 3000);
-  }, 4200);
+  setTimeout(() => { currentBalance += prize; updateBalanceUI(); if (result) { result.innerHTML = `🎁 Выигрыш: <b style="color:var(--silver)">+${prize} F</b>`; result.style.color = 'var(--silver)'; } tg.HapticFeedback.notificationOccurred('success'); wheelCanSpin = false; localStorage.setItem('wheel_last_spin', Date.now().toString()); if (btn) { btn.disabled = true; btn.innerText = 'Уже открыто'; } setTimeout(() => { renderWheelGate(); }, 3000); }, 4200);
 }
 
-// --- ИГРА: PVP ---
 async function playPvp() {
-  const bet = getBet('input-pvp');
-  showToast(`Поиск соперника со ставкой ${bet} F...`);
-  setTimeout(() => {
-    const win = Math.random() > 0.5;
-    if (win) { currentBalance += bet * 1.9; showToast(`Победа! +${bet * 1.9} F`); }
-    else { currentBalance -= bet; showToast('Поражение...'); }
-    updateBalanceUI();
-    closeGame();
-  }, 1500);
+  const bet = getBet('input-pvp'); showToast(`Поиск соперника со ставкой ${bet} F...`);
+  setTimeout(() => { const win = Math.random() > 0.5; if (win) { currentBalance += bet * 1.9; showToast(`Победа! +${bet * 1.9} F`); } else { currentBalance -= bet; showToast('Поражение...'); } updateBalanceUI(); closeGame(); }, 1500);
 }
 
-// --- ИГРА: СЛОТЫ ---
 const symbols = ['🍒', '🍋', '🔔', '💎', '7️⃣', '🃏'];
 async function playSlots() {
-  const bet = getBet('input-slots');
-  const btn = $('btn-slots');
-  const msg = $('msg-slots');
+  const bet = getBet('input-slots'); const btn = $('btn-slots'); const msg = $('msg-slots');
   btn.disabled = true; msg.innerText = '';
-  const strips = [0, 1, 2].map(i => {
-    const strip = $('strip' + i);
-    strip.innerHTML = ''; strip.style.transform = 'translateY(0)';
-    for (let j = 0; j < 40; j++) strip.innerHTML += `<div>${symbols[Math.floor(Math.random() * symbols.length)]}</div>`;
-    return strip;
-  });
+  const strips = [0, 1, 2].map(i => { const strip = $('strip' + i); strip.innerHTML = ''; strip.style.transform = 'translateY(0)'; for (let j = 0; j < 40; j++) strip.innerHTML += `<div>${symbols[Math.floor(Math.random() * symbols.length)]}</div>`; return strip; });
   strips.forEach(strip => { strip.style.transition = 'none'; });
-  let intervals = strips.map(strip => setInterval(() => {
-    strip.style.transform = `translateY(-${Math.random() * 500}px)`;
-  }, 50));
-  setTimeout(() => {
-    intervals.forEach(clearInterval);
-    const win = Math.random() > 0.6;
-    if (win) {
-      currentBalance += bet * 2;
-      msg.innerHTML = `Выигрыш: +${bet * 2} <span class="token" style="width:14px;height:14px;font-size:8px;"><span>F</span></span>`;
-      msg.style.color = 'var(--silver)';
-    } else {
-      currentBalance -= bet;
-      msg.innerText = 'Пусто';
-      msg.style.color = 'var(--muted)';
-    }
-    updateBalanceUI();
-    btn.disabled = false;
-  }, 2000);
+  let intervals = strips.map(strip => setInterval(() => { strip.style.transform = `translateY(-${Math.random() * 500}px)`; }, 50));
+  setTimeout(() => { intervals.forEach(clearInterval); const win = Math.random() > 0.6; if (win) { currentBalance += bet * 2; msg.innerHTML = `Выигрыш: +${bet * 2} <span class="token" style="width:14px;height:14px;font-size:8px;"><span>F</span></span>`; msg.style.color = 'var(--silver)'; } else { currentBalance -= bet; msg.innerText = 'Пусто'; msg.style.color = 'var(--muted)'; } updateBalanceUI(); btn.disabled = false; }, 2000);
 }
 
-// --- ИГРА: ПЛИНКО ---
 let plinkoDifficulty = 'medium';
 const plinkoBuckets = { easy: [10, 5, 2, 1, 0.5, 1, 2, 5, 10], medium: [20, 10, 5, 2, 1, 2, 5, 10, 20], hard: [100, 50, 20, 5, 2, 5, 20, 50, 100] };
 const plinkoColors = { easy: ['#10b981', '#34d399', '#6ee7b7', '#a7f3d0', '#e2e8f0', '#a7f3d0', '#6ee7b7', '#34d399', '#10b981'], medium: ['#3b82f6', '#60a5fa', '#93c5fd', '#bfdbfe', '#e2e8f0', '#bfdbfe', '#93c5fd', '#60a5fa', '#3b82f6'], hard: ['#ef4444', '#f87171', '#fca5a5', '#fecaca', '#e2e8f0', '#fecaca', '#fca5a5', '#f87171', '#ef4444'] };
+
 function setPlinkoDifficulty(diff) {
-  plinkoDifficulty = diff;
-  const container = $('plinko-buckets');
-  if (!container) return;
-  container.innerHTML = '';
-  plinkoBuckets[diff].forEach((coef, i) => {
-    const b = document.createElement('div');
-    b.className = 'bucket';
-    b.style.background = plinkoColors[diff][i];
-    b.style.color = (diff === 'easy' || coef >= 5) ? '#000' : '#fff';
-    b.innerText = `${coef}x`;
-    container.appendChild(b);
-  });
-  document.querySelectorAll('#gameBody .quick-btn').forEach(btn => {
-    if (btn.textContent.trim() === 'Easy' || btn.textContent.trim() === 'Medium' || btn.textContent.trim() === 'Hard') {
-      btn.style.background = 'var(--panel2)'; btn.style.color = 'var(--text-main)';
-    }
-  });
-  const activeBtn = Array.from(document.querySelectorAll('#gameBody .quick-btn')).find(b => b.textContent.trim().toLowerCase() === diff);
-  if (activeBtn) { activeBtn.style.background = 'var(--silver)'; activeBtn.style.color = '#000'; }
+  plinkoDifficulty = diff; const container = $('plinko-buckets'); if (!container) return; container.innerHTML = '';
+  plinkoBuckets[diff].forEach((coef, i) => { const b = document.createElement('div'); b.className = 'bucket'; b.style.background = plinkoColors[diff][i]; b.style.color = (diff === 'easy' || coef >= 5) ? '#000' : '#fff'; b.innerText = `${coef}x`; container.appendChild(b); });
+  document.querySelectorAll('#gameBody .quick-btn').forEach(btn => { if (btn.textContent.trim() === 'Easy' || btn.textContent.trim() === 'Medium' || btn.textContent.trim() === 'Hard') { btn.style.background = 'var(--panel2)'; btn.style.color = 'var(--text-main)'; } });
+  const activeBtn = Array.from(document.querySelectorAll('#gameBody .quick-btn')).find(b => b.textContent.trim().toLowerCase() === diff); if (activeBtn) { activeBtn.style.background = 'var(--silver)'; activeBtn.style.color = '#000'; }
 }
+
 async function playPlinko() {
-  const bet = getBet('input-plinko');
-  const btn = $('btn-plinko');
-  const msg = $('msg-plinko');
-  const board = $('plinko-board');
-  if (!board) return;
+  const bet = getBet('input-plinko'); const btn = $('btn-plinko'); const msg = $('msg-plinko'); const board = $('plinko-board'); if (!board) return;
   btn.disabled = true; msg.innerText = '';
-  const ball = document.createElement('div'); ball.className = 'ball';
-  board.appendChild(ball);
-  let x = board.offsetWidth / 2 - 5, y = 0;
-  ball.style.left = x + 'px'; ball.style.top = y + 'px';
+  const ball = document.createElement('div'); ball.className = 'ball'; board.appendChild(ball);
+  let x = board.offsetWidth / 2 - 5, y = 0; ball.style.left = x + 'px'; ball.style.top = y + 'px';
   setTimeout(() => ball.style.transform = 'scale(1)', 50);
-  const targetX = (board.offsetWidth / 2 - 5) + (Math.floor(Math.random() * 9) - 4) * 24;
-  const startTime = performance.now();
+  const targetX = (board.offsetWidth / 2 - 5) + (Math.floor(Math.random() * 9) - 4) * 24; const startTime = performance.now();
   function animate(time) {
-    const progress = Math.min((time - startTime) / 1000, 1);
-    const currentY = y + (170 * progress * progress);
-    const currentX = x + (targetX - x) * progress + Math.sin(progress * Math.PI * 6) * 6 * (1 - progress);
+    const progress = Math.min((time - startTime) / 1000, 1); const currentY = y + (170 * progress * progress); const currentX = x + (targetX - x) * progress + Math.sin(progress * Math.PI * 6) * 6 * (1 - progress);
     ball.style.left = currentX + 'px'; ball.style.top = currentY + 'px';
-    if (progress < 1) requestAnimationFrame(animate);
-    else {
-      setTimeout(() => {
-        ball.remove();
-        const win = Math.random() > 0.5;
-        const coef = win ? 2 : 0.5;
-        if (win) {
-          currentBalance += bet * coef;
-          msg.innerHTML = `x${coef} | +${Math.floor(bet * coef)} <span class="token" style="width:14px;height:14px;font-size:8px;"><span>F</span></span>`;
-          msg.style.color = 'var(--silver)';
-        } else {
-          currentBalance -= bet;
-          msg.innerText = `x${coef}`;
-          msg.style.color = 'var(--danger)';
-        }
-        updateBalanceUI();
-        btn.disabled = false;
-      }, 150);
-    }
+    if (progress < 1) requestAnimationFrame(animate); else { setTimeout(() => { ball.remove(); const win = Math.random() > 0.5; const coef = win ? 2 : 0.5; if (win) { currentBalance += bet * coef; msg.innerHTML = `x${coef} | +${Math.floor(bet * coef)} <span class="token" style="width:14px;height:14px;font-size:8px;"><span>F</span></span>`; msg.style.color = 'var(--silver)'; } else { currentBalance -= bet; msg.innerText = `x${coef}`; msg.style.color = 'var(--danger)'; } updateBalanceUI(); btn.disabled = false; }, 150); }
   }
   requestAnimationFrame(animate);
 }
 
-// --- ИГРА: БАШНЯ ---
 let towerLevel = 0, towerBet = 0, towerWin = 0;
 const blockMaterials = ['brick', 'wood', 'stone', 'glass', 'gold', 'neon', 'ice'];
+
 async function startTower() {
-  towerBet = getBet('input-tower');
-  towerLevel = 1;
-  towerWin = Math.floor(towerBet * 1.5);
-  $('tower-container').innerHTML = '';
-  $('tower-container').style.transform = 'scale(1)';
-  $('msg-tower').innerText = 'Строим первый этаж...';
-  $('tower-bet-controls').style.display = 'none';
-  $('btn-tower-start').style.display = 'none';
-  $('tower-ingame-controls').style.display = 'flex';
-  $('tower-cashout-amount').innerText = towerWin;
-  addTowerBlock(1, 1.5);
+  towerBet = getBet('input-tower'); towerLevel = 1; towerWin = Math.floor(towerBet * 1.5);
+  $('tower-container').innerHTML = ''; $('tower-container').style.transform = 'scale(1)';
+  $('msg-tower').innerText = 'Строим первый этаж...'; $('tower-bet-controls').style.display = 'none';
+  $('btn-tower-start').style.display = 'none'; $('tower-ingame-controls').style.display = 'flex';
+  $('tower-cashout-amount').innerText = towerWin; addTowerBlock(1, 1.5);
 }
+
 function addTowerBlock(level, mult) {
-  const container = $('tower-container');
-  const material = blockMaterials[Math.floor(Math.random() * blockMaterials.length)];
-  const block = document.createElement('div');
-  block.className = `tower-block ${material}`;
+  const container = $('tower-container'); const material = blockMaterials[Math.floor(Math.random() * blockMaterials.length)];
+  const block = document.createElement('div'); block.className = `tower-block ${material}`;
   block.innerHTML = `<div class="floor-num">${level}</div><div class="floor-mult">x${mult.toFixed(1)}</div>`;
-  container.appendChild(block);
-  requestAnimationFrame(() => block.classList.add('show'));
-  updateTowerZoom();
+  container.appendChild(block); requestAnimationFrame(() => block.classList.add('show')); updateTowerZoom();
 }
+
 function updateTowerZoom() {
-  const container = $('tower-container');
-  if (!container) return;
-  const blockCount = container.children.length;
-  const viewportHeight = 280;
-  const blockHeight = 68;
-  const neededHeight = blockCount * blockHeight;
-  let scale = 1;
-  if (neededHeight > viewportHeight - 16) {
-    scale = (viewportHeight - 16) / neededHeight;
-    if (scale < 0.35) scale = 0.35;
-  }
+  const container = $('tower-container'); if (!container) return;
+  const blockCount = container.children.length; const viewportHeight = 280; const blockHeight = 68; const neededHeight = blockCount * blockHeight;
+  let scale = 1; if (neededHeight > viewportHeight - 16) { scale = (viewportHeight - 16) / neededHeight; if (scale < 0.35) scale = 0.35; }
   container.style.transform = `scale(${scale})`;
 }
+
 async function buildTowerFloor() {
   const crash = Math.random() < 0.4;
   if (crash) {
-    $('msg-tower').innerText = '💥 БАШНЯ ОБРУШИЛАСЬ!';
-    $('msg-tower').style.color = 'var(--danger)';
-    document.querySelectorAll('.tower-block').forEach((block, i) => {
-      setTimeout(() => block.classList.add('crashing'), i * 60);
-    });
+    $('msg-tower').innerText = '💥 БАШНЯ ОБРУШИЛАСЬ!'; $('msg-tower').style.color = 'var(--danger)';
+    document.querySelectorAll('.tower-block').forEach((block, i) => { setTimeout(() => block.classList.add('crashing'), i * 60); });
     setTimeout(() => { resetTower(); }, 1500);
   } else {
-    towerLevel++;
-    towerWin = Math.floor(towerBet * (1 + towerLevel * 0.5));
-    addTowerBlock(towerLevel, 1 + towerLevel * 0.5);
-    $('msg-tower').innerText = `Этаж ${towerLevel} | x${(1 + towerLevel * 0.5).toFixed(1)}`;
+    towerLevel++; towerWin = Math.floor(towerBet * (1 + towerLevel * 0.5));
+    addTowerBlock(towerLevel, 1 + towerLevel * 0.5); $('msg-tower').innerText = `Этаж ${towerLevel} | x${(1 + towerLevel * 0.5).toFixed(1)}`;
     $('tower-cashout-amount').innerText = towerWin;
   }
 }
+
 function cashoutTower() {
-  currentBalance += towerWin;
-  updateBalanceUI();
-  showToast(`Забрано ${towerWin} F!`);
-  resetTower();
-}
-function resetTower() {
-  towerLevel = 0; towerBet = 0; towerWin = 0;
-  const container = $('tower-container');
-  if (container) {
-    container.innerHTML = '';
-    container.style.transform = 'scale(1)';
-  }
-  $('msg-tower').innerText = 'Сделай ставку';
-  $('msg-tower').style.color = 'var(--text)';
-  $('tower-bet-controls').style.display = 'flex';
-  $('btn-tower-start').style.display = 'block';
-  $('tower-ingame-controls').style.display = 'none';
+  currentBalance += towerWin; updateBalanceUI(); showToast(`Забрано ${towerWin} F!`); resetTower();
 }
 
-// --- ИГРА: КОСТИ ---
+function resetTower() {
+  towerLevel = 0; towerBet = 0; towerWin = 0;
+  const container = $('tower-container'); if (container) { container.innerHTML = ''; container.style.transform = 'scale(1)'; }
+  $('msg-tower').innerText = 'Сделай ставку'; $('msg-tower').style.color = 'var(--text)';
+  $('tower-bet-controls').style.display = 'flex'; $('btn-tower-start').style.display = 'block'; $('tower-ingame-controls').style.display = 'none';
+}
+
 const diceFaces = ['⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
 async function playDice() {
-  const bet = getBet('input-dice');
-  const btn = $('btn-dice');
-  const msg = $('msg-dice');
+  const bet = getBet('input-dice'); const btn = $('btn-dice'); const msg = $('msg-dice');
   const d1 = $('dice1'), d2 = $('dice2');
-  btn.disabled = true; msg.innerText = 'Бросаем...';
-  d1.classList.add('rolling'); d2.classList.add('rolling');
+  btn.disabled = true; msg.innerText = 'Бросаем...'; d1.classList.add('rolling'); d2.classList.add('rolling');
   setTimeout(() => {
     d1.classList.remove('rolling'); d2.classList.remove('rolling');
-    d1.innerText = diceFaces[Math.floor(Math.random() * 6)];
-    d2.innerText = diceFaces[Math.floor(Math.random() * 6)];
+    d1.innerText = diceFaces[Math.floor(Math.random() * 6)]; d2.innerText = diceFaces[Math.floor(Math.random() * 6)];
     const win = Math.random() > 0.5;
-    if (win) {
-      currentBalance += bet * 2;
-      msg.innerHTML = `Победа! +${bet * 2} <span class="token" style="width:14px;height:14px;font-size:8px;"><span>F</span></span>`;
-      msg.style.color = 'var(--silver)';
-    } else {
-      currentBalance -= bet;
-      msg.innerText = 'Проигрыш';
-      msg.style.color = 'var(--danger)';
-    }
-    updateBalanceUI();
-    btn.disabled = false;
+    if (win) { currentBalance += bet * 2; msg.innerHTML = `Победа! +${bet * 2} <span class="token" style="width:14px;height:14px;font-size:8px;"><span>F</span></span>`; msg.style.color = 'var(--silver)'; }
+    else { currentBalance -= bet; msg.innerText = 'Проигрыш'; msg.style.color = 'var(--danger)'; }
+    updateBalanceUI(); btn.disabled = false;
   }, 1200);
 }
 
 // --- СТАРТ ---
-const lastSpin = localStorage.getItem('wheel_last_spin');
-if (lastSpin) {
-  const hoursPassed = (Date.now() - parseInt(lastSpin)) / (1000 * 60 * 60);
-  if (hoursPassed < 12) {
-    wheelCanSpin = false;
-  } else {
-    wheelCanSpin = true;
-    localStorage.removeItem('wheel_last_spin');
-  }
-}
-
 initSnow();
 initCard();
 initCardRotation();
@@ -1396,9 +1190,11 @@ initCardEnd();
 updateBalanceUI();
 renderStickerPacks();
 renderCardStickers();
-
 setTimeout(rebuildGarlands, 100);
 window.addEventListener('resize', rebuildGarlands);
+
+const lastSpin = localStorage.getItem('wheel_last_spin');
+if (lastSpin) { const hoursPassed = (Date.now() - parseInt(lastSpin)) / (1000 * 60 * 60); if (hoursPassed < 12) { wheelCanSpin = false; } else { wheelCanSpin = true; localStorage.removeItem('wheel_last_spin'); } }
 </script>
 </body>
 </html>
