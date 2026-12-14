@@ -409,8 +409,8 @@ async def save_rtp_value(message: Message, state: FSMContext):
 
 from aiogram import F
 
-@router.message(F.text == "🛠 Админка")
+@router.message(F.text == "🛠Админка")
 async def btn_admin(message: Message):
     if not is_admin(message.from_user.id):
         return
-    await message.answer("🛠 Админ-панель", reply_markup=admin_menu())
+    await message.answer("🛠Админ-панель", reply_markup=admin_menu())
