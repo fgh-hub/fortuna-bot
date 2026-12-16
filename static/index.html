@@ -211,7 +211,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .sticker-pack-square.owned { border-color: var(--success); }
 .sticker-pack-square .pack-title {font-size: 13px;font-weight: 900;color: var(--silver);text-align: center;z-index: 2;line-height: 1.1;}
 .sticker-pack-square .pack-preview {display: flex;justify-content: center;align-items: center;gap: 4px;flex: 1;z-index: 1;}
-.sticker-pack-square .pack-preview img {width: 32px;height: 32px;object-fit: contain;filter: drop-shadow(0 4px 6px rgba(0,0,0,0.6));}
+.sticker-pack-square .pack-preview img {width: 42px;height: 42px;object-fit: contain;filter: drop-shadow(0 4px 6px rgba(0,0,0,0.6));}
 .sticker-pack-square .pack-preview.neon img {filter: drop-shadow(0 0 8px currentColor) drop-shadow(0 0 16px currentColor);}
 .sticker-pack-square .pack-price {background: var(--silver);color: #000;padding: 4px 10px;border-radius: 12px;font-size: 11px;font-weight: 900;display: flex;align-items: center;justify-content: center;gap: 4px;z-index: 2;}
 .sticker-pack-square.owned .pack-price {background: var(--success);color: #fff;}
@@ -225,8 +225,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .roulette-body {flex: 1;overflow: hidden;display: flex;flex-direction: column;justify-content: center;align-items: center;padding: 16px;}
 .roulette-track-wrapper {width: 100%;overflow: hidden;background: #000;border-radius: 16px;border: 2px solid var(--border-color);position: relative;padding: 20px 0;margin-bottom: 30px;box-shadow: inset 0 0 30px rgba(0,0,0,0.8);}
 .roulette-track {display: flex;gap: 10px;transition: transform 4s cubic-bezier(0.1, 0.7, 0.1, 1);}
-.roulette-item {flex: 0 0 80px;height: 100px;background: var(--panel);border: 1px solid var(--line);border-radius: 12px;display: flex;align-items: center;justify-content: center;position: relative;}
-.roulette-item img {width: 70%;height: 70%;object-fit: contain;filter: drop-shadow(0 4px 6px rgba(0,0,0,0.6));}
+.roulette-item {flex: 0 0 80px;height: 100px;background: var(--panel);border: 1px solid var(--line);border-radius: 12px;display: flex;align-items: center;justify-content: center;position: relative;overflow:hidden;}
+.roulette-item img {width: 85%;height: 85%;object-fit: contain;filter: drop-shadow(0 4px 6px rgba(0,0,0,0.6));}
 .roulette-item.neon img {filter: drop-shadow(0 0 8px currentColor) drop-shadow(0 0 16px currentColor);}
 .roulette-marker {position: absolute;top: 0;left: 50%;transform: translateX(-50%);width: 4px;height: 100%;background: var(--silver);z-index: 10;box-shadow: 0 0 15px var(--silver);}
 .roulette-marker::before {content: '';position: absolute;top: -6px;left: -6px;border-left: 8px solid transparent;border-right: 8px solid transparent;border-top: 10px solid var(--silver);}
@@ -452,7 +452,7 @@ tg.setHeaderColor('#050505'); tg.setBackgroundColor('#050505');
 
 const $ = id => document.getElementById(id);
 let toastTimer;
-let currentBalance = 150000;
+let currentBalance = 0;
 const STAR_RATE = 20;
 const CHANNEL_URL = 'https://t.me/Fortunabot_news';
 
@@ -467,19 +467,128 @@ function updateBalanceUI() {
   if ($('profileBalance')) $('profileBalance').innerText = formatBalance(currentBalance) + ' F';
 }
 
-// --- СТИКЕРЫ (ПАКИ) ---
+async function apiRequest(endpoint, method = 'GET', body = null) {
+  const options = {
+    method,
+    headers: { 'X-Init-Data': tg.initData, 'Content-Type': 'application/json' }
+  };
+  if (body) options.body = JSON.stringify(body);
+  const res = await fetch(endpoint, options);
+  if (!res.ok) {
+    let errText = 'Ошибка сервера';
+    try { const err = await res.json(); errText = err.detail || errText; } catch(e) {}
+    throw new Error(errText);
+  }
+  return await res.json();
+}
+
+async function fetchBalanceFromServer() {
+  try {
+    const data = await apiRequest('/api/balance');
+    currentBalance = data.balance;
+    updateBalanceUI();
+  } catch (e) {
+    // fallback для демо
+    currentBalance = 1000;
+    updateBalanceUI();
+  }
+}
+
+// ==========================================
+// УДАЛЕНИЕ ФОНА С КАРТИНОК (canvas)
+// ==========================================
+async function removeBackgroundFromImage(imgElement, tolerance = 32) {
+  const canvas = document.createElement('canvas');
+  const ctx = canvas.getContext('2d');
+  const w = imgElement.naturalWidth || imgElement.width;
+  const h = imgElement.naturalHeight || imgElement.height;
+  canvas.width = w; canvas.height = h;
+  ctx.drawImage(imgElement, 0, 0, w, h);
+
+  const imgData = ctx.getImageData(0, 0, w, h);
+  const data = imgData.data;
+
+  // Сэмплируем цвет фона по углам
+  const corners = [
+    [0, 0], [w - 1, 0], [0, h - 1], [w - 1, h - 1],
+    [Math.floor(w / 2), 0], [0, Math.floor(h / 2)]
+  ];
+  let bgR = 0, bgG = 0, bgB = 0, count = 0;
+  for (const [cx, cy] of corners) {
+    const idx = (cy * w + cx) * 4;
+    bgR += data[idx]; bgG += data[idx + 1]; bgB += data[idx + 2];
+    count++;
+  }
+  bgR = Math.round(bgR / count); bgG = Math.round(bgG / count); bgB = Math.round(bgB / count);
+
+  // Удаляем пиксели, близкие к фону (по углам), но только если они связаны с краями
+  // Простая реализация: убираем все пиксели в пределах допуска
+  for (let i = 0; i < data.length; i += 4) {
+    const r = data[i], g = data[i + 1], b = data[i + 2];
+    const dist = Math.sqrt((r - bgR) ** 2 + (g - bgG) ** 2 + (b - bgB) ** 2);
+    if (dist < tolerance) {
+      data[i + 3] = 0;
+    }
+  }
+  ctx.putImageData(imgData, 0, 0);
+  return canvas.toDataURL('image/png');
+}
+
+// Загружает картинку, убирает фон и возвращает dataURL
+function loadAndRemoveBg(src) {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = async () => {
+      try {
+        const dataUrl = await removeBackgroundFromImage(img, 38);
+        resolve(dataUrl);
+      } catch (e) {
+        console.warn('Не удалось удалить фон с', src, e);
+        resolve(src); // fallback
+      }
+    };
+    img.onerror = () => resolve(src);
+    img.src = src;
+  });
+}
+
+// ==========================================
+// ПАКИ СТИКЕРОВ (папки пользователя)
+// ==========================================
+// ВАЖНО: файлы должны лежать по этим путям. Названия можно менять.
 const stickerPacks = [
-  { id: 'ufc', name: 'UFC', price: 5000, desc: 'Стикеры UFC', stickers: [{ id: 'ufc1', src: 'https://i.ibb.co/6PZ4Z5M/tower-rush.jpg' }, { id: 'ufc2', src: 'https://i.ibb.co/3Wq2Z9x/upgrade.jpg' }, { id: 'ufc3', src: 'https://i.ibb.co/KzQx6y1/plinko.jpg' }, { id: 'ufc4', src: 'https://i.ibb.co/6PZ4Z5M/tower-rush.jpg' }] },
-  { id: 'snoop', name: 'Snoop Dogg', price: 9000, desc: 'Стикеры Snoop Dogg', stickers: [{ id: 'snoop1', src: 'https://i.ibb.co/3Wq2Z9x/upgrade.jpg' }, { id: 'snoop2', src: 'https://i.ibb.co/KzQx6y1/plinko.jpg' }, { id: 'snoop3', src: 'https://i.ibb.co/6PZ4Z5M/tower-rush.jpg' }, { id: 'snoop4', src: 'https://i.ibb.co/3Wq2Z9x/upgrade.jpg' }] },
-  { id: 'durov', name: "Durov Cap's", price: 15000, desc: 'Кепки Дурова', stickers: [{ id: 'durov1', src: 'https://i.ibb.co/KzQx6y1/plinko.jpg' }, { id: 'durov2', src: 'https://i.ibb.co/6PZ4Z5M/tower-rush.jpg' }, { id: 'durov3', src: 'https://i.ibb.co/3Wq2Z9x/upgrade.jpg' }, { id: 'durov4', src: 'https://i.ibb.co/KzQx6y1/plinko.jpg' }] },
-  { id: 'helmet', name: 'Heroic Helmet', price: 10000, desc: 'Легендарные шлемы', stickers: [{ id: 'helmet1', src: 'https://i.ibb.co/6PZ4Z5M/tower-rush.jpg' }, { id: 'helmet2', src: 'https://i.ibb.co/3Wq2Z9x/upgrade.jpg' }, { id: 'helmet3', src: 'https://i.ibb.co/KzQx6y1/plinko.jpg' }, { id: 'helmet4', src: 'https://i.ibb.co/6PZ4Z5M/tower-rush.jpg' }] },
-  { id: 'dog', name: 'Resistance Dog', price: 20000, desc: 'Пёс сопротивления', stickers: [{ id: 'dog1', src: 'https://i.ibb.co/3Wq2Z9x/upgrade.jpg' }, { id: 'dog2', src: 'https://i.ibb.co/KzQx6y1/plinko.jpg' }, { id: 'dog3', src: 'https://i.ibb.co/6PZ4Z5M/tower-rush.jpg' }, { id: 'dog4', src: 'https://i.ibb.co/3Wq2Z9x/upgrade.jpg' }] },
-  { id: 'fortuna', name: 'FORTUNA', price: 50000, desc: 'Неоновые стикеры', isNeon: true, stickers: [
-      { id: 'fortuna1', src: 'https://i.ibb.co/KzQx6y1/plinko.jpg', color: '#a855f7' },
-      { id: 'fortuna2', src: 'https://i.ibb.co/6PZ4Z5M/tower-rush.jpg', color: '#06b6d4' },
-      { id: 'fortuna3', src: 'https://i.ibb.co/3Wq2Z9x/upgrade.jpg', color: '#ec4899' },
-      { id: 'fortuna4', src: 'https://i.ibb.co/KzQx6y1/plinko.jpg', color: '#10b981' }
-  ]}
+  {
+    id: 'ufc', name: 'UFC', price: 5000, desc: 'Стикеры UFC',
+    folder: 'ufc',
+    files: ['1.png', '2.png', '3.png', '4.png']
+  },
+  {
+    id: 'snoop', name: 'Snoop Dogg', price: 9000, desc: 'Стикеры Snoop Dogg',
+    folder: 'snoopdogg',
+    files: ['1.png', '2.png', '3.png', '4.png']
+  },
+  {
+    id: 'durov', name: "Durov Cap's", price: 15000, desc: 'Кепки Дурова',
+    folder: 'durovcaps',
+    files: ['1.png', '2.png', '3.png', '4.png']
+  },
+  {
+    id: 'helmet', name: 'Heroic Helmet', price: 10000, desc: 'Легендарные шлемы',
+    folder: 'heroichelmet',
+    files: ['1.png', '2.png', '3.png', '4.png']
+  },
+  {
+    id: 'dog', name: 'Resistance Dog', price: 20000, desc: 'Пёс сопротивления',
+    folder: 'resistancedog',
+    files: ['1.png', '2.png', '3.png', '4.png']
+  },
+  {
+    id: 'fortuna', name: 'FORTUNA', price: 50000, desc: 'Неоновые стикеры',
+    isNeon: true,
+    folder: 'fortuna',
+    files: ['1.png', '2.png', '3.png', '4.png']
+  }
 ];
 
 let ownedPacks = JSON.parse(localStorage.getItem('owned_packs') || '[]');
@@ -487,32 +596,90 @@ let ownedStickers = JSON.parse(localStorage.getItem('owned_stickers') || '[]');
 let cardStickers = JSON.parse(localStorage.getItem('card_stickers') || '[]');
 let currentRoulettePack = null;
 
+// Кэш обработанных стикеров
+const processedStickers = {}; // {packId: [{id, src(processed), color?}]}
+
+// Загружаем и обрабатываем все стикеры при старте
+async function prepareAllStickers() {
+  for (const pack of stickerPacks) {
+    processedStickers[pack.id] = [];
+    for (let i = 0; i < pack.files.length; i++) {
+      const src = `${pack.folder}/${pack.files[i]}`;
+      const processed = await loadAndRemoveBg(src);
+      processedStickers[pack.id].push({
+        id: `${pack.id}_${i}`,
+        src: processed,
+        color: pack.isNeon ? ['#a855f7', '#06b6d4', '#ec4899', '#10b981'][i % 4] : undefined
+      });
+    }
+  }
+  renderStickerPacks();
+}
+
+// --- ТОП ---
+async function loadTop() {
+  const list = $('topList');
+  list.innerHTML = '<div style="text-align:center;color:var(--muted);padding:20px;">Загрузка...</div>';
+  try {
+    const data = await apiRequest('/api/top');
+    if (!data || data.length === 0) {
+      list.innerHTML = '<div style="text-align:center;color:var(--muted);padding:20px;">Пока нет игроков в топе</div>';
+      return;
+    }
+    list.innerHTML = data.map(p => `
+      <div style="display:flex;justify-content:space-between;align-items:center;background:#0a0a0a;padding:10px 12px;border-radius:10px;border:1px solid var(--line);">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span style="font-size:16px;color:var(--silver);font-weight:900;width:24px;">${p.place}</span>
+          <span>${p.name}</span>
+        </div>
+        <div style="color:var(--silver);font-weight:900;display:flex;align-items:center;gap:4px;">
+          ${formatBalance(p.balance)} <span class="token" style="width:16px;height:16px;font-size:9px;"><span>F</span></span>
+        </div>
+      </div>
+    `).join('');
+  } catch (e) {
+    // Fallback демо
+    const demo = [
+      { place: 1, name: 'Player_One', balance: 100000 },
+      { place: 2, name: 'Winner', balance: 85000 },
+      { place: 3, name: 'Lucky_777', balance: 72000 },
+      { place: 4, name: 'Gamer_X', balance: 50000 },
+      { place: 5, name: 'ProPlayer', balance: 45000 }
+    ];
+    list.innerHTML = demo.map(p => `
+      <div style="display:flex;justify-content:space-between;align-items:center;background:#0a0a0a;padding:10px 12px;border-radius:10px;border:1px solid var(--line);">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span style="font-size:16px;color:var(--silver);font-weight:900;width:24px;">${p.place}</span>
+          <span>${p.name}</span>
+        </div>
+        <div style="color:var(--silver);font-weight:900;display:flex;align-items:center;gap:4px;">
+          ${formatBalance(p.balance)} <span class="token" style="width:16px;height:16px;font-size:9px;"><span>F</span></span>
+        </div>
+      </div>
+    `).join('');
+  }
+}
+
 // --- РЕНДЕР ПАКОВ ---
 function renderStickerPacks() {
   const container = $('stickerPacksGrid');
   if (!container) return;
   container.innerHTML = '';
-  
   stickerPacks.forEach(pack => {
     const isOwned = ownedPacks.includes(pack.id);
+    const stickers = processedStickers[pack.id] || [];
     const div = document.createElement('div');
     div.className = 'sticker-pack-square' + (isOwned ? ' owned' : '');
     div.onclick = () => openRoulette(pack);
-    
-    const previewItems = pack.stickers.slice(0, 2).map(s => {
+    const previewItems = stickers.slice(0, 2).map(s => {
       const neonClass = pack.isNeon ? 'neon' : '';
       const colorStyle = pack.isNeon && s.color ? `style="color: ${s.color}"` : '';
       return `<img src="${s.src}" alt="sticker" class="${neonClass}" ${colorStyle}>`;
     }).join('');
-    
     div.innerHTML = `
       <div class="pack-title">${pack.name}</div>
-      <div class="pack-preview ${pack.isNeon ? 'neon' : ''}" ${pack.isNeon ? 'style="color: #a855f7;"' : ''}>
-        ${previewItems}
-      </div>
-      <div class="pack-price">
-        ${isOwned ? '✅ Куплено' : `<span class="token"><span>F</span></span> ${formatBalance(pack.price)}`}
-      </div>
+      <div class="pack-preview ${pack.isNeon ? 'neon' : ''}" ${pack.isNeon ? 'style="color: #a855f7;"' : ''}>${previewItems}</div>
+      <div class="pack-price">${isOwned ? '✅ Куплено' : `<span class="token"><span>F</span></span> ${formatBalance(pack.price)}`}</div>
     `;
     container.appendChild(div);
   });
@@ -563,8 +730,10 @@ function buildRouletteTrack(pack) {
   const track = $('rouletteTrack');
   track.innerHTML = '';
   track.style.transform = 'translateX(0)';
+  const stickers = processedStickers[pack.id] || [];
+  if (stickers.length === 0) return;
   for (let i = 0; i < 50; i++) {
-    const randomSticker = pack.stickers[Math.floor(Math.random() * pack.stickers.length)];
+    const randomSticker = stickers[Math.floor(Math.random() * stickers.length)];
     const item = document.createElement('div');
     item.className = 'roulette-item' + (pack.isNeon ? ' neon' : '');
     if (pack.isNeon && randomSticker.color) item.style.color = randomSticker.color;
@@ -576,40 +745,32 @@ function buildRouletteTrack(pack) {
 async function spinStickerRoulette() {
   if (!currentRoulettePack) return;
   const pack = currentRoulettePack;
+  const stickers = processedStickers[pack.id] || [];
+  if (stickers.length === 0) { showToast('Нет стикеров для этого пака'); return; }
   const btn = $('spinButton');
   const resultText = $('spinResultText');
   const track = $('rouletteTrack');
-  
   btn.disabled = true;
   btn.innerText = 'Крутим...';
   resultText.innerText = '';
-  
-  const winSticker = pack.stickers[Math.floor(Math.random() * pack.stickers.length)];
+  const winSticker = stickers[Math.floor(Math.random() * stickers.length)];
   const winItem = document.createElement('div');
   winItem.className = 'roulette-item' + (pack.isNeon ? ' neon' : '');
   if (pack.isNeon && winSticker.color) winItem.style.color = winSticker.color;
   winItem.innerHTML = `<img src="${winSticker.src}" alt="sticker">`;
   track.appendChild(winItem);
-  
   const itemWidth = 90;
   const targetTranslate = -((50 * itemWidth) + (itemWidth / 2) - (window.innerWidth / 2));
   track.style.transform = `translateX(${targetTranslate}px)`;
-  
   tg.HapticFeedback.impactOccurred('medium');
-  
   setTimeout(() => {
     tg.HapticFeedback.notificationOccurred('success');
     resultText.innerHTML = `🎁 Вы получили стикер!`;
-    
     ownedStickers.push({ ...winSticker, isNeon: pack.isNeon || false, packId: pack.id });
     localStorage.setItem('owned_stickers', JSON.stringify(ownedStickers));
-    
     btn.innerText = 'Крутить ещё';
     btn.disabled = false;
-    
-    setTimeout(() => {
-      if (currentRoulettePack) buildRouletteTrack(pack);
-    }, 2000);
+    setTimeout(() => { if (currentRoulettePack) buildRouletteTrack(pack); }, 2000);
   }, 4200);
 }
 
@@ -619,10 +780,8 @@ function openStickerPicker() {
     showToast('Сначала прокрутите рулетку в разделе Стикеры!');
     return;
   }
-  
   const grid = $('stickerPickGrid');
   grid.innerHTML = '';
-  
   ownedStickers.forEach((s) => {
     const div = document.createElement('div');
     div.className = 'sticker-modal-item' + (s.isNeon ? ' neon-sticker' : '');
@@ -632,7 +791,6 @@ function openStickerPicker() {
     div.onclick = () => placeSticker(s);
     grid.appendChild(div);
   });
-  
   $('stickerPickModal').classList.add('open');
 }
 
@@ -656,7 +814,6 @@ function renderCardStickers() {
   const back = $('cardStickersBack');
   if (front) front.innerHTML = '';
   if (back) back.innerHTML = '';
-  
   cardStickers.forEach(s => {
     const el = document.createElement('div');
     el.className = 'card-sticker' + (s.isNeon ? ' neon-sticker' : '');
@@ -712,14 +869,12 @@ function buildGarland(containerId, pointCount) {
     const sagY = (i % 2 === 0) ? height * 0.2 : height * 0.75;
     points.push({ x, y: sagY });
   }
-  
   let svgNS = "http://www.w3.org/2000/svg";
   let svg = document.createElementNS(svgNS, "svg");
   svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
   svg.setAttribute("preserveAspectRatio", "none");
   svg.style.position = "absolute"; svg.style.top = "0"; svg.style.left = "0";
   svg.style.width = "100%"; svg.style.height = "100%"; svg.style.overflow = "visible";
-  
   let pathD = "";
   for (let i = 0; i < points.length; i++) {
     const p = points[i];
@@ -731,7 +886,6 @@ function buildGarland(containerId, pointCount) {
       pathD += ` Q ${cpX} ${cpY} ${p.x} ${p.y}`;
     }
   }
-  
   const path = document.createElementNS(svgNS, "path");
   path.setAttribute("d", pathD);
   path.setAttribute("stroke", "#333");
@@ -739,10 +893,8 @@ function buildGarland(containerId, pointCount) {
   path.setAttribute("fill", "none");
   svg.appendChild(path);
   container.appendChild(svg);
-  
   const bulbCount = pointCount * 2 - 1;
   const bulbColors = ['#ef4444', '#10b981', '#3b82f6', '#fbbf24', '#a855f7'];
-  
   for (let i = 0; i < bulbCount; i++) {
     const t = i / (bulbCount - 1);
     const segCount = points.length - 1;
@@ -754,7 +906,6 @@ function buildGarland(containerId, pointCount) {
     const cpY = Math.max(p1.y, p2.y) + height * 0.4;
     const x = (1-localT)*(1-localT)*p1.x + 2*(1-localT)*localT*cpX + localT*localT*p2.x;
     const y = (1-localT)*(1-localT)*p1.y + 2*(1-localT)*localT*cpY + localT*localT*p2.y;
-    
     const bulb = document.createElement('div');
     bulb.className = 'bulb';
     bulb.style.left = x + 'px';
@@ -803,51 +954,34 @@ function initCardRotation() {
   const scene = $('cardScene');
   if (!scene) return;
   scene.addEventListener('mousedown', (e) => {
-    isDragging = true;
-    startX = e.clientX; startY = e.clientY;
+    isDragging = true; startX = e.clientX; startY = e.clientY;
     startRotY = cardRotation.y; startRotX = cardRotation.x;
-    scene.classList.remove('flipped');
-    scene.style.transition = 'none';
+    scene.classList.remove('flipped'); scene.style.transition = 'none';
   });
   scene.addEventListener('touchstart', (e) => {
-    isDragging = true;
-    startX = e.touches[0].clientX; startY = e.touches[0].clientY;
+    isDragging = true; startX = e.touches[0].clientX; startY = e.touches[0].clientY;
     startRotY = cardRotation.y; startRotX = cardRotation.x;
-    scene.classList.remove('flipped');
-    scene.style.transition = 'none';
+    scene.classList.remove('flipped'); scene.style.transition = 'none';
   }, { passive: true });
 }
 function initCardMove() {
-  document.addEventListener('mousemove', (e) => {
-    if (!isDragging) return;
-    updateCardRotation(e.clientX, e.clientY);
-  });
-  document.addEventListener('touchmove', (e) => {
-    if (!isDragging) return;
-    updateCardRotation(e.touches[0].clientX, e.touches[0].clientY);
-  }, { passive: true });
+  document.addEventListener('mousemove', (e) => { if (!isDragging) return; updateCardRotation(e.clientX, e.clientY); });
+  document.addEventListener('touchmove', (e) => { if (!isDragging) return; updateCardRotation(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
 }
 function initCardEnd() {
   document.addEventListener('mouseup', () => { if (isDragging) endDrag(); });
   document.addEventListener('touchend', () => { if (isDragging) endDrag(); });
 }
 function updateCardRotation(clientX, clientY) {
-  const dx = clientX - startX;
-  const dy = clientY - startY;
-  cardRotation.y = startRotY + dx * 0.5;
-  cardRotation.x = startRotX - dy * 0.3;
-  if (cardRotation.x > 30) cardRotation.x = 30;
-  if (cardRotation.x < -30) cardRotation.x = -30;
-  const scene = $('cardScene');
-  if (scene) scene.style.transform = `rotateY(${cardRotation.y}deg) rotateX(${cardRotation.x}deg)`;
+  const dx = clientX - startX; const dy = clientY - startY;
+  cardRotation.y = startRotY + dx * 0.5; cardRotation.x = startRotX - dy * 0.3;
+  if (cardRotation.x > 30) cardRotation.x = 30; if (cardRotation.x < -30) cardRotation.x = -30;
+  const scene = $('cardScene'); if (scene) scene.style.transform = `rotateY(${cardRotation.y}deg) rotateX(${cardRotation.x}deg)`;
 }
 function endDrag() {
-  isDragging = false;
-  const scene = $('cardScene');
-  if (!scene) return;
+  isDragging = false; const scene = $('cardScene'); if (!scene) return;
   const normalizedY = ((cardRotation.y % 360) + 360) % 360;
-  let targetY;
-  if (normalizedY < 90 || normalizedY > 270) { targetY = 0; } else { targetY = 180; }
+  let targetY; if (normalizedY < 90 || normalizedY > 270) { targetY = 0; } else { targetY = 180; }
   cardRotation.y = targetY; cardRotation.x = 0;
   scene.style.transition = 'transform 0.6s cubic-bezier(0.4, 0.2, 0.2, 1)';
   scene.style.transform = `rotateY(${targetY}deg) rotateX(0deg)`;
@@ -867,32 +1001,6 @@ document.querySelectorAll('.nav button[data-page]').forEach(btn => btn.addEventL
   if (btn.dataset.page === 'refsPage') loadRef();
   if (btn.dataset.page === 'profilePage') { updateBalanceUI(); renderCardStickers(); }
 }));
-
-// --- ТОП ---
-function loadTop() {
-  const list = $('topList');
-  list.innerHTML = '<div style="text-align:center;color:var(--muted);padding:20px;">Загрузка...</div>';
-  setTimeout(() => {
-    const topPlayers = [
-      { rank: 1, name: 'Player_One', balance: 100000 },
-      { rank: 2, name: 'Winner', balance: 85000 },
-      { rank: 3, name: 'Lucky_777', balance: 72000 },
-      { rank: 4, name: 'Gamer_X', balance: 50000 },
-      { rank: 5, name: 'ProPlayer', balance: 45000 },
-    ];
-    list.innerHTML = topPlayers.map(p => `
-      <div style="display:flex;justify-content:space-between;align-items:center;background:#0a0a0a;padding:10px 12px;border-radius:10px;border:1px solid var(--line);">
-        <div style="display:flex;align-items:center;gap:8px;">
-          <span style="font-size:16px;color:var(--silver);font-weight:900;width:24px;">${p.rank}</span>
-          <span>${p.name}</span>
-        </div>
-        <div style="color:var(--silver);font-weight:900;display:flex;align-items:center;gap:4px;">
-          ${formatBalance(p.balance)} <span class="token" style="width:16px;height:16px;font-size:9px;"><span>F</span></span>
-        </div>
-      </div>
-    `).join('');
-  }, 300);
-}
 
 // --- РЕФЕРАЛЫ ---
 let myRefLink = '';
@@ -918,7 +1026,6 @@ function openRef() {
 // --- ПОПОЛНЕНИЕ ---
 const depositInput = $('depositInput');
 const depositPreview = $('depositPreview');
-
 function updateDepositPreview() {
   let stars = parseInt(depositInput.value);
   if (isNaN(stars) || stars < 1) stars = 1;
@@ -929,22 +1036,17 @@ function updateDepositPreview() {
 function setDepositStars(amount) { depositInput.value = amount; updateDepositPreview(); }
 function openDepositModal() { updateDepositPreview(); $('depositModal').classList.add('open'); }
 function closeDepositModal() { $('depositModal').classList.remove('open'); }
-
 async function processDeposit() {
   const stars = parseInt(depositInput.value);
   if (isNaN(stars) || stars < 1) { showToast('Введите корректное количество'); return; }
-  
   closeDepositModal();
   tg.showPopup({ title: 'Создание счета...', message: 'Подождите', buttons: [{type: 'close'}] });
-  
   try {
-    // ЗАМЕНИТЕ НА ВАШ РЕАЛЬНЫЙ API
     const res = await fetch('/api/buy_custom_stars', {
       method: 'POST',
       headers: { 'X-Init-Data': tg.initData, 'Content-Type': 'application/json' },
       body: JSON.stringify({ stars: stars })
     });
-    
     const data = await res.json();
     if (!res.ok) throw new Error(data.detail || 'Ошибка сервера');
     tg.openInvoice(data.invoice_link, (status) => {
@@ -961,13 +1063,6 @@ async function processDeposit() {
   }
 }
 depositInput.addEventListener('input', updateDepositPreview);
-
-async function fetchBalanceFromServer() {
-  try {
-    const res = await fetch('/api/balance', { headers: { 'X-Init-Data': tg.initData } });
-    if (res.ok) { const data = await res.json(); currentBalance = data.balance; updateBalanceUI(); }
-  } catch (e) { console.error(e); }
-}
 
 // --- КОШЕЛЕК ---
 let tonConnectUI = null;
@@ -1001,7 +1096,7 @@ function getBet(inputId) {
   return val;
 }
 
-// --- ИГРЫ (Кратко) ---
+// --- ИГРОВОЙ ЭКРАН ---
 let currentGame = '';
 function openGame(gameId) {
   currentGame = gameId;
@@ -1033,6 +1128,7 @@ function renderGame(gameId) {
   }
 }
 
+// --- КОЛЕСО ---
 let wheelSubscribed = false;
 let wheelCanSpin = true;
 let currentWheelRotation = 0;
@@ -1053,18 +1149,15 @@ function renderWheelGate() {
     buildWheel();
   }
 }
-
 function buildWheel() {
   const wheel = $('wheelSpin'); if (!wheel) return; let conic = []; let angle = 0; wheel.innerHTML = '';
   wheelPrizes.forEach((prize, i) => { conic.push(`${wheelColors[i]} ${angle}deg ${angle + wheelAngleStep}deg`); const txt = document.createElement('div'); txt.innerText = prize; txt.style.position = 'absolute'; txt.style.top = '10px'; txt.style.left = '50%'; txt.style.transformOrigin = '50% 90px'; txt.style.transform = `translateX(-50%) rotate(${angle + wheelAngleStep/2}deg)`; txt.style.color = (i > 3) ? '#000' : '#fff'; txt.style.fontWeight = 'bold'; txt.style.fontSize = '14px'; txt.style.zIndex = '2'; wheel.appendChild(txt); angle += wheelAngleStep; });
   wheel.style.background = `conic-gradient(${conic.join(', ')})`;
 }
-
 function checkWheelSubscription() {
   tg.HapticFeedback.impactOccurred('medium'); showToast('Проверяем подписку...');
   setTimeout(() => { wheelSubscribed = true; localStorage.setItem('wheel_subscribed', 'true'); showToast('✅ Подписка подтверждена!'); renderWheelGate(); }, 1000);
 }
-
 function spinFreeWheel() {
   if (!wheelCanSpin) { showToast('Колесо уже крутилось'); return; }
   const btn = $('btnWheelSpin'); if (btn) btn.disabled = true;
@@ -1127,21 +1220,18 @@ async function startTower() {
   $('btn-tower-start').style.display = 'none'; $('tower-ingame-controls').style.display = 'flex';
   $('tower-cashout-amount').innerText = towerWin; addTowerBlock(1, 1.5);
 }
-
 function addTowerBlock(level, mult) {
   const container = $('tower-container'); const material = blockMaterials[Math.floor(Math.random() * blockMaterials.length)];
   const block = document.createElement('div'); block.className = `tower-block ${material}`;
   block.innerHTML = `<div class="floor-num">${level}</div><div class="floor-mult">x${mult.toFixed(1)}</div>`;
   container.appendChild(block); requestAnimationFrame(() => block.classList.add('show')); updateTowerZoom();
 }
-
 function updateTowerZoom() {
   const container = $('tower-container'); if (!container) return;
   const blockCount = container.children.length; const viewportHeight = 280; const blockHeight = 68; const neededHeight = blockCount * blockHeight;
   let scale = 1; if (neededHeight > viewportHeight - 16) { scale = (viewportHeight - 16) / neededHeight; if (scale < 0.35) scale = 0.35; }
   container.style.transform = `scale(${scale})`;
 }
-
 async function buildTowerFloor() {
   const crash = Math.random() < 0.4;
   if (crash) {
@@ -1154,11 +1244,9 @@ async function buildTowerFloor() {
     $('tower-cashout-amount').innerText = towerWin;
   }
 }
-
 function cashoutTower() {
   currentBalance += towerWin; updateBalanceUI(); showToast(`Забрано ${towerWin} F!`); resetTower();
 }
-
 function resetTower() {
   towerLevel = 0; towerBet = 0; towerWin = 0;
   const container = $('tower-container'); if (container) { container.innerHTML = ''; container.style.transform = 'scale(1)'; }
@@ -1187,11 +1275,13 @@ initCard();
 initCardRotation();
 initCardMove();
 initCardEnd();
-updateBalanceUI();
-renderStickerPacks();
+fetchBalanceFromServer();
 renderCardStickers();
 setTimeout(rebuildGarlands, 100);
 window.addEventListener('resize', rebuildGarlands);
+
+// Загружаем и обрабатываем все стикеры (с удалением фона)
+prepareAllStickers();
 
 const lastSpin = localStorage.getItem('wheel_last_spin');
 if (lastSpin) { const hoursPassed = (Date.now() - parseInt(lastSpin)) / (1000 * 60 * 60); if (hoursPassed < 12) { wheelCanSpin = false; } else { wheelCanSpin = true; localStorage.removeItem('wheel_last_spin'); } }
