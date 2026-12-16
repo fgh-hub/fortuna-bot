@@ -482,15 +482,17 @@ async function apiRequest(endpoint, method = 'GET', body = null) {
   return await res.json();
 }
 
+// Загружаем стартовый баланс из .env через /api/balance
 async function fetchBalanceFromServer() {
   try {
     const data = await apiRequest('/api/balance');
     currentBalance = data.balance;
     updateBalanceUI();
   } catch (e) {
-    // fallback для демо
-    currentBalance = 1000;
+    // Если бэкенд недоступен — показываем 0, ждём подключения
+    currentBalance = 0;
     updateBalanceUI();
+    console.warn('Баланс не загружен с сервера:', e);
   }
 }
 
@@ -508,7 +510,6 @@ async function removeBackgroundFromImage(imgElement, tolerance = 32) {
   const imgData = ctx.getImageData(0, 0, w, h);
   const data = imgData.data;
 
-  // Сэмплируем цвет фона по углам
   const corners = [
     [0, 0], [w - 1, 0], [0, h - 1], [w - 1, h - 1],
     [Math.floor(w / 2), 0], [0, Math.floor(h / 2)]
@@ -521,8 +522,6 @@ async function removeBackgroundFromImage(imgElement, tolerance = 32) {
   }
   bgR = Math.round(bgR / count); bgG = Math.round(bgG / count); bgB = Math.round(bgB / count);
 
-  // Удаляем пиксели, близкие к фону (по углам), но только если они связаны с краями
-  // Простая реализация: убираем все пиксели в пределах допуска
   for (let i = 0; i < data.length; i += 4) {
     const r = data[i], g = data[i + 1], b = data[i + 2];
     const dist = Math.sqrt((r - bgR) ** 2 + (g - bgG) ** 2 + (b - bgB) ** 2);
@@ -534,7 +533,6 @@ async function removeBackgroundFromImage(imgElement, tolerance = 32) {
   return canvas.toDataURL('image/png');
 }
 
-// Загружает картинку, убирает фон и возвращает dataURL
 function loadAndRemoveBg(src) {
   return new Promise((resolve) => {
     const img = new Image();
@@ -545,7 +543,7 @@ function loadAndRemoveBg(src) {
         resolve(dataUrl);
       } catch (e) {
         console.warn('Не удалось удалить фон с', src, e);
-        resolve(src); // fallback
+        resolve(src);
       }
     };
     img.onerror = () => resolve(src);
@@ -554,52 +552,23 @@ function loadAndRemoveBg(src) {
 }
 
 // ==========================================
-// ПАКИ СТИКЕРОВ (папки пользователя)
+// ПАКИ СТИКЕРОВ
 // ==========================================
-// ВАЖНО: файлы должны лежать по этим путям. Названия можно менять.
 const stickerPacks = [
-  {
-    id: 'ufc', name: 'UFC', price: 5000, desc: 'Стикеры UFC',
-    folder: 'ufc',
-    files: ['1.png', '2.png', '3.png', '4.png']
-  },
-  {
-    id: 'snoop', name: 'Snoop Dogg', price: 9000, desc: 'Стикеры Snoop Dogg',
-    folder: 'snoopdogg',
-    files: ['1.png', '2.png', '3.png', '4.png']
-  },
-  {
-    id: 'durov', name: "Durov Cap's", price: 15000, desc: 'Кепки Дурова',
-    folder: 'durovcaps',
-    files: ['1.png', '2.png', '3.png', '4.png']
-  },
-  {
-    id: 'helmet', name: 'Heroic Helmet', price: 10000, desc: 'Легендарные шлемы',
-    folder: 'heroichelmet',
-    files: ['1.png', '2.png', '3.png', '4.png']
-  },
-  {
-    id: 'dog', name: 'Resistance Dog', price: 20000, desc: 'Пёс сопротивления',
-    folder: 'resistancedog',
-    files: ['1.png', '2.png', '3.png', '4.png']
-  },
-  {
-    id: 'fortuna', name: 'FORTUNA', price: 50000, desc: 'Неоновые стикеры',
-    isNeon: true,
-    folder: 'fortuna',
-    files: ['1.png', '2.png', '3.png', '4.png']
-  }
+  { id: 'ufc', name: 'UFC', price: 5000, desc: 'Стикеры UFC', folder: 'ufc', files: ['1.png', '2.png', '3.png', '4.png'] },
+  { id: 'snoop', name: 'Snoop Dogg', price: 9000, desc: 'Стикеры Snoop Dogg', folder: 'snoopdogg', files: ['1.png', '2.png', '3.png', '4.png'] },
+  { id: 'durov', name: "Durov Cap's", price: 15000, desc: 'Кепки Дурова', folder: 'durovcaps', files: ['1.png', '2.png', '3.png', '4.png'] },
+  { id: 'helmet', name: 'Heroic Helmet', price: 10000, desc: 'Легендарные шлемы', folder: 'heroichelmet', files: ['1.png', '2.png', '3.png', '4.png'] },
+  { id: 'dog', name: 'Resistance Dog', price: 20000, desc: 'Пёс сопротивления', folder: 'resistancedog', files: ['1.png', '2.png', '3.png', '4.png'] },
+  { id: 'fortuna', name: 'FORTUNA', price: 50000, desc: 'Неоновые стикеры', isNeon: true, folder: 'fortuna', files: ['1.png', '2.png', '3.png', '4.png'] }
 ];
 
 let ownedPacks = JSON.parse(localStorage.getItem('owned_packs') || '[]');
 let ownedStickers = JSON.parse(localStorage.getItem('owned_stickers') || '[]');
 let cardStickers = JSON.parse(localStorage.getItem('card_stickers') || '[]');
 let currentRoulettePack = null;
+const processedStickers = {};
 
-// Кэш обработанных стикеров
-const processedStickers = {}; // {packId: [{id, src(processed), color?}]}
-
-// Загружаем и обрабатываем все стикеры при старте
 async function prepareAllStickers() {
   for (const pack of stickerPacks) {
     processedStickers[pack.id] = [];
@@ -638,7 +607,6 @@ async function loadTop() {
       </div>
     `).join('');
   } catch (e) {
-    // Fallback демо
     const demo = [
       { place: 1, name: 'Player_One', balance: 100000 },
       { place: 2, name: 'Winner', balance: 85000 },
@@ -660,7 +628,6 @@ async function loadTop() {
   }
 }
 
-// --- РЕНДЕР ПАКОВ ---
 function renderStickerPacks() {
   const container = $('stickerPacksGrid');
   if (!container) return;
@@ -685,7 +652,6 @@ function renderStickerPacks() {
   });
 }
 
-// --- РУЛЕТКА ---
 function openRoulette(pack) {
   const isOwned = ownedPacks.includes(pack.id);
   if (!isOwned) {
@@ -774,7 +740,6 @@ async function spinStickerRoulette() {
   }, 4200);
 }
 
-// --- КЛЕИТЬ СТИКЕРЫ ---
 function openStickerPicker() {
   if (ownedStickers.length === 0) {
     showToast('Сначала прокрутите рулетку в разделе Стикеры!');
@@ -987,7 +952,6 @@ function endDrag() {
   scene.style.transform = `rotateY(${targetY}deg) rotateX(0deg)`;
 }
 
-// --- НАВИГАЦИЯ ---
 document.querySelectorAll('.nav button[data-page]').forEach(btn => btn.addEventListener('click', () => {
   document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
   btn.classList.add('active');
@@ -1002,7 +966,6 @@ document.querySelectorAll('.nav button[data-page]').forEach(btn => btn.addEventL
   if (btn.dataset.page === 'profilePage') { updateBalanceUI(); renderCardStickers(); }
 }));
 
-// --- РЕФЕРАЛЫ ---
 let myRefLink = '';
 function loadRef() {
   $('refLink').innerText = 'Загрузка...';
@@ -1023,7 +986,6 @@ function openRef() {
   document.querySelector('.nav button[data-page="refsPage"]').click();
 }
 
-// --- ПОПОЛНЕНИЕ ---
 const depositInput = $('depositInput');
 const depositPreview = $('depositPreview');
 function updateDepositPreview() {
@@ -1064,7 +1026,6 @@ async function processDeposit() {
 }
 depositInput.addEventListener('input', updateDepositPreview);
 
-// --- КОШЕЛЕК ---
 let tonConnectUI = null;
 function openWalletModal() { $('walletModal').classList.add('open'); }
 function closeWalletModal() { $('walletModal').classList.remove('open'); }
@@ -1081,7 +1042,6 @@ async function connectTonWallet() {
   } catch (e) { showToast('Ошибка: ' + e.message); }
 }
 
-// --- УТИЛИТЫ ---
 function showToast(message) {
   const t = $('toast'); t.textContent = message; t.classList.add('show');
   clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2500);
@@ -1096,7 +1056,6 @@ function getBet(inputId) {
   return val;
 }
 
-// --- ИГРОВОЙ ЭКРАН ---
 let currentGame = '';
 function openGame(gameId) {
   currentGame = gameId;
@@ -1128,7 +1087,6 @@ function renderGame(gameId) {
   }
 }
 
-// --- КОЛЕСО ---
 let wheelSubscribed = false;
 let wheelCanSpin = true;
 let currentWheelRotation = 0;
@@ -1275,12 +1233,11 @@ initCard();
 initCardRotation();
 initCardMove();
 initCardEnd();
-fetchBalanceFromServer();
+fetchBalanceFromServer(); // <-- Загружаем баланс из .env
 renderCardStickers();
 setTimeout(rebuildGarlands, 100);
 window.addEventListener('resize', rebuildGarlands);
 
-// Загружаем и обрабатываем все стикеры (с удалением фона)
 prepareAllStickers();
 
 const lastSpin = localStorage.getItem('wheel_last_spin');
