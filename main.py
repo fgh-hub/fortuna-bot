@@ -62,7 +62,7 @@ from dotenv import load_dotenv
 load_dotenv()
 
 BOT_TOKEN = os.getenv("BOT_TOKEN")
-START_BALANCE = float(os.getenv("START_BALANCE", "1000"))
+START_BALANCE = float(os.getenv("START_BALANCE", "500"))
 DB_PATH = "database.db"
 
 app = FastAPI()
