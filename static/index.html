@@ -453,6 +453,7 @@ tg.setHeaderColor('#050505'); tg.setBackgroundColor('#050505');
 const $ = id => document.getElementById(id);
 let toastTimer;
 let currentBalance = 0;
+let balanceLoaded = false;
 const STAR_RATE = 20;
 const CHANNEL_URL = 'https://t.me/Fortunabot_news';
 
@@ -460,11 +461,12 @@ const user = tg.initDataUnsafe?.user || { id: 123456789, first_name: 'Игрок
 const userName = user.first_name || 'Игрок';
 const userId = user.id;
 
-function formatBalance(val) { return val.toLocaleString('ru-RU'); }
+function formatBalance(val) { return Math.max(0, val).toLocaleString('ru-RU'); }
 function updateBalanceUI() {
-  $('balance').innerText = formatBalance(currentBalance);
-  if ($('cardBalance')) $('cardBalance').innerText = formatBalance(currentBalance);
-  if ($('profileBalance')) $('profileBalance').innerText = formatBalance(currentBalance) + ' F';
+  const val = Math.max(0, currentBalance);
+  $('balance').innerText = formatBalance(val);
+  if ($('cardBalance')) $('cardBalance').innerText = formatBalance(val);
+  if ($('profileBalance')) $('profileBalance').innerText = formatBalance(val) + ' F';
 }
 
 async function apiRequest(endpoint, method = 'GET', body = null) {
@@ -486,13 +488,28 @@ async function apiRequest(endpoint, method = 'GET', body = null) {
 async function fetchBalanceFromServer() {
   try {
     const data = await apiRequest('/api/balance');
-    currentBalance = data.balance;
+    currentBalance = Math.max(0, data.balance);
+    balanceLoaded = true;
     updateBalanceUI();
   } catch (e) {
     currentBalance = 0;
+    balanceLoaded = false;
     updateBalanceUI();
     console.warn('Баланс не загружен с сервера:', e);
   }
+}
+
+// Проверка перед ставкой
+function canBet(amount) {
+  if (!balanceLoaded) {
+    showToast('Баланс ещё загружается...');
+    return false;
+  }
+  if (currentBalance < amount) {
+    showToast('Недостаточно средств!');
+    return false;
+  }
+  return true;
 }
 
 // ==========================================
@@ -668,7 +685,7 @@ function openRoulette(pack) {
       buttons: [{type: 'ok'}, {type: 'cancel'}]
     }, (buttonId) => {
       if (buttonId === 'ok') {
-        if (currentBalance < pack.price) { showToast('Недостаточно средств!'); return; }
+        if (!canBet(pack.price)) return;
         currentBalance -= pack.price;
         ownedPacks.push(pack.id);
         localStorage.setItem('owned_packs', JSON.stringify(ownedPacks));
@@ -1137,22 +1154,38 @@ function spinFreeWheel() {
   currentWheelRotation += 360 * 5 + (360 - prizeIndex * wheelAngleStep);
   const wheel = $('wheelSpin'); if (wheel) wheel.style.transform = `rotate(${currentWheelRotation}deg)`;
   tg.HapticFeedback.impactOccurred('heavy');
-  setTimeout(() => { currentBalance += prize; updateBalanceUI(); if (result) { result.innerHTML = `🎁 Выигрыш: <b style="color:var(--silver)">+${prize} F</b>`; result.style.color = 'var(--silver)'; } tg.HapticFeedback.notificationOccurred('success'); wheelCanSpin = false; localStorage.setItem('wheel_last_spin', Date.now().toString()); if (btn) { btn.disabled = true; btn.innerText = 'Уже открыто'; } setTimeout(() => { renderWheelGate(); }, 3000); }, 4200);
+  setTimeout(() => { currentBalance = Math.max(0, currentBalance) + prize; updateBalanceUI(); if (result) { result.innerHTML = `🎁 Выигрыш: <b style="color:var(--silver)">+${prize} F</b>`; result.style.color = 'var(--silver)'; } tg.HapticFeedback.notificationOccurred('success'); wheelCanSpin = false; localStorage.setItem('wheel_last_spin', Date.now().toString()); if (btn) { btn.disabled = true; btn.innerText = 'Уже открыто'; } setTimeout(() => { renderWheelGate(); }, 3000); }, 4200);
 }
 
 async function playPvp() {
-  const bet = getBet('input-pvp'); showToast(`Поиск соперника со ставкой ${bet} F...`);
-  setTimeout(() => { const win = Math.random() > 0.5; if (win) { currentBalance += bet * 1.9; showToast(`Победа! +${bet * 1.9} F`); } else { currentBalance -= bet; showToast('Поражение...'); } updateBalanceUI(); closeGame(); }, 1500);
+  const bet = getBet('input-pvp');
+  if (!canBet(bet)) return;
+  showToast(`Поиск соперника со ставкой ${bet} F...`);
+  setTimeout(() => {
+    const win = Math.random() > 0.5;
+    if (win) { currentBalance += bet * 1.9; showToast(`Победа! +${bet * 1.9} F`); }
+    else { currentBalance = Math.max(0, currentBalance - bet); showToast('Поражение...'); }
+    updateBalanceUI();
+    closeGame();
+  }, 1500);
 }
 
 const symbols = ['🍒', '🍋', '🔔', '💎', '7️⃣', '🃏'];
 async function playSlots() {
-  const bet = getBet('input-slots'); const btn = $('btn-slots'); const msg = $('msg-slots');
+  const bet = getBet('input-slots');
+  if (!canBet(bet)) return;
+  const btn = $('btn-slots'); const msg = $('msg-slots');
   btn.disabled = true; msg.innerText = '';
   const strips = [0, 1, 2].map(i => { const strip = $('strip' + i); strip.innerHTML = ''; strip.style.transform = 'translateY(0)'; for (let j = 0; j < 40; j++) strip.innerHTML += `<div>${symbols[Math.floor(Math.random() * symbols.length)]}</div>`; return strip; });
   strips.forEach(strip => { strip.style.transition = 'none'; });
   let intervals = strips.map(strip => setInterval(() => { strip.style.transform = `translateY(-${Math.random() * 500}px)`; }, 50));
-  setTimeout(() => { intervals.forEach(clearInterval); const win = Math.random() > 0.6; if (win) { currentBalance += bet * 2; msg.innerHTML = `Выигрыш: +${bet * 2} <span class="token" style="width:14px;height:14px;font-size:8px;"><span>F</span></span>`; msg.style.color = 'var(--silver)'; } else { currentBalance -= bet; msg.innerText = 'Пусто'; msg.style.color = 'var(--muted)'; } updateBalanceUI(); btn.disabled = false; }, 2000);
+  setTimeout(() => {
+    intervals.forEach(clearInterval);
+    const win = Math.random() > 0.6;
+    if (win) { currentBalance += bet * 2; msg.innerHTML = `Выигрыш: +${bet * 2} <span class="token" style="width:14px;height:14px;font-size:8px;"><span>F</span></span>`; msg.style.color = 'var(--silver)'; }
+    else { currentBalance = Math.max(0, currentBalance - bet); msg.innerText = 'Пусто'; msg.style.color = 'var(--muted)'; }
+    updateBalanceUI(); btn.disabled = false;
+  }, 2000);
 }
 
 let plinkoDifficulty = 'medium';
@@ -1167,7 +1200,9 @@ function setPlinkoDifficulty(diff) {
 }
 
 async function playPlinko() {
-  const bet = getBet('input-plinko'); const btn = $('btn-plinko'); const msg = $('msg-plinko'); const board = $('plinko-board'); if (!board) return;
+  const bet = getBet('input-plinko');
+  if (!canBet(bet)) return;
+  const btn = $('btn-plinko'); const msg = $('msg-plinko'); const board = $('plinko-board'); if (!board) return;
   btn.disabled = true; msg.innerText = '';
   const ball = document.createElement('div'); ball.className = 'ball'; board.appendChild(ball);
   let x = board.offsetWidth / 2 - 5, y = 0; ball.style.left = x + 'px'; ball.style.top = y + 'px';
@@ -1176,7 +1211,7 @@ async function playPlinko() {
   function animate(time) {
     const progress = Math.min((time - startTime) / 1000, 1); const currentY = y + (170 * progress * progress); const currentX = x + (targetX - x) * progress + Math.sin(progress * Math.PI * 6) * 6 * (1 - progress);
     ball.style.left = currentX + 'px'; ball.style.top = currentY + 'px';
-    if (progress < 1) requestAnimationFrame(animate); else { setTimeout(() => { ball.remove(); const win = Math.random() > 0.5; const coef = win ? 2 : 0.5; if (win) { currentBalance += bet * coef; msg.innerHTML = `x${coef} | +${Math.floor(bet * coef)} <span class="token" style="width:14px;height:14px;font-size:8px;"><span>F</span></span>`; msg.style.color = 'var(--silver)'; } else { currentBalance -= bet; msg.innerText = `x${coef}`; msg.style.color = 'var(--danger)'; } updateBalanceUI(); btn.disabled = false; }, 150); }
+    if (progress < 1) requestAnimationFrame(animate); else { setTimeout(() => { ball.remove(); const win = Math.random() > 0.5; const coef = win ? 2 : 0.5; if (win) { currentBalance += bet * coef; msg.innerHTML = `x${coef} | +${Math.floor(bet * coef)} <span class="token" style="width:14px;height:14px;font-size:8px;"><span>F</span></span>`; msg.style.color = 'var(--silver)'; } else { currentBalance = Math.max(0, currentBalance - bet); msg.innerText = `x${coef}`; msg.style.color = 'var(--danger)'; } updateBalanceUI(); btn.disabled = false; }, 150); }
   }
   requestAnimationFrame(animate);
 }
@@ -1185,19 +1220,13 @@ async function playPlinko() {
 let towerLevel = 0, towerBet = 0, towerWin = 0;
 const blockMaterials = ['brick', 'wood', 'stone', 'glass', 'gold', 'neon', 'ice'];
 
-// Вспомогательная: этаж с кэфом? (1, 5, 9, 13, ...)
-function isMultiplierFloor(level) {
-  return (level - 1) % 4 === 0;
-}
-
-// Кэф для этажа (только для multiplier-этажей)
-function getFloorMultiplier(level) {
-  const step = Math.floor((level - 1) / 4) + 1;
-  return 1 + step * 0.5;
-}
+function isMultiplierFloor(level) { return (level - 1) % 4 === 0; }
+function getFloorMultiplier(level) { const step = Math.floor((level - 1) / 4) + 1; return 1 + step * 0.5; }
 
 async function startTower() {
-  towerBet = getBet('input-tower');
+  const bet = getBet('input-tower');
+  if (!canBet(bet)) return;
+  towerBet = bet;
   towerLevel = 1;
   towerWin = Math.floor(towerBet * getFloorMultiplier(1));
   $('tower-container').innerHTML = '';
@@ -1283,7 +1312,7 @@ function cashoutTower() {
   const btnCashout = $('btn-tower-cashout');
   if (btnCashout && btnCashout.disabled) return;
 
-  currentBalance += towerWin;
+  currentBalance = Math.max(0, currentBalance) + towerWin;
   updateBalanceUI();
   showToast(`Забрано ${towerWin} F!`);
   resetTower();
@@ -1307,7 +1336,9 @@ function resetTower() {
 
 const diceFaces = ['⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
 async function playDice() {
-  const bet = getBet('input-dice'); const btn = $('btn-dice'); const msg = $('msg-dice');
+  const bet = getBet('input-dice');
+  if (!canBet(bet)) return;
+  const btn = $('btn-dice'); const msg = $('msg-dice');
   const d1 = $('dice1'), d2 = $('dice2');
   btn.disabled = true; msg.innerText = 'Бросаем...'; d1.classList.add('rolling'); d2.classList.add('rolling');
   setTimeout(() => {
@@ -1315,7 +1346,7 @@ async function playDice() {
     d1.innerText = diceFaces[Math.floor(Math.random() * 6)]; d2.innerText = diceFaces[Math.floor(Math.random() * 6)];
     const win = Math.random() > 0.5;
     if (win) { currentBalance += bet * 2; msg.innerHTML = `Победа! +${bet * 2} <span class="token" style="width:14px;height:14px;font-size:8px;"><span>F</span></span>`; msg.style.color = 'var(--silver)'; }
-    else { currentBalance -= bet; msg.innerText = 'Проигрыш'; msg.style.color = 'var(--danger)'; }
+    else { currentBalance = Math.max(0, currentBalance - bet); msg.innerText = 'Проигрыш'; msg.style.color = 'var(--danger)'; }
     updateBalanceUI(); btn.disabled = false;
   }, 1200);
 }
@@ -1326,12 +1357,14 @@ initCard();
 initCardRotation();
 initCardMove();
 initCardEnd();
-fetchBalanceFromServer();
 renderCardStickers();
 setTimeout(rebuildGarlands, 100);
 window.addEventListener('resize', rebuildGarlands);
-
 prepareAllStickers();
+
+fetchBalanceFromServer().then(() => {
+  console.log('Баланс загружен:', currentBalance);
+});
 
 const lastSpin = localStorage.getItem('wheel_last_spin');
 if (lastSpin) { const hoursPassed = (Date.now() - parseInt(lastSpin)) / (1000 * 60 * 60); if (hoursPassed < 12) { wheelCanSpin = false; } else { wheelCanSpin = true; localStorage.removeItem('wheel_last_spin'); } }
