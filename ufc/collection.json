@@ -1,0 +1,29 @@
+{
+    "myth": {
+        "address": "https://gram.org/address/EQDdqT-hddCMpRo7uSdqqIcuYH8vwQG86HSfB43UMf65dt5B",
+        "name": "Myth Mask",
+        "enabled_in_gacha": false
+    },
+    "evil eye": {
+        "address": "https://gram.org/address/EQAVgTYjmtsV3VnfkMZB-e_TEs_rhmTyGPTD5fzp2V5sBwm6",
+        "name": "Evil Eye",
+        "enabled_in_gacha": false
+    },
+    "lunar snakes": {
+        "adress": "https://gram.org/address/EQAVgTYjmtsV3VnfkMZB-e_TEs_rhmTyGPTD5fzp2V5sBwm6",
+        "name": "Lunar Snakes",
+        "enabled_in gacha": false
+    },
+    "snoop": {
+        "address": "https://gram.org/address/EQAVgTYjmtsV3VnfkMZB-e_TEs_rhmTyGPTD5fzp2V5sBwm6",
+        "name": "Snoop Dogg",
+        "enabled_in_gacha": false
+    },
+    "ufc": {
+        "address": "https://gram.org/address/EQAVgTYjmtsV3VnfkMZB-e_TEs_rhmTyGPTD5fzp2V5sBwm6",
+        "name": "UFC",
+        "enabled_in_gacha": false
+    }
+    
+
+}
