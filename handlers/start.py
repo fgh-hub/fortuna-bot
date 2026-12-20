@@ -40,8 +40,6 @@ async def cmd_start(message: Message):
         text = (
             f"👋 <b>Привет, {message.from_user.first_name}!</b>\n\n"
             f"Добро пожаловать в <b>FORTUNA</b> — твое виртуальное казино прямо в Telegram! 🎰\n\n"
-            f"🎁 Тебе начислен стартовый бонус: <b>{START_BALANCE} фишек</b>.\n"
-            f"Используй их с умом, чтобы сорвать куш!\n\n"
             f"👇 Нажми на кнопку ниже, чтобы открыть игру."
         )
     else:
@@ -57,7 +55,7 @@ async def cmd_start(message: Message):
     WEBAPP_URL = " https://fabric-holes-cds-currencies.trycloudflare.com" 
     
     webapp_kb = InlineKeyboardMarkup(inline_keyboard=[
-        [InlineKeyboardButton(text="🎰 Открыть Fortuna", web_app=WebAppInfo(url=WEBAPP_URL))]
+        [InlineKeyboardButton(text="🎰 В меню", web_app=WebAppInfo(url=WEBAPP_URL))]
     ])
 
     # Отправляем сообщение с инлайн-кнопкой
