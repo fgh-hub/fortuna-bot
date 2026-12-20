@@ -3,28 +3,34 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#050505">
+<meta name="theme-color" content="#1a0b2e">
 <title>FORTUNA</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <script src="https://unpkg.com/@tonconnect/ui@latest/dist/tonconnect-ui.min.js"></script>
 <style>
 :root{
-  --bg:#050505;--panel:#111111;--panel2:#1a1a1a;--line:rgba(226,232,240,.13);
-  --muted:#64748b;--text:#f8fafc;--silver:#e2e8f0;--silver-glow:rgba(226,232,240,.3);
-  --success:#10b981;--danger:#ef4444;--gold:#cbd5e1;
-  --radius:20px;--shadow:0 12px 30px #0008;
+  --bg:#0e0620; --bg-panel:#1a0f2e; --bg-panel2:#24143d;
+  --line:rgba(255,180,220,.18); --muted:#a58bbf; --text:#fff2fb;
+  --silver:#ffe4f5; --silver-glow:rgba(255,120,200,.35);
+  --success:#10b981; --danger:#ef4444; --gold:#ffd166;
+  --radius:20px; --shadow:0 12px 30px #0008;
+  --gta-pink:#ff2d95; --gta-orange:#ff7a3d; --gta-purple:#7b2ff7;
+  --gta-blue:#2a4dff; --gta-sun:#fff275;
 }
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font:500 15px/1.35 Inter,system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh;overflow-x:hidden}
-button{font:inherit;color:inherit;cursor:pointer}
-.app{width:min(100%,520px);margin:auto;min-height:100vh;padding:10px 14px 80px;position:relative}
+body{margin:0;background:var(--bg);color:var(--text);font:500 15px/1.35 Inter,system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh;overflow-x:hidden;}
 
-/* --- СНЕГ --- */
+body::before{content:"";position:fixed;inset:-20%;z-index:-2;pointer-events:none;background:radial-gradient(circle at 20% 15%,rgba(255,45,149,.55) 0%,transparent 45%),radial-gradient(circle at 80% 10%,rgba(255,122,61,.45) 0%,transparent 45%),radial-gradient(circle at 50% 50%,rgba(255,242,117,.18) 0%,transparent 50%),radial-gradient(circle at 15% 85%,rgba(123,47,247,.55) 0%,transparent 45%),radial-gradient(circle at 85% 85%,rgba(42,77,255,.45) 0%,transparent 50%);animation:gtaAurora 20s ease-in-out infinite alternate;filter:blur(50px);}
+@keyframes gtaAurora{0%{transform:translate(0,0) scale(1);}100%{transform:translate(2%,-2%) scale(1.08);}}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.12;background:repeating-linear-gradient(100deg,transparent 0px,transparent 40px,rgba(255,45,149,.6) 41px,transparent 42px,transparent 120px);animation:raysMove 30s linear infinite;}
+@keyframes raysMove{0%{background-position:0 0;}100%{background-position:300px 0;}}
+
+#loadBar{position:fixed;top:0;left:0;height:3px;width:0%;background:linear-gradient(90deg,#ff2d95,#ff7a3d,#fff275,#7b2ff7);z-index:9999;transition:width .4s ease;box-shadow:0 0 10px #ff2d95;}
+
 .snow-layer{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;}
-.snowflake{position:absolute;color:#fff;opacity:0.8;animation:snowfall linear infinite;pointer-events:none;user-select:none;}
+.snowflake{position:absolute;color:#fff;opacity:0.8;animation:snowfall linear infinite;pointer-events:none;user-select:none;filter:drop-shadow(0 0 4px #ff7ad9);}
 @keyframes snowfall{0%{transform:translateY(-10vh) translateX(0) rotate(0deg);opacity:0.9;}100%{transform:translateY(110vh) translateX(30px) rotate(360deg);opacity:0.3;}}
 
-/* --- ГИРЛЯНДА --- */
 .garland{position:relative;width:100%;height:30px;margin:0 -14px;padding:0;z-index:6;pointer-events:none;overflow:visible;}
 .garland svg{position:absolute;top:0;left:0;width:100%;height:100%;pointer-events:none;}
 .garland .bulb{position:absolute;width:8px;height:8px;border-radius:50%;box-shadow:0 0 8px currentColor,0 0 16px currentColor;animation:bulbPulse 1.8s infinite;transform:translate(-50%,-50%);pointer-events:none;z-index:2;}
@@ -33,222 +39,166 @@ button{font:inherit;color:inherit;cursor:pointer}
 .garland-top{height:26px;background:transparent;}
 .garland-bottom{position:fixed;bottom:56px;left:50%;transform:translateX(-50%);width:min(calc(100% - 16px),500px);height:26px;z-index:11;pointer-events:none;}
 
-/* --- ВЕРХНЯЯ ПАНЕЛЬ --- */
-.header{position:sticky;top:0;z-index:5;margin:0 -14px;padding:10px 16px;background:#050505f0;backdrop-filter:blur(18px);border-bottom:1px solid var(--line);border-radius:0 0 16px 16px;display:flex;align-items:center;justify-content:space-between;}
-.header h1{font-size:18px;margin:0;font-weight:800;color:var(--silver)}
+.header{position:sticky;top:0;z-index:5;margin:0 -14px;padding:10px 16px;background:linear-gradient(90deg,rgba(255,45,149,.15),rgba(123,47,247,.15),rgba(42,77,255,.15));backdrop-filter:blur(20px) saturate(160%);border-bottom:1px solid rgba(255,180,220,.25);border-radius:0 0 16px 16px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 8px 30px rgba(255,45,149,.15);}
+.header h1{font-size:18px;margin:0;font-weight:800;color:var(--gta-sun);text-shadow:0 0 12px rgba(255,242,117,.6);}
 .header-right{display:flex;gap:6px;align-items:center}
-.wallet{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:#121212;display:grid;place-items:center;color:var(--silver);cursor:pointer;padding:0;}
+.wallet{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:rgba(20,10,35,.6);display:grid;place-items:center;color:var(--silver);cursor:pointer;padding:0;transition:.2s;}
+.wallet:active{transform:scale(.92);box-shadow:0 0 12px rgba(255,45,149,.7);}
 .wallet svg{width:16px;height:16px;fill:currentColor}
-.balance{display:flex;align-items:center;gap:6px;background:#111;border:1px solid var(--line);border-radius:18px;padding:3px 5px 3px 8px;font-weight:800;font-size:13px;}
+.balance{display:flex;align-items:center;gap:6px;background:rgba(20,10,35,.7);border:1px solid var(--line);border-radius:18px;padding:3px 5px 3px 8px;font-weight:800;font-size:13px;color:#fff;}
 .balance .token{width:22px;height:22px;font-size:12px}
-.plus{border:0;border-radius:12px;background:var(--silver);color:#050505;width:32px;height:28px;font-size:20px;font-weight:500;box-shadow:inset 0 -3px #64748b;cursor:pointer;}
+.plus{border:0;border-radius:12px;background:linear-gradient(135deg,#ff2d95,#ff7a3d);color:#fff;width:32px;height:28px;font-size:20px;font-weight:500;box-shadow:inset 0 -3px rgba(0,0,0,.3),0 0 12px rgba(255,45,149,.5);cursor:pointer;transition:.2s;}
+.plus:active{transform:scale(.9);}
 
-/* --- 3D ФИШКА --- */
-.token{width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 30% 30%, #fff 0%, #e0e0e0 40%, #a0a0a0 80%, #333 100%), repeating-conic-gradient(#fff 0% 10%, #222 10% 20%);background-blend-mode:multiply;border:2px solid #111;box-shadow:inset 0 -2px 4px rgba(0,0,0,.8), inset 0 2px 4px rgba(255,255,255,.8), 1px 3px 5px rgba(0,0,0,.5);color:#000;font-size:15px;font-weight:950;display:inline-grid;place-items:center;position:relative;transform:rotate(-15deg) perspective(100px) rotateX(20deg);transform-style:preserve-3d;}
-.token:before{content:'';position:absolute;width:70%;height:70%;border-radius:50%;background:#f0f0f0;border:1px dashed #666;z-index:0}
-.token span{position:relative;z-index:1}
+.token{width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#fff 0%,#ffb3e6 40%,#ff2d95 80%,#7b2ff7 100%);border:2px solid #fff;box-shadow:inset 0 -2px 4px rgba(0,0,0,.6),inset 0 2px 4px rgba(255,255,255,.9),1px 3px 5px rgba(0,0,0,.5),0 0 10px #ff2d95;color:#fff;font-size:15px;font-weight:950;display:inline-grid;place-items:center;position:relative;transform:rotate(-15deg) perspective(100px) rotateX(20deg);transform-style:preserve-3d;}
+.token:before{content:'';position:absolute;width:70%;height:70%;border-radius:50%;background:rgba(255,255,255,.3);border:1px dashed rgba(255,255,255,.7);z-index:0}
+.token span{position:relative;z-index:1;text-shadow:0 1px 2px rgba(0,0,0,.5);}
 
-/* --- БАННЕР --- */
-.banner{height:100px;margin:14px 0;border:1px solid #94a3b8;border-radius:20px;overflow:hidden;position:relative;background:radial-gradient(circle at 20% 50%,#333,transparent 35%),linear-gradient(110deg,#111,#333 52%,#0a0a0a);box-shadow:0 0 20px rgba(226,232,240,.15),inset 0 0 20px rgba(226,232,240,.1);display:flex;align-items:center;justify-content:center;text-align:center;}
-.banner:before{content:"";position:absolute;inset:-40%;background:repeating-conic-gradient(from 0deg at 50% 50%,#fff0 0deg 8deg,#e2e8f018 9deg 10deg);animation:spin 36s linear infinite}
+.banner{height:100px;margin:14px 0;border:1px solid rgba(255,180,220,.4);border-radius:20px;overflow:hidden;position:relative;background:linear-gradient(110deg,#ff2d95,#ff7a3d 40%,#7b2ff7 80%,#2a4dff);box-shadow:0 0 30px rgba(255,45,149,.5),inset 0 0 30px rgba(255,242,117,.25);display:flex;align-items:center;justify-content:center;text-align:center;}
+.banner:before{content:"";position:absolute;inset:-40%;background:repeating-conic-gradient(from 0deg at 50% 50%,#fff0 0deg 8deg,rgba(255,255,255,.15) 9deg 10deg);animation:spin 36s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
-.banner strong{position:relative;font-size:clamp(25px,7vw,39px);font-weight:1000;font-style:italic;letter-spacing:-1.5px;text-shadow:2px 3px #000,-2px -2px #ffffff,0 0 15px #e2e8f0;z-index:1;}
-.banner small{display:block;font-size:10px;letter-spacing:2px;color:#e2e8f0;margin-top:3px;z-index:1}
+.banner strong{position:relative;font-size:clamp(25px,7vw,39px);font-weight:1000;font-style:italic;letter-spacing:-1.5px;text-shadow:2px 3px #7b2ff7,-2px -2px #fff275,0 0 25px #ff2d95;z-index:1;color:#fff;}
+.banner small{display:block;font-size:10px;letter-spacing:2px;color:#fff;margin-top:3px;z-index:1;text-shadow:0 1px 3px rgba(0,0,0,.5);}
 
-/* --- СТРАНИЦЫ --- */
-.page{display:none;animation:fade .2s ease;position:relative;z-index:1;}
+.page{display:none;animation:fade .25s ease;position:relative;z-index:1;}
 .page.active{display:block}
-@keyframes fade{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
-.section-title{font-size:11px;color:var(--muted);letter-spacing:1.2px;text-transform:uppercase;margin:20px 2px 10px;font-weight:700}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.section-title{font-size:11px;color:var(--gta-sun);letter-spacing:1.2px;text-transform:uppercase;margin:20px 2px 10px;font-weight:700;text-shadow:0 0 8px rgba(255,242,117,.5);}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
 
-/* --- КАРТОЧКИ ИГР --- */
-.game-card{min-height:140px;border-radius:18px;border:1px solid rgba(226,232,240,.15);position:relative;overflow:hidden;padding:12px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:var(--shadow);isolation:isolate;}
-.game-card:before{content:"";position:absolute;inset:0;z-index:-1;background:repeating-conic-gradient(from 0deg at 50% 40%,rgba(226,232,240,.06) 0deg 8deg,#0000 9deg 17deg)}
-.game-card.purple{background:radial-gradient(circle at 50% 45%,#a0a0a0,#333 75%)}
-.game-card.green{background:radial-gradient(circle at 50% 42%,#94a3b8,#222 75%)}
-.game-card.blue{background:radial-gradient(circle at 50% 42%,#cbd5e1,#111 76%)}
-.game-card.red{background:radial-gradient(circle at 50% 42%,#94a3b8,#1a1a1a 78%)}
-.game-card.gold{background:radial-gradient(circle at 50% 42%,#e2e8f0,#111 78%)}
+.game-card{min-height:140px;border-radius:18px;border:1px solid rgba(255,180,220,.3);position:relative;overflow:hidden;padding:12px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:var(--shadow);isolation:isolate;backdrop-filter:blur(8px);transition:transform .25s ease, box-shadow .25s ease;}
+.game-card:active{transform:scale(.96);}
+.game-card:before{content:"";position:absolute;inset:0;z-index:-1;background:repeating-conic-gradient(from 0deg at 50% 40%,rgba(255,255,255,.06) 0deg 8deg,#0000 9deg 17deg)}
+.game-card.purple{background:linear-gradient(135deg,#7b2ff7,#ff2d95 70%)}
+.game-card.green{background:linear-gradient(135deg,#ff7a3d,#ff2d95 70%)}
+.game-card.blue{background:linear-gradient(135deg,#2a4dff,#7b2ff7 70%)}
+.game-card.red{background:linear-gradient(135deg,#ff2d95,#7b2ff7 70%)}
+.game-card.gold{background:linear-gradient(135deg,#fff275,#ff7a3d 70%)}
 .game-card .art{font-size:42px;text-align:center;filter:drop-shadow(0 6px 4px #0006);margin:auto}
-.game-card h2{margin:4px 0 0;text-align:center;font-size:15px;font-weight:900;letter-spacing:-0.5px;text-shadow:0 2px #0007}
-.pill{display:inline-flex;align-items:center;gap:5px;background:#111c;border:1px solid rgba(226,232,240,.15);border-radius:20px;padding:3px 8px;font-size:10px;font-weight:700;align-self:flex-start}
-.dot{width:6px;height:6px;background:var(--silver);border-radius:50%;box-shadow:0 0 6px var(--silver)}
+.game-card h2{margin:4px 0 0;text-align:center;font-size:15px;font-weight:900;letter-spacing:-0.5px;text-shadow:0 2px 4px #0007;color:#fff;}
+.pill{display:inline-flex;align-items:center;gap:5px;background:rgba(20,10,35,.7);border:1px solid rgba(255,255,255,.2);border-radius:20px;padding:3px 8px;font-size:10px;font-weight:700;align-self:flex-start;color:#fff;}
+.dot{width:6px;height:6px;background:var(--gta-sun);border-radius:50%;box-shadow:0 0 6px var(--gta-sun)}
 
-/* --- СТАТИСТИКА --- */
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
-.stat{border:1px solid var(--line);background:#0a0a0a;border-radius:16px;padding:12px;display:flex;align-items:center;gap:10px;min-height:64px}
-.stat-icon{width:36px;height:36px;border-radius:12px;background:#1a1a1a;border:1px solid #334155;color:var(--silver);display:grid;place-items:center;font-size:16px}
+.stat{border:1px solid var(--line);background:rgba(20,10,35,.6);backdrop-filter:blur(8px);border-radius:16px;padding:12px;display:flex;align-items:center;gap:10px;min-height:64px;transition:.2s;}
+.stat:hover{border-color:rgba(255,180,220,.4);box-shadow:0 0 16px rgba(255,45,149,.2);}
+.stat-icon{width:36px;height:36px;border-radius:12px;background:rgba(123,47,247,.2);border:1px solid rgba(255,180,220,.3);color:var(--gta-sun);display:grid;place-items:center;font-size:16px}
 .stat small{display:block;color:var(--muted);font-size:9px;letter-spacing:0.8px;font-weight:700}
-.stat b{font-size:16px}
+.stat b{font-size:16px;color:#fff;}
 
-/* --- НИЖНЕЕ МЕНЮ --- */
-.nav{position:fixed;z-index:10;bottom:8px;left:50%;transform:translateX(-50%);width:min(calc(100% - 16px),500px);border:1px solid #26332d;background:#050505f0;backdrop-filter:blur(20px);border-radius:20px;padding:5px;display:grid;grid-template-columns:repeat(5,1fr);box-shadow:0 8px 30px #000a;}
-.nav button{border:0;background:none;color:#64748b;border-radius:14px;padding:5px 2px;font-size:9px;font-weight:700;display:flex;align-items:center;flex-direction:column;gap:3px;}
-.nav button .ico{font-size:16px;line-height:1.2}
-.nav button.active{background:#1a1a1a;color:#fff;box-shadow:inset 0 0 0 1px #475569}
-.nav button.active .ico{color:var(--silver)}
+.nav{position:fixed;z-index:10;bottom:8px;left:50%;transform:translateX(-50%);width:min(calc(100% - 16px),500px);border:1px solid rgba(255,180,220,.3);background:linear-gradient(90deg,rgba(255,45,149,.15),rgba(123,47,247,.15),rgba(42,77,255,.15));backdrop-filter:blur(22px) saturate(160%);border-radius:20px;padding:5px;display:grid;grid-template-columns:repeat(5,1fr);box-shadow:0 8px 30px rgba(0,0,0,.8),0 0 25px rgba(255,45,149,.25);}
+.nav button{border:0;background:none;color:var(--muted);border-radius:14px;padding:5px 2px;font-size:9px;font-weight:700;display:flex;align-items:center;flex-direction:column;gap:3px;transition:.2s;}
+.nav button .ico{font-size:16px;line-height:1.2;transition:transform .2s;}
+.nav button.active{background:linear-gradient(135deg,rgba(255,45,149,.3),rgba(123,47,247,.3));color:#fff;box-shadow:inset 0 0 0 1px rgba(255,180,220,.4),0 0 14px rgba(255,45,149,.5);animation:navGlow 2s infinite;}
+@keyframes navGlow{0%,100%{box-shadow:inset 0 0 0 1px rgba(255,180,220,.4),0 0 8px rgba(255,45,149,.4);}50%{box-shadow:inset 0 0 0 1px rgba(255,180,220,.6),0 0 18px rgba(255,45,149,.8);}}
+.nav button.active .ico{color:var(--gta-sun);transform:scale(1.1);}
 
-/* --- ИГРОВОЙ ЭКРАН --- */
 .game-screen{position:fixed;inset:0;z-index:200;background:var(--bg);display:none;flex-direction:column;transform:translateY(100%);transition:transform 0.3s cubic-bezier(0.25,0.8,0.25,1)}
 .game-screen.active{display:flex;transform:translateY(0)}
-.game-header{display:flex;align-items:center;padding:14px 16px;gap:14px;border-bottom:1px solid var(--line);background:var(--panel)}
-.game-header .back-btn{background:none;border:none;color:var(--text);font-size:22px;cursor:pointer}
-.game-header h2{margin:0;font-size:16px;font-weight:700;color:var(--silver)}
+.game-header{display:flex;align-items:center;padding:14px 16px;gap:14px;border-bottom:1px solid var(--line);background:linear-gradient(90deg,rgba(255,45,149,.15),rgba(123,47,247,.15));backdrop-filter:blur(12px);}
+.game-header .back-btn{background:none;border:none;color:#fff;font-size:22px;cursor:pointer}
+.game-header h2{margin:0;font-size:16px;font-weight:700;color:var(--gta-sun);}
 .game-body{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;align-items:center}
-.glass-panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;width:100%;max-width:400px}
+.glass-panel{background:rgba(20,10,35,.75);backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:16px;padding:16px;width:100%;max-width:400px;box-shadow:0 0 25px rgba(255,45,149,.15);}
 
-/* --- ПОЛЕ ВВОДА --- */
 .bet-label{font-size:10px;color:var(--muted);text-transform:uppercase;font-weight:700;margin-bottom:6px}
 .bet-input-wrap{display:flex;gap:8px;align-items:center;margin-bottom:14px}
-.bet-input{flex:1;height:38px;background:var(--panel2);border:1px solid var(--line);border-radius:8px;color:var(--silver);font-size:15px;font-weight:900;text-align:center;outline:none;padding:0 8px}
-.quick-btn{height:38px;padding:0 12px;background:var(--panel2);border:1px solid var(--line);border-radius:8px;color:white;font-weight:700;cursor:pointer;font-size:12px;transition:.2s}
+.bet-input{flex:1;height:38px;background:var(--bg-panel2);border:1px solid var(--line);border-radius:8px;color:#fff;font-size:15px;font-weight:900;text-align:center;outline:none;padding:0 8px;transition:.2s;}
+.bet-input:focus{border-color:#ff2d95;box-shadow:0 0 0 2px rgba(255,45,149,.3);}
+.quick-btn{height:38px;padding:0 12px;background:var(--bg-panel2);border:1px solid var(--line);border-radius:8px;color:white;font-weight:700;cursor:pointer;font-size:12px;transition:.2s}
 .quick-btn:active{background:var(--silver);color:#000;border-color:var(--silver)}
-.action-btn{width:100%;background:var(--silver);color:#000;border:none;padding:14px;border-radius:10px;font-size:15px;font-weight:900;cursor:pointer;margin-top:8px}
-.action-btn:disabled{background:var(--panel2);color:var(--muted);cursor:not-allowed}
+.action-btn{width:100%;background:linear-gradient(135deg,#ff2d95,#7b2ff7);color:#fff;border:none;padding:14px;border-radius:10px;font-size:15px;font-weight:900;cursor:pointer;margin-top:8px;transition:.15s;box-shadow:0 5px 15px rgba(255,45,149,.4);}
+.action-btn:active{transform:scale(.98);}
+.action-btn:disabled{background:var(--bg-panel2);color:var(--muted);cursor:not-allowed;box-shadow:none;}
 
-/* --- СЛОТЫ --- */
-.machine-panel{background:linear-gradient(135deg,#1a1a1a 0%,#000 100%);border:2px solid #555;border-radius:16px;padding:16px}
-.machine-title{text-align:center;font-family:'Impact',sans-serif;font-size:22px;color:var(--silver);text-transform:uppercase;letter-spacing:2px;margin-bottom:12px;text-shadow:0 0 8px rgba(255,255,255,0.5)}
-.reels-window{background:#000;border-radius:10px;padding:6px;display:flex;justify-content:space-between;gap:6px;margin-bottom:12px;height:90px;overflow:hidden}
-.reel{flex:1;background:linear-gradient(to right,#ccc 0%,#fff 20%,#fff 80%,#ccc 100%);border-radius:5px;position:relative;overflow:hidden}
-.reel-strip{display:flex;flex-direction:column;align-items:center;font-size:40px;line-height:78px;position:absolute;top:0;left:0;width:100%}
-.btn-spin-casino{display:block;margin:0 auto;background:linear-gradient(to bottom,#ddd,#888);border:2px solid #fff;color:#000;padding:10px 32px;border-radius:40px;font-size:15px;font-weight:900;text-transform:uppercase;letter-spacing:1.5px;cursor:pointer;box-shadow:0 5px 0 #444,0 8px 12px rgba(0,0,0,0.5);transition:.1s}
-.btn-spin-casino:active:not(:disabled){transform:translateY(5px);box-shadow:0 0px 0 #444}
-.btn-spin-casino:disabled{background:#555;color:#aaa;cursor:not-allowed;transform:none;box-shadow:0 5px 0 #222}
-
-/* --- ПЛИНКО --- */
-.plinko-board{position:relative;width:100%;height:200px;background:#000;border-radius:10px;border:1px solid var(--line);overflow:hidden;margin-bottom:12px}
-.peg{position:absolute;width:5px;height:5px;background:var(--silver);border-radius:50%;box-shadow:0 0 5px var(--silver)}
-.ball{position:absolute;width:10px;height:10px;background:#fff;border-radius:50%;box-shadow:0 0 10px #fff;z-index:10;transform:scale(0);transition:transform .2s}
-.plinko-buckets{display:flex;justify-content:space-between;padding:0 4px}
-.bucket{flex:1;text-align:center;background:var(--panel2);border-radius:4px;font-size:8px;font-weight:bold;padding:3px 0;margin:0 1px;transition:.2s}
-.bucket.loss{background:var(--danger);color:white}
-.bucket.high{background:var(--silver);color:#000}
-.bucket.mid{background:#666;color:#fff}
-
-/* --- КОСТИ --- */
-.dice-container{display:flex;justify-content:center;gap:20px;margin:20px 0;height:60px;align-items:center}
-.dice{font-size:60px;line-height:1;filter:drop-shadow(0 0 8px rgba(255,255,255,.3));transition:transform .5s ease;color:var(--silver)}
-@keyframes shake-dice{0%{transform:translate(0,0) rotate(0)}25%{transform:translate(6px,-6px) rotate(12deg)}50%{transform:translate(-6px,6px) rotate(-12deg)}75%{transform:translate(6px,6px) rotate(8deg)}100%{transform:translate(0,0) rotate(0)}}
-.dice.rolling{animation:shake-dice .2s infinite}
-
-/* --- БАШНЯ --- */
-.tower-viewport{width:100%;height:280px;background:linear-gradient(180deg,#000 0%,#0a0a1a 100%);border-radius:12px;border:1px solid var(--line);margin-bottom:12px;position:relative;overflow:hidden;display:flex;align-items:flex-end;justify-content:center;}
-.tower-container{display:flex;flex-direction:column-reverse;align-items:center;justify-content:flex-start;width:100%;padding:8px;gap:4px;transition:transform 0.4s ease-out;transform-origin:bottom center;}
-.tower-block{width:64px;height:64px;border-radius:8px;display:flex;flex-direction:column;justify-content:center;align-items:center;font-size:10px;font-weight:900;color:#fff;box-shadow:0 4px 10px rgba(0,0,0,.6), inset 0 2px 4px rgba(255,255,255,.3);transform:scale(0);transition:transform .3s cubic-bezier(.34,1.56,.64,1);position:relative;text-shadow:0 1px 2px rgba(0,0,0,.8);border:2px solid rgba(255,255,255,.15);flex-shrink:0;}
-.tower-block.show{transform:scale(1)}
-.tower-block .floor-num{font-size:14px;font-weight:900;line-height:1}
-.tower-block .floor-mult{font-size:9px;opacity:.8;margin-top:2px}
-.tower-block.brick{background:linear-gradient(135deg,#b91c1c,#7f1d1d);border-color:#ef4444}
-.tower-block.wood{background:linear-gradient(135deg,#b45309,#78350f);border-color:#f59e0b}
-.tower-block.stone{background:linear-gradient(135deg,#64748b,#334155);border-color:#94a3b8}
-.tower-block.glass{background:linear-gradient(135deg,#06b6d4,#0e7490);border-color:#22d3ee}
-.tower-block.gold{background:linear-gradient(135deg,#eab308,#a16207);border-color:#fbbf24}
-.tower-block.neon{background:linear-gradient(135deg,#a855f7,#6b21a8);border-color:#c084fc}
-.tower-block.ice{background:linear-gradient(135deg,#67e8f9,#0e7490);border-color:#a5f3fc}
-@keyframes block-fall{0%{transform:translateY(0) rotate(0) scale(1);opacity:1}100%{transform:translateY(300px) rotate(90deg) scale(.8);opacity:0}}
-.tower-block.crashing{animation:block-fall .8s cubic-bezier(.5,0,1,1) forwards}
-
-/* --- КОЛЕСО --- */
-.spin-gate{text-align:center;padding:20px}
-.spin-gate .channel-icon{font-size:60px;margin-bottom:16px;display:block}
-.spin-gate h3{margin:0 0 8px;font-size:18px}
-.spin-gate p{color:var(--muted);font-size:13px;margin-bottom:20px;line-height:1.4}
-.subscribe-btn{width:100%;background:#2481cc;color:#fff;border:none;padding:14px;border-radius:10px;font-size:15px;font-weight:900;cursor:pointer;margin-bottom:10px;display:flex;align-items:center;justify-content:center;gap:8px}
-.check-btn{width:100%;background:var(--silver);color:#000;border:none;padding:14px;border-radius:10px;font-size:15px;font-weight:900;cursor:pointer}
-.check-btn:disabled{background:var(--panel2);color:var(--muted);cursor:not-allowed}
-.wheel-wrapper{text-align:center}
-.wheel-container{position:relative;width:240px;height:240px;margin:10px auto 20px;background:linear-gradient(135deg,#333,#000);border-radius:50%;padding:8px;box-shadow:0 15px 30px rgba(0,0,0,.8)}
-.wheel-spin{width:100%;height:100%;border-radius:50%;position:relative;overflow:hidden;transition:transform 4s cubic-bezier(0.1,0.7,0.1,1);box-shadow:inset 0 0 20px rgba(0,0,0,1)}
-.wheel-center{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:50px;height:50px;background:radial-gradient(circle,#fff,#aaa,#333);border-radius:50%;display:flex;justify-content:center;align-items:center;font-size:20px;z-index:5;border:2px solid #111;color:#000}
-.wheel-pointer{position:absolute;top:-12px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:14px solid transparent;border-right:14px solid transparent;border-top:28px solid var(--silver);z-index:10;filter:drop-shadow(0 4px 4px rgba(0,0,0,0.8))}
-.spin-result{margin-top:16px;font-size:16px;font-weight:900;min-height:24px;color:var(--silver)}
-
-/* --- ПРОФИЛЬ (3D КАРТА) --- */
 .profile-container{display:flex;flex-direction:column;align-items:center;padding:20px 0;perspective:1200px;}
 .card-scene{width:100%;max-width:340px;height:200px;position:relative;transform-style:preserve-3d;transition:transform 0.1s linear;cursor:grab;user-select:none;touch-action:none;}
 .card-scene:active{cursor:grabbing}
 .card-scene.flipped{transition:transform 0.6s cubic-bezier(0.4,0.2,0.2,1)}
-.card-face{position:absolute;inset:0;border-radius:20px;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 20px 50px rgba(0,0,0,0.8), inset 0 1px 0 rgba(255,255,255,0.2);overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;padding:20px;background:linear-gradient(135deg,#2a2a2a 0%,#0a0a0a 50%,#2a2a2a 100%);border:1px solid rgba(226,232,240,0.15);}
-.card-face::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 20% 20%,rgba(255,255,255,0.15) 0%,transparent 40%),radial-gradient(circle at 80% 80%,rgba(255,255,255,0.08) 0%,transparent 40%),repeating-linear-gradient(45deg,rgba(255,255,255,0.02) 0px,rgba(255,255,255,0.02) 1px,transparent 1px,transparent 8px);pointer-events:none;}
+.card-face{position:absolute;inset:0;border-radius:20px;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 20px 50px rgba(0,0,0,0.8),inset 0 1px 0 rgba(255,255,255,0.3),0 0 30px rgba(255,45,149,.3);overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;padding:20px;background:linear-gradient(135deg,#ff2d95 0%,#7b2ff7 50%,#2a4dff 100%);border:1px solid rgba(255,255,255,0.3);}
+.card-face::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 20% 20%,rgba(255,255,255,0.3) 0%,transparent 40%),radial-gradient(circle at 80% 80%,rgba(255,242,117,0.3) 0%,transparent 40%),repeating-linear-gradient(45deg,rgba(255,255,255,0.05) 0px,rgba(255,255,255,0.05) 1px,transparent 1px,transparent 8px);pointer-events:none;}
 .card-front{transform:rotateY(0deg)}
-.card-back{transform:rotateY(180deg);background:linear-gradient(135deg,#1a1a1a 0%,#000 50%,#1a1a1a 100%)}
+.card-back{transform:rotateY(180deg);background:linear-gradient(135deg,#2a4dff 0%,#7b2ff7 50%,#ff2d95 100%)}
 .card-top{display:flex;justify-content:space-between;align-items:flex-start;position:relative;z-index:2}
-.card-chip{width:40px;height:30px;border-radius:6px;background:linear-gradient(135deg,#e2e8f0,#94a3b8,#e2e8f0);position:relative;overflow:hidden;box-shadow:inset 0 1px 2px rgba(255,255,255,0.8),inset 0 -1px 2px rgba(0,0,0,0.3);}
+.card-chip{width:40px;height:30px;border-radius:6px;background:linear-gradient(135deg,#fff275,#ff7a3d);position:relative;overflow:hidden;box-shadow:inset 0 1px 2px rgba(255,255,255,0.8),inset 0 -1px 2px rgba(0,0,0,0.3),0 0 10px rgba(255,242,117,.5);}
 .card-chip::before{content:"";position:absolute;top:50%;left:0;right:0;height:1px;background:rgba(0,0,0,0.3)}
 .card-chip::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:1px;background:rgba(0,0,0,0.3)}
-.card-brand{font-size:14px;font-weight:900;color:var(--silver);letter-spacing:2px;font-style:italic;text-shadow:0 2px 4px rgba(0,0,0,0.8)}
+.card-brand{font-size:14px;font-weight:900;color:#fff;letter-spacing:2px;font-style:italic;text-shadow:0 2px 6px rgba(0,0,0,0.8),0 0 12px rgba(255,242,117,.6)}
 .card-avatar-row{display:flex;align-items:center;gap:12px;position:relative;z-index:2}
-.card-avatar{width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,#94a3b8,#333);display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:900;color:#fff;border:2px solid rgba(255,255,255,0.3);box-shadow:0 4px 10px rgba(0,0,0,0.5);}
+.card-avatar{width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,#fff275,#ff7a3d);display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:900;color:#7b2ff7;border:2px solid rgba(255,255,255,0.5);box-shadow:0 4px 10px rgba(0,0,0,0.5),0 0 15px rgba(255,242,117,.4);}
 .card-username{font-size:16px;font-weight:900;color:#fff;text-shadow:0 2px 4px rgba(0,0,0,0.8)}
-.card-status{font-size:10px;color:var(--muted);margin-top:2px}
+.card-status{font-size:10px;color:rgba(255,255,255,.8);margin-top:2px}
 .card-balance-row{display:flex;justify-content:space-between;align-items:flex-end;position:relative;z-index:2}
-.card-balance-label{font-size:9px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin-bottom:2px}
-.card-balance-value{font-size:22px;font-weight:900;color:var(--silver);display:flex;align-items:center;gap:6px;text-shadow:0 2px 4px rgba(0,0,0,0.8)}
+.card-balance-label{font-size:9px;color:rgba(255,255,255,.8);letter-spacing:1px;text-transform:uppercase;margin-bottom:2px}
+.card-balance-value{font-size:22px;font-weight:900;color:#fff;display:flex;align-items:center;gap:6px;text-shadow:0 2px 4px rgba(0,0,0,0.8)}
 .card-balance-value .token{width:20px;height:20px;font-size:11px}
 .card-back-magnetic{height:44px;background:#000;border-radius:6px;margin:0 -20px 16px;position:relative;z-index:2;box-shadow:inset 0 2px 4px rgba(0,0,0,0.8);}
-.card-back-label{font-size:9px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin-bottom:6px;position:relative;z-index:2}
-.card-back-number{background:rgba(255,255,255,0.08);padding:10px;border-radius:6px;font-family:'Courier New',monospace;font-size:16px;font-weight:900;color:#fff;letter-spacing:2px;text-align:center;position:relative;z-index:2;border:1px solid rgba(255,255,255,0.1);}
-.card-back-cvv{font-size:11px;color:var(--muted);margin-top:8px;text-align:right;position:relative;z-index:2}
+.card-back-label{font-size:9px;color:rgba(255,255,255,.8);letter-spacing:1px;text-transform:uppercase;margin-bottom:6px;position:relative;z-index:2}
+.card-back-number{background:rgba(0,0,0,0.3);padding:10px;border-radius:6px;font-family:'Courier New',monospace;font-size:16px;font-weight:900;color:#fff;letter-spacing:2px;text-align:center;position:relative;z-index:2;border:1px solid rgba(255,255,255,0.2);}
+.card-back-cvv{font-size:11px;color:rgba(255,255,255,.8);margin-top:8px;text-align:right;position:relative;z-index:2}
 .card-back-footer{display:flex;justify-content:space-between;align-items:center;position:relative;z-index:2;margin-top:auto}
-.card-back-logo{font-size:12px;font-weight:900;color:var(--silver);letter-spacing:2px;font-style:italic}
-.card-back-hint{font-size:9px;color:var(--muted)}
+.card-back-logo{font-size:12px;font-weight:900;color:#fff;letter-spacing:2px;font-style:italic;text-shadow:0 0 8px rgba(255,242,117,.6)}
+.card-back-hint{font-size:9px;color:rgba(255,255,255,.7)}
 .card-hint{margin-top:16px;font-size:11px;color:var(--muted);text-align:center;display:flex;align-items:center;gap:6px;justify-content:center;}
 
-/* --- СТИКЕРЫ НА КАРТЕ --- */
-.card-stickers{position:absolute;inset:0;pointer-events:none;z-index:3;overflow:hidden;border-radius:20px;}
-.card-sticker{position:absolute;font-size:28px;filter:drop-shadow(0 4px 8px rgba(0,0,0,0.6));pointer-events:none;user-select:none;transform:scale(0);animation:stickerPop 0.4s cubic-bezier(0.34,1.56,0.64,1) forwards;width:40px;height:40px;display:flex;align-items:center;justify-content:center;}
-.card-sticker img{width:100%;height:100%;object-fit:contain;}
-.card-sticker.neon-sticker{filter:drop-shadow(0 0 10px currentColor) drop-shadow(0 0 20px currentColor);animation:stickerPop 0.4s cubic-bezier(0.34,1.56,0.64,1) forwards,neonPulse 2s infinite;}
-@keyframes stickerPop{0%{transform:scale(0) rotate(-20deg);opacity:0;}100%{transform:scale(1) rotate(var(--rot,0deg));opacity:1;}}
-@keyframes neonPulse{0%,100%{filter:drop-shadow(0 0 10px currentColor) drop-shadow(0 0 20px currentColor);}50%{filter:drop-shadow(0 0 20px currentColor) drop-shadow(0 0 40px currentColor);}}
+/* NFT БОКСЫ */
+.nft-boxes-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px;}
+.nft-box{background:rgba(20,10,35,.7);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:18px;padding:14px;display:flex;flex-direction:column;align-items:center;gap:8px;position:relative;overflow:hidden;cursor:pointer;transition:transform .2s, border-color .2s, box-shadow .2s;min-height:190px;}
+.nft-box:active{transform:scale(.96);}
+.nft-box:hover{border-color:var(--gta-pink);box-shadow:0 0 18px rgba(255,45,149,.35);}
+.nft-box.opened{border-color:var(--success);box-shadow:0 0 18px rgba(16,185,129,.35);}
+.nft-box .box-img{width:80px;height:80px;display:flex;align-items:center;justify-content:center;font-size:60px;filter:drop-shadow(0 6px 10px rgba(0,0,0,.6));}
+.nft-box .box-img img{width:100%;height:100%;object-fit:contain;}
+.nft-box .box-name{font-size:13px;font-weight:900;color:var(--gta-sun);text-align:center;text-shadow:0 0 8px rgba(255,242,117,.4);line-height:1.1;}
+.nft-box .box-desc{font-size:10px;color:var(--muted);text-align:center;line-height:1.3;flex:1;}
+.nft-box .box-content{font-size:9px;color:var(--muted);text-align:center;line-height:1.3;}
+.nft-box .box-price{background:linear-gradient(135deg,#ff2d95,#7b2ff7);color:#fff;padding:5px 12px;border-radius:12px;font-size:12px;font-weight:900;display:flex;align-items:center;gap:4px;box-shadow:0 0 10px rgba(255,45,149,.4);}
+.nft-box.opened .box-price{background:var(--success);box-shadow:0 0 10px rgba(16,185,129,.4);}
 
-/* --- КВАДРАТНЫЕ ПЛАШКИ ПАКОВ --- */
-.sticker-packs-grid {display: grid;grid-template-columns: 1fr 1fr;gap: 12px;margin-top: 14px;}
-.sticker-pack-square {aspect-ratio: 1;background: #0a0a0a;border: 1px solid var(--line);border-radius: 18px;padding: 12px;display: flex;flex-direction: column;justify-content: space-between;cursor: pointer;transition: 0.2s;position: relative;overflow: hidden;}
-.sticker-pack-square:active { transform: scale(0.96); border-color: var(--silver); }
-.sticker-pack-square.owned { border-color: var(--success); }
-.sticker-pack-square .pack-title {font-size: 13px;font-weight: 900;color: var(--silver);text-align: center;z-index: 2;line-height: 1.1;}
-.sticker-pack-square .pack-preview {display: flex;justify-content: center;align-items: center;gap: 4px;flex: 1;z-index: 1;}
-.sticker-pack-square .pack-preview img {width: 42px;height: 42px;object-fit: contain;filter: drop-shadow(0 4px 6px rgba(0,0,0,0.6));}
-.sticker-pack-square .pack-preview.neon img {filter: drop-shadow(0 0 8px currentColor) drop-shadow(0 0 16px currentColor);}
-.sticker-pack-square .pack-price {background: var(--silver);color: #000;padding: 4px 10px;border-radius: 12px;font-size: 11px;font-weight: 900;display: flex;align-items: center;justify-content: center;gap: 4px;z-index: 2;}
-.sticker-pack-square.owned .pack-price {background: var(--success);color: #fff;}
+/* РЕДКОСТЬ */
+.rarity-badge{position:absolute;top:8px;left:8px;padding:3px 8px;border-radius:8px;font-size:9px;font-weight:900;text-transform:uppercase;letter-spacing:.5px;color:#fff;background:rgba(0,0,0,.7);z-index:3;}
+.rarity-mystic{background:linear-gradient(90deg,#8b5cf6,#6d28d9);}
+.rarity-royal{background:linear-gradient(90deg,#fbbf24,#f59e0b);}
+.rarity-neon{background:linear-gradient(90deg,#06b6d4,#a855f7);}
+.rarity-space{background:linear-gradient(90deg,#1e3a8a,#3b82f6);}
+.rarity-gold{background:linear-gradient(90deg,#fde047,#f59e0b);color:#000;}
+.rarity-shadow{background:linear-gradient(90deg,#374151,#111827);}
 
-/* --- ЭКРАН ПРОКРУТКИ (РУЛЕТКА) --- */
-.sticker-roulette-screen {position: fixed;inset: 0;z-index: 250;background: var(--bg);display: none;flex-direction: column;transform: translateY(100%);transition: transform 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);}
-.sticker-roulette-screen.active { display: flex; transform: translateY(0); }
-.roulette-header {display: flex;align-items: center;padding: 14px 16px;gap: 14px;border-bottom: 1px solid var(--line);background: var(--panel);}
-.roulette-header .back-btn { background: none; border: none; color: var(--text); font-size: 22px; cursor: pointer; }
-.roulette-header h2 { margin: 0; font-size: 16px; font-weight: 700; color: var(--silver); }
-.roulette-body {flex: 1;overflow: hidden;display: flex;flex-direction: column;justify-content: center;align-items: center;padding: 16px;}
-.roulette-track-wrapper {width: 100%;overflow: hidden;background: #000;border-radius: 16px;border: 2px solid var(--border-color);position: relative;padding: 20px 0;margin-bottom: 30px;box-shadow: inset 0 0 30px rgba(0,0,0,0.8);}
-.roulette-track {display: flex;gap: 10px;transition: transform 4s cubic-bezier(0.1, 0.7, 0.1, 1);}
-.roulette-item {flex: 0 0 80px;height: 100px;background: var(--panel);border: 1px solid var(--line);border-radius: 12px;display: flex;align-items: center;justify-content: center;position: relative;overflow:hidden;}
-.roulette-item img {width: 85%;height: 85%;object-fit: contain;filter: drop-shadow(0 4px 6px rgba(0,0,0,0.6));}
-.roulette-item.neon img {filter: drop-shadow(0 0 8px currentColor) drop-shadow(0 0 16px currentColor);}
-.roulette-marker {position: absolute;top: 0;left: 50%;transform: translateX(-50%);width: 4px;height: 100%;background: var(--silver);z-index: 10;box-shadow: 0 0 15px var(--silver);}
-.roulette-marker::before {content: '';position: absolute;top: -6px;left: -6px;border-left: 8px solid transparent;border-right: 8px solid transparent;border-top: 10px solid var(--silver);}
-.roulette-marker::after {content: '';position: absolute;bottom: -6px;left: -6px;border-left: 8px solid transparent;border-right: 8px solid transparent;border-bottom: 10px solid var(--silver);}
-.spin-button-wrap {text-align: center;width: 100%;max-width: 400px;}
-.spin-button {width: 100%;background: var(--silver);color: #000;border: none;padding: 18px;border-radius: 16px;font-size: 18px;font-weight: 900;cursor: pointer;box-shadow: 0 5px 15px var(--silver-glow);}
-.spin-button:disabled {background: var(--panel2);color: var(--muted);cursor: not-allowed;}
-.spin-result-text {margin-top: 16px;font-size: 18px;font-weight: 900;min-height: 24px;color: var(--silver);text-align: center;}
+/* ЗАБЛОКИРОВАННЫЙ NFT */
+.locked-nft{background:linear-gradient(135deg,#1a0f2e,#2a1a4d);border:2px solid var(--danger);border-radius:16px;padding:14px;display:flex;align-items:center;gap:12px;box-shadow:0 0 25px rgba(239,68,68,.4);margin-top:10px;}
+.locked-nft .locked-icon{font-size:32px;opacity:.6;}
+.locked-nft .locked-info{flex:1;}
+.locked-nft .locked-name{font-size:13px;font-weight:900;color:#fff;margin-bottom:2px;}
+.locked-nft .locked-status{font-size:11px;color:var(--danger);font-weight:700;}
+.locked-nft .locked-progress{font-size:10px;color:var(--muted);margin-top:4px;}
 
-/* --- МОДАЛЬНЫЕ ОКНА --- */
-.modal{position:fixed;inset:0;z-index:300;background:#000d;display:none;align-items:flex-end;justify-content:center;padding:12px}
+/* ИГРОВОЙ АВТОМАТ */
+.slot-machine{background:linear-gradient(135deg,#1a0f2e 0%,#0a0515 100%);border:3px solid rgba(255,45,149,.6);border-radius:24px;padding:20px;width:100%;max-width:400px;box-shadow:0 0 40px rgba(255,45,149,.4),inset 0 0 30px rgba(255,242,117,.1);position:relative;overflow:hidden;}
+.slot-machine::before{content:"";position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,#ff2d95,#ff7a3d,#fff275,#7b2ff7,#ff2d95);background-size:200% 100%;animation:slotGlow 3s linear infinite;}
+@keyframes slotGlow{0%{background-position:0 0;}100%{background-position:200% 0;}}
+.slot-title{text-align:center;font-family:'Impact',sans-serif;font-size:26px;color:var(--gta-sun);text-transform:uppercase;letter-spacing:3px;margin-bottom:16px;text-shadow:0 0 10px rgba(255,242,117,.8),0 0 25px rgba(255,45,149,.7),2px 2px 0 #7b2ff7;}
+.slot-reels{display:flex;justify-content:space-between;gap:8px;background:#000;border-radius:14px;padding:10px;margin-bottom:16px;height:120px;overflow:hidden;box-shadow:inset 0 0 30px rgba(255,45,149,.3),0 0 0 2px #333,0 0 0 4px #666;}
+.slot-reel{flex:1;background:linear-gradient(to right,#ccc 0%,#fff 20%,#fff 80%,#ccc 100%);border-radius:8px;position:relative;overflow:hidden;box-shadow:inset 0 20px 25px -10px rgba(0,0,0,.9),inset 0 -20px 25px -10px rgba(0,0,0,.9);}
+.slot-reel-strip{display:flex;flex-direction:column;align-items:center;font-size:44px;line-height:100px;position:absolute;top:0;left:0;width:100%;text-shadow:0 3px 4px rgba(0,0,0,.5);}
+.slot-msg{text-align:center;margin-bottom:14px;font-weight:900;font-size:16px;min-height:24px;color:var(--gta-sun);text-shadow:0 0 10px rgba(255,242,117,.5);}
+.slot-spin-btn{display:block;margin:0 auto;background:linear-gradient(to bottom,#ff7ad9,#ff2d95);border:2px solid #fff;color:#fff;padding:14px 40px;border-radius:50px;font-size:18px;font-weight:900;text-transform:uppercase;letter-spacing:2px;cursor:pointer;box-shadow:0 6px 0 #7b2ff7,0 10px 20px rgba(255,45,149,.6),inset 0 2px 0 rgba(255,255,255,.8);transition:.1s;text-shadow:0 1px 3px rgba(0,0,0,.6);}
+.slot-spin-btn:active:not(:disabled){transform:translateY(6px);box-shadow:0 0px 0 #7b2ff7,0 4px 10px rgba(255,45,149,.5);}
+.slot-spin-btn:disabled{background:#333;color:#888;cursor:not-allowed;transform:none;box-shadow:0 6px 0 #111;}
+
+.modal{position:fixed;inset:0;z-index:300;background:rgba(10,0,20,.85);display:none;align-items:flex-end;justify-content:center;padding:12px;backdrop-filter:blur(6px);}
 .modal.open{display:flex}
-.sheet{width:min(100%,500px);background:#111;border:1px solid #334155;border-radius:20px 20px 12px 12px;padding:20px;box-shadow:var(--shadow)}
+.sheet{width:min(100%,500px);background:linear-gradient(135deg,#1a0f2e,#24143d);border:1px solid rgba(255,180,220,.3);border-radius:20px 20px 12px 12px;padding:20px;box-shadow:var(--shadow),0 0 30px rgba(255,45,149,.2);animation:sheetUp .25s ease;max-height:85vh;overflow-y:auto;}
+@keyframes sheetUp{from{transform:translateY(20px);opacity:0;}to{transform:none;opacity:1;}}
 .sheet-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
-.sheet h2{margin:0;font-size:16px;color:var(--silver)}
-.close{border:0;background:#1a1a1a;border-radius:50%;width:32px;height:32px;font-size:18px;color:var(--text)}
-.toast{position:fixed;z-index:400;bottom:90px;left:50%;transform:translate(-50%,20px);background:var(--silver);color:#062111;padding:10px 16px;border-radius:10px;font-weight:800;font-size:13px;opacity:0;transition:.25s;pointer-events:none}
+.sheet h2{margin:0;font-size:16px;color:var(--gta-sun)}
+.close{border:0;background:rgba(20,10,35,.6);border-radius:50%;width:32px;height:32px;font-size:18px;color:#fff;cursor:pointer;}
+.toast{position:fixed;z-index:400;bottom:90px;left:50%;transform:translate(-50%,20px);background:linear-gradient(135deg,#ff2d95,#7b2ff7);color:#fff;padding:10px 16px;border-radius:10px;font-weight:800;font-size:13px;opacity:0;transition:.25s;pointer-events:none;box-shadow:0 0 20px rgba(255,45,149,.5);}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 </style>
 </head>
 <body>
 
+<div id="loadBar"></div>
 <div class="snow-layer" id="snowLayer"></div>
 
 <div class="app">
@@ -270,9 +220,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 
   <main>
     <section class="page active" id="gamesPage">
-      <div class="banner">
-        <div><strong>FORTUNA</strong><small>ИГРАЙ • ПОБЕЖДАЙ • ПОЛУЧАЙ</small></div>
-      </div>
+      <div class="banner"><div><strong>FORTUNA</strong><small>ИГРАЙ • ПОБЕЖДАЙ • ПОЛУЧАЙ</small></div></div>
       <div class="grid2">
         <button class="game-card purple" onclick="openGame('pvp')"><span class="pill"><i class="dot"></i> PVP</span><div class="art">🎯</div><h2>ДУЭЛЬ</h2></button>
         <button class="game-card green" onclick="openGame('slots')"><span class="pill">JACKPOT</span><div class="art">🎰</div><h2>СЛОТЫ</h2></button>
@@ -286,7 +234,7 @@ button{font:inherit;color:inherit;cursor:pointer}
         <button class="game-card red" onclick="openGame('tower')"><div class="art">🏗️</div><h2>TOWER RUSH</h2></button>
         <button class="game-card blue" onclick="openGame('plinko')"><div class="art">🔵</div><h2>PLINKO</h2></button>
         <button class="game-card purple" onclick="openGame('dice')"><div class="art">🎲</div><h2>КОСТИ</h2></button>
-        <button class="game-card gold" onclick="openGame('wheel')"><span class="pill" style="background:rgba(16,185,129,.2);border-color:#10b981;color:#10b981">БЕСПЛАТНО</span><div class="art">🎡</div><h2>КОЛЕСО</h2></button>
+        <button class="game-card gold" onclick="openGame('gacha')"><span class="pill" style="background:rgba(16,185,129,.3);border-color:#10b981;color:#10b981">NFT</span><div class="art">🎰</div><h2>АВТОМАТ</h2></button>
       </div>
     </section>
 
@@ -295,14 +243,15 @@ button{font:inherit;color:inherit;cursor:pointer}
       <div id="topList" style="display:flex;flex-direction:column;gap:8px;"></div>
     </section>
 
-    <section class="page" id="stickersPage">
-      <div class="section-title" style="margin-top:14px">Стикеры 🎨</div>
-      <div class="sticker-packs-grid" id="stickerPacksGrid"></div>
+    <section class="page" id="nftPage">
+      <div class="section-title" style="margin-top:14px">NFT Боксы 🎁</div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:8px;">В каждом боксе — NFT из коллекции + фишки бота</div>
+      <div class="nft-boxes-grid" id="nftBoxesGrid"></div>
     </section>
 
     <section class="page" id="refsPage">
       <div class="section-title" style="margin-top:14px">Рефералы 👥</div>
-      <div class="simple-card" style="text-align:center;padding:20px;border:1px solid var(--line);background:#111;border-radius:20px;">
+      <div class="simple-card" style="text-align:center;padding:20px;border:1px solid var(--line);background:rgba(20,10,35,.6);backdrop-filter:blur(8px);border-radius:20px;">
         <div style="font-size:40px;margin-bottom:10px">👥</div>
         <p style="color:var(--muted);font-size:13px;margin-bottom:16px">Приглашай друзей и получай 10% от их пополнений!</p>
         <div style="background:#0a0a0a;padding:10px;border-radius:8px;border:1px solid var(--line);margin-bottom:12px;word-break:break-all;font-family:monospace;font-size:12px" id="refLink">Загрузка...</div>
@@ -315,55 +264,37 @@ button{font:inherit;color:inherit;cursor:pointer}
       <div class="profile-container">
         <div class="card-scene" id="cardScene">
           <div class="card-face card-front">
-            <div class="card-stickers" id="cardStickers"></div>
-            <div class="card-top">
-              <div class="card-chip"></div>
-              <div class="card-brand">FORTUNA</div>
-            </div>
+            <div class="card-top"><div class="card-chip"></div><div class="card-brand">FORTUNA</div></div>
             <div class="card-avatar-row">
               <div class="card-avatar" id="cardAvatar">U</div>
-              <div>
-                <div class="card-username" id="cardUsername">Игрок</div>
-                <div class="card-status">PLAYER CARD</div>
-              </div>
+              <div><div class="card-username" id="cardUsername">Игрок</div><div class="card-status">PLAYER CARD</div></div>
             </div>
             <div class="card-balance-row">
-              <div>
-                <div class="card-balance-label">Баланс</div>
-                <div class="card-balance-value">
-                  <span id="cardBalance">0,00</span>
-                  <span class="token"><span>F</span></span>
-                </div>
-              </div>
+              <div><div class="card-balance-label">Баланс</div><div class="card-balance-value"><span id="cardBalance">0,00</span> <span class="token"><span>F</span></span></div></div>
             </div>
           </div>
           <div class="card-face card-back">
-            <div class="card-stickers" id="cardStickersBack"></div>
             <div class="card-back-magnetic"></div>
-            <div>
-              <div class="card-back-label">Номер карты</div>
-              <div class="card-back-number" id="cardNumber">0000 0000 0000 0000</div>
-              <div class="card-back-cvv">CVV <span id="cardCvv">***</span></div>
-            </div>
-            <div class="card-back-footer">
-              <div class="card-back-logo">FORTUNA</div>
-              <div class="card-back-hint">Потяните, чтобы перевернуть</div>
-            </div>
+            <div><div class="card-back-label">Номер карты</div><div class="card-back-number" id="cardNumber">0000 0000 0000 0000</div><div class="card-back-cvv">CVV <span id="cardCvv">***</span></div></div>
+            <div class="card-back-footer"><div class="card-back-logo">FORTUNA</div><div class="card-back-hint">Потяните, чтобы перевернуть</div></div>
           </div>
         </div>
-        <div class="card-hint">🔄 Потяните карту • 🎨 Клейте стикеры</div>
-      </div>
-
-      <div style="display:flex;gap:8px;margin-top:16px">
-        <button class="action-btn" onclick="openStickerPicker()" style="background:#1a1a1a;color:var(--silver);border:1px solid var(--line);">🎨 Клеить стикеры</button>
-        <button class="action-btn" onclick="clearStickers()" style="background:#1a1a1a;color:var(--danger);border:1px solid var(--danger);">🗑 Очистить</button>
+        <div class="card-hint">🔄 Потяните карту</div>
       </div>
 
       <div class="stats" style="margin-top:20px">
         <div class="stat"><div><small>БАЛАНС</small><b id="profileBalance">0,00 F</b></div></div>
         <div class="stat"><div><small>УРОВЕНЬ</small><b>1</b></div></div>
       </div>
-      <button class="action-btn" onclick="openRef()">Пригласить друга</button>
+      <div class="stats">
+        <div class="stat"><div><small>NFT СОБРАНО</small><b id="profileNFT">0</b></div></div>
+        <div class="stat"><div><small>ДРУЗЕЙ</small><b id="profileRefs">0</b></div></div>
+      </div>
+
+      <div id="lockedNftList" style="width:100%;margin-top:10px;"></div>
+
+      <button class="action-btn" onclick="openBoostersModal()" style="background:linear-gradient(135deg,#ff7a3d,#ff2d95);margin-bottom:8px;">⚡ Бустеры</button>
+      <button class="action-btn" onclick="openRef()" style="background:rgba(20,10,35,.6);color:var(--gta-sun);border:1px solid var(--line);box-shadow:none;">Пригласить друга</button>
     </section>
   </main>
 </div>
@@ -373,30 +304,25 @@ button{font:inherit;color:inherit;cursor:pointer}
 <nav class="nav">
   <button class="active" data-page="gamesPage" data-title="Игры"><span class="ico">🎮</span>Игры</button>
   <button data-page="topPage" data-title="Топ"><span class="ico">🏆</span>Топ</button>
-  <button data-page="stickersPage" data-title="Стикеры"><span class="ico">🎨</span>Стикеры</button>
+  <button data-page="nftPage" data-title="NFT"><span class="ico">🖼️</span>NFT</button>
   <button data-page="refsPage" data-title="Рефералы"><span class="ico">♧</span>Рефы</button>
   <button data-page="profilePage" data-title="Профиль"><span class="ico">●</span>Профиль</button>
 </nav>
+
+<div class="modal" id="boostersModal" onclick="if(event.target===this)closeBoostersModal()">
+  <div class="sheet">
+    <div class="sheet-head"><h2>⚡ Бустеры</h2><button class="close" onclick="closeBoostersModal()">×</button></div>
+    <div id="boostersList" style="display:flex;flex-direction:column;gap:10px;"></div>
+  </div>
+</div>
 
 <div class="modal" id="depositModal" onclick="if(event.target===this)closeDepositModal()">
   <div class="sheet">
     <div class="sheet-head"><h2>Пополнение</h2><button class="close" onclick="closeDepositModal()">×</button></div>
     <div style="text-align:center;margin:14px 0;">
-      <div style="font-size:14px;font-weight:700;color:var(--silver);margin-bottom:8px;">Stars ⭐</div>
-      <input type="number" id="depositInput" style="width:100%;padding:14px;border-radius:12px;background:#050505;border:1px solid var(--line);color:white;font-size:22px;font-weight:800;text-align:center;" value="50" min="1" max="10000">
+      <div style="font-size:14px;font-weight:700;color:var(--gta-sun);margin-bottom:8px;">Stars ⭐</div>
+      <input type="number" id="depositInput" style="width:100%;padding:14px;border-radius:12px;background:#0a0515;border:1px solid var(--line);color:white;font-size:22px;font-weight:800;text-align:center;" value="50" min="1" max="10000">
       <div style="font-size:11px;color:var(--muted);margin-top:8px;">Введите количество звезд</div>
-    </div>
-    <div class="simple-card" style="margin:0 0 16px;border:1px solid var(--line);background:#0a0a0a;border-radius:12px;padding:12px;">
-      <div style="text-align:center;font-size:11px;color:var(--muted);margin-bottom:4px;">Вы получите</div>
-      <div style="text-align:center;font-size:20px;font-weight:900;color:var(--silver);display:flex;justify-content:center;align-items:center;gap:6px;">
-        <span id="depositPreview">1000</span> <span class="token" style="width:18px;height:18px;font-size:10px;"><span>F</span></span>
-      </div>
-    </div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px;">
-      <button class="quick-btn" onclick="setDepositStars(50)">50 ⭐</button>
-      <button class="quick-btn" onclick="setDepositStars(100)">100 ⭐</button>
-      <button class="quick-btn" onclick="setDepositStars(500)">500 ⭐</button>
-      <button class="quick-btn" onclick="setDepositStars(1000)">1000 ⭐</button>
     </div>
     <button class="action-btn" onclick="processDeposit()">Пополнить</button>
   </div>
@@ -406,41 +332,13 @@ button{font:inherit;color:inherit;cursor:pointer}
   <div class="sheet">
     <div class="sheet-head"><h2>Привязать кошелек</h2><button class="close" onclick="closeWalletModal()">×</button></div>
     <p style="color:var(--muted);font-size:13px;margin-bottom:16px;">Подключите TON для оплаты.</p>
-    <button class="action-btn" onclick="connectTonWallet()" style="background:#0098EA;color:#fff;">Подключить TON</button>
-  </div>
-</div>
-
-<div class="modal" id="stickerPickModal" onclick="if(event.target===this)closeStickerPicker()">
-  <div class="sheet">
-    <div class="sheet-head"><h2>Выберите стикер</h2><button class="close" onclick="closeStickerPicker()">×</button></div>
-    <div class="sticker-modal-grid" id="stickerPickGrid" style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;"></div>
-    <p style="color:var(--muted);font-size:11px;text-align:center;margin-top:12px;">Нажмите на стикер, чтобы приклеить его на карту</p>
+    <button class="action-btn" onclick="connectTonWallet()" style="background:#0098EA;color:#fff;box-shadow:none;">Подключить TON</button>
   </div>
 </div>
 
 <div class="game-screen" id="gameScreen">
-  <div class="game-header">
-    <button class="back-btn" onclick="closeGame()">←</button>
-    <h2 id="gameTitle">Игра</h2>
-  </div>
+  <div class="game-header"><button class="back-btn" onclick="closeGame()">←</button><h2 id="gameTitle">Игра</h2></div>
   <div class="game-body" id="gameBody"></div>
-</div>
-
-<div class="sticker-roulette-screen" id="stickerRouletteScreen">
-  <div class="roulette-header">
-    <button class="back-btn" onclick="closeRoulette()">←</button>
-    <h2 id="rouletteTitle">Пак</h2>
-  </div>
-  <div class="roulette-body">
-    <div class="roulette-track-wrapper">
-      <div class="roulette-track" id="rouletteTrack"></div>
-      <div class="roulette-marker"></div>
-    </div>
-    <div class="spin-button-wrap">
-      <button class="spin-button" id="spinButton" onclick="spinStickerRoulette()">Крутить</button>
-      <div class="spin-result-text" id="spinResultText"></div>
-    </div>
-  </div>
 </div>
 
 <div class="toast" id="toast"></div>
@@ -448,533 +346,499 @@ button{font:inherit;color:inherit;cursor:pointer}
 <script>
 const tg = window.Telegram.WebApp;
 tg.ready(); tg.expand();
-tg.setHeaderColor('#050505'); tg.setBackgroundColor('#050505');
+tg.setHeaderColor('#1a0b2e'); tg.setBackgroundColor('#0e0620');
 
 const $ = id => document.getElementById(id);
 let toastTimer;
 let currentBalance = 0;
 let balanceLoaded = false;
 const STAR_RATE = 20;
-const CHANNEL_URL = 'https://t.me/Fortunabot_news';
 
 const user = tg.initDataUnsafe?.user || { id: 123456789, first_name: 'Игрок', username: 'player' };
 const userName = user.first_name || 'Игрок';
 const userId = user.id;
 
-function formatBalance(val) { return Math.max(0, val).toLocaleString('ru-RU'); }
+function setLoadProgress(p){ const b = $('loadBar'); if (b) b.style.width = p + '%'; }
+setLoadProgress(10);
+
+function formatBalance(val) {
+  const v = Math.max(0, Number(val) || 0);
+  return v.toLocaleString('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+function round2(x){ return Math.round((Number(x)||0) * 100) / 100; }
 function updateBalanceUI() {
   const val = Math.max(0, currentBalance);
   $('balance').innerText = formatBalance(val);
   if ($('cardBalance')) $('cardBalance').innerText = formatBalance(val);
   if ($('profileBalance')) $('profileBalance').innerText = formatBalance(val) + ' F';
+  if ($('profileNFT')) $('profileNFT').innerText = ownedNFT.length;
+  if ($('profileRefs')) $('profileRefs').innerText = invitedFriends;
 }
 
 async function apiRequest(endpoint, method = 'GET', body = null) {
-  const options = {
-    method,
-    headers: { 'X-Init-Data': tg.initData, 'Content-Type': 'application/json' }
-  };
+  const options = { method, headers: { 'X-Init-Data': tg.initData, 'Content-Type': 'application/json' } };
   if (body) options.body = JSON.stringify(body);
   const res = await fetch(endpoint, options);
-  if (!res.ok) {
-    let errText = 'Ошибка сервера';
-    try { const err = await res.json(); errText = err.detail || errText; } catch(e) {}
-    throw new Error(errText);
-  }
+  if (!res.ok) { let t = 'Ошибка'; try { const e = await res.json(); t = e.detail || t; } catch(_){} throw new Error(t); }
   return await res.json();
 }
 
-// Загружаем стартовый баланс из .env через /api/balance
 async function fetchBalanceFromServer() {
   try {
     const data = await apiRequest('/api/balance');
-    currentBalance = Math.max(0, data.balance);
+    currentBalance = Math.max(0, round2(data.balance));
     balanceLoaded = true;
     updateBalanceUI();
   } catch (e) {
-    currentBalance = 0;
-    balanceLoaded = false;
-    updateBalanceUI();
-    console.warn('Баланс не загружен с сервера:', e);
+    currentBalance = 0; balanceLoaded = false; updateBalanceUI();
+    console.warn('Баланс не загружен:', e);
   }
 }
 
-// Проверка перед ставкой
 function canBet(amount) {
-  if (!balanceLoaded) {
-    showToast('Баланс ещё загружается...');
-    return false;
-  }
-  if (currentBalance < amount) {
-    showToast('Недостаточно средств!');
-    return false;
-  }
+  if (!balanceLoaded) { showToast('Баланс ещё загружается...'); return false; }
+  if (currentBalance < amount) { showToast('Недостаточно средств!'); return false; }
   return true;
 }
 
 // ==========================================
-// УДАЛЕНИЕ ФОНА С КАРТИНОК (canvas)
+// NFT АВТОМАТ (GACHA) — только дешёвые NFT
 // ==========================================
-async function removeBackgroundFromImage(imgElement, tolerance = 32) {
-  const canvas = document.createElement('canvas');
-  const ctx = canvas.getContext('2d');
-  const w = imgElement.naturalWidth || imgElement.width;
-  const h = imgElement.naturalHeight || imgElement.height;
-  canvas.width = w; canvas.height = h;
-  ctx.drawImage(imgElement, 0, 0, w, h);
+const gachaPrizes = [
+  { type: 'nft', name: 'Durov Cap #1', stars: 15, emoji: '🧢', img: 'durovcaps/1.png', locked: false },
+  { type: 'nft', name: 'Resistance Dog #1', stars: 20, emoji: '🐕', img: 'resistancedog/1.png', locked: false },
+  { type: 'nft', name: 'Myth Mask #1', stars: 25, emoji: '🎭', img: 'ufc/1.png', locked: false },
+  { type: 'nft', name: 'Heroic Helmet #1', stars: 30, emoji: '⚔️', img: 'heroichelmet/1.png', locked: false },
+  { type: 'nft', name: 'UFC Fighter #1', stars: 35, emoji: '🥊', img: 'ufc/2.png', locked: false },
+  { type: 'nft', name: 'Snoop Dogg #1', stars: 45, emoji: '🎤', img: 'snoopdogg/1.png', locked: false },
+  { type: 'nft', name: 'Durov Cap #2', stars: 50, emoji: '🧢', img: 'durovcaps/2.png', locked: false },
+  { type: 'nft', name: 'FORTUNA Neon', stars: 75, emoji: '💎', img: 'fortuna/1.png', locked: false },
+  { type: 'chips', amount: 1.00, emoji: '🪙' },
+  { type: 'chips', amount: 5.00, emoji: '🪙' },
+  { type: 'chips', amount: 15.00, emoji: '🪙' },
+  { type: 'chips', amount: 50.00, emoji: '🪙' },
+  { type: 'chips', amount: 100.00, emoji: '💰' },
+  { type: 'chips', amount: 250.00, emoji: '💰' }
+];
 
-  let imgData;
-  try {
-    imgData = ctx.getImageData(0, 0, w, h);
-  } catch (e) {
-    console.warn('CORS: не удалось прочитать пиксели', e);
-    return imgElement.src;
-  }
+let ownedNFT = JSON.parse(localStorage.getItem('owned_nft') || '[]');
+let lockedNFT = JSON.parse(localStorage.getItem('locked_nft') || '[]');
+let invitedFriends = parseInt(localStorage.getItem('invited_friends') || '0');
 
-  const data = imgData.data;
-  const corners = [
-    [0, 0], [w - 1, 0], [0, h - 1], [w - 1, h - 1],
-    [Math.floor(w / 2), 0], [0, Math.floor(h / 2)]
-  ];
-  let bgR = 0, bgG = 0, bgB = 0, count = 0;
-  for (const [cx, cy] of corners) {
-    const idx = (cy * w + cx) * 4;
-    bgR += data[idx]; bgG += data[idx + 1]; bgB += data[idx + 2];
-    count++;
-  }
-  bgR = Math.round(bgR / count); bgG = Math.round(bgG / count); bgB = Math.round(bgB / count);
-
-  for (let i = 0; i < data.length; i += 4) {
-    const r = data[i], g = data[i + 1], b = data[i + 2];
-    const dist = Math.sqrt((r - bgR) ** 2 + (g - bgG) ** 2 + (b - bgB) ** 2);
-    if (dist < tolerance) data[i + 3] = 0;
-  }
-  ctx.putImageData(imgData, 0, 0);
-  return canvas.toDataURL('image/png');
+function renderGachaGame() {
+  const body = $('gameBody');
+  body.innerHTML = `
+    <div class="slot-machine">
+      <div class="slot-title">NFT АВТОМАТ</div>
+      <div class="slot-reels">
+        <div class="slot-reel"><div class="slot-reel-strip" id="gachaReel0"></div></div>
+        <div class="slot-reel"><div class="slot-reel-strip" id="gachaReel1"></div></div>
+        <div class="slot-reel"><div class="slot-reel-strip" id="gachaReel2"></div></div>
+      </div>
+      <div class="slot-msg" id="gachaMsg">Крути и получи NFT или фишки!</div>
+      <div class="bet-label">Ставка</div>
+      <div class="bet-input-wrap">
+        <input type="number" class="bet-input" id="input-gacha" value="5.00" min="0.10" max="10000" step="0.10">
+        <button class="quick-btn" onclick="$('input-gacha').value='10000.00'">MAX</button>
+      </div>
+      <button class="slot-spin-btn" id="btn-gacha" onclick="spinGacha()">🎰 КРУТИТЬ</button>
+      <p style="font-size:10px;color:var(--muted);text-align:center;margin-top:10px;">
+        NFT от 100⭐ требуют приглашения 5 друзей
+      </p>
+    </div>
+  `;
+  initGachaReels();
 }
 
-function loadAndRemoveBg(src) {
-  return new Promise((resolve) => {
-    const img = new Image();
-    img.crossOrigin = 'anonymous';
-    img.onload = async () => {
-      try {
-        const dataUrl = await removeBackgroundFromImage(img, 38);
-        resolve(dataUrl);
-      } catch (e) {
-        console.warn('Ошибка обработки', src, e);
-        resolve(src);
+function initGachaReels() {
+  for (let i = 0; i < 3; i++) {
+    const strip = $('gachaReel' + i);
+    if (!strip) continue;
+    strip.innerHTML = '';
+    strip.style.transform = 'translateY(0)';
+    for (let j = 0; j < 20; j++) {
+      const p = gachaPrizes[Math.floor(Math.random() * gachaPrizes.length)];
+      strip.innerHTML += `<div>${p.type === 'nft' ? p.emoji : '🪙'}</div>`;
+    }
+  }
+}
+
+async function spinGacha() {
+  const bet = getBet('input-gacha');
+  if (!canBet(bet)) return;
+  const btn = $('btn-gacha');
+  const msg = $('gachaMsg');
+  btn.disabled = true;
+  msg.innerText = 'Крутим барабаны...';
+
+  currentBalance = Math.max(0, round2(currentBalance - bet));
+  updateBalanceUI();
+
+  const prize = gachaPrizes[Math.floor(Math.random() * gachaPrizes.length)];
+
+  const strips = [0,1,2].map(i => $('gachaReel' + i));
+  strips.forEach((strip, i) => {
+    strip.style.transition = 'none';
+    strip.style.transform = 'translateY(0)';
+    let int = setInterval(() => {
+      strip.style.transform = `translateY(-${Math.random() * 400}px)`;
+    }, 50);
+    setTimeout(() => {
+      clearInterval(int);
+      strip.style.transition = 'transform 0.6s cubic-bezier(0.34,1.56,0.64,1)';
+      strip.style.transform = 'translateY(0)';
+      strip.innerHTML = `<div>${prize.type === 'nft' ? prize.emoji : '🪙'}</div>`;
+    }, 500 + i * 400);
+  });
+
+  setTimeout(() => {
+    btn.disabled = false;
+    if (prize.type === 'chips') {
+      currentBalance = round2(currentBalance + prize.amount);
+      updateBalanceUI();
+      msg.innerHTML = `💰 Вы получили +${formatBalance(prize.amount)} F!`;
+      msg.style.color = 'var(--gta-sun)';
+      tg.HapticFeedback.notificationOccurred('success');
+    } else if (prize.type === 'nft') {
+      if (prize.locked && invitedFriends < 5) {
+        const lockedItem = { ...prize, neededFriends: 5, lockedAt: Date.now() };
+        lockedNFT.push(lockedItem);
+        localStorage.setItem('locked_nft', JSON.stringify(lockedNFT));
+        msg.innerHTML = `🔒 ${prize.name} (${prize.stars}⭐) — пригласи 5 друзей!`;
+        msg.style.color = 'var(--danger)';
+        showToast(`🔒 NFT "${prize.name}" заблокирован. Пригласи 5 друзей!`);
+      } else {
+        ownedNFT.push({ name: prize.name, img: prize.img, emoji: prize.emoji });
+        localStorage.setItem('owned_nft', JSON.stringify(ownedNFT));
+        msg.innerHTML = `🎉 Вы получили NFT: ${prize.name} (${prize.stars}⭐)!`;
+        msg.style.color = 'var(--gta-sun)';
+        tg.HapticFeedback.notificationOccurred('success');
       }
-    };
-    img.onerror = () => {
-      console.error('❌ Не найдена картинка:', src);
-      resolve('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><rect width="100%" height="100%" fill="%23222"/><text x="50%" y="50%" fill="%23666" font-size="10" text-anchor="middle" dominant-baseline="middle">?</text></svg>');
-    };
-    img.src = src;
+      updateBalanceUI();
+    }
+  }, 1800);
+}
+
+// ==========================================
+// NFT БОКСЫ
+// ==========================================
+const nftBoxes = [
+  { id: 'mystic_masks', name: 'Мистические маски', desc: 'Загадочные маски', price: 15.00, emoji: '🎭', rarity: 'Мистический', rarityClass: 'rarity-mystic', contents: [{type:'nft',name:'Myth Mask #1',img:'ufc/1.png'},{type:'nft',name:'Myth Mask #2',img:'ufc/2.png'},{type:'chips',amount:0.50},{type:'chips',amount:1.00}] },
+  { id: 'royal_helmets', name: 'Королевские шлемы', desc: 'Шлемы героев', price: 25.00, emoji: '⚔️', rarity: 'Королевский', rarityClass: 'rarity-royal', contents: [{type:'nft',name:'Heroic Helmet #1',img:'heroichelmet/1.png'},{type:'nft',name:'Heroic Helmet #2',img:'heroichelmet/2.png'},{type:'chips',amount:1.50},{type:'chips',amount:2.00}] },
+  { id: 'durov_caps', name: 'Кепки Дурова', desc: 'Кепки Дурова', price: 50.00, emoji: '🧢', rarity: 'Золотой', rarityClass: 'rarity-gold', contents: [{type:'nft',name:"Durov Cap's #1",img:'durovcaps/1.png'},{type:'nft',name:"Durov Cap's #2",img:'durovcaps/2.png'},{type:'chips',amount:3.00},{type:'chips',amount:5.00}] },
+  { id: 'snoop_collection', name: 'Snoop Dogg', desc: 'Легендарный рэпер', price: 45.00, emoji: '🎤', rarity: 'Неоновый', rarityClass: 'rarity-neon', contents: [{type:'nft',name:'Snoop Dogg #1',img:'snoopdogg/1.png'},{type:'nft',name:'Snoop Dogg #2',img:'snoopdogg/2.png'},{type:'chips',amount:4.00},{type:'chips',amount:6.00}] },
+  { id: 'ufc_fighters', name: 'Бойцы UFC', desc: 'Бойцы UFC', price: 35.00, emoji: '🥊', rarity: 'Космический', rarityClass: 'rarity-space', contents: [{type:'nft',name:'UFC Fighter #1',img:'ufc/1.png'},{type:'nft',name:'UFC Champion #2',img:'ufc/2.png'},{type:'chips',amount:2.50},{type:'chips',amount:4.00}] },
+  { id: 'resistance_dog', name: 'Пёс сопротивления', desc: 'Resistance Dog', price: 20.00, emoji: '🐕', rarity: 'Теневой', rarityClass: 'rarity-shadow', contents: [{type:'nft',name:'Resistance Dog #1',img:'resistancedog/1.png'},{type:'nft',name:'Golden Dog #2',img:'resistancedog/2.png'},{type:'chips',amount:1.20},{type:'chips',amount:2.50}] },
+  { id: 'fortuna_box', name: 'FORTUNA', desc: 'Эксклюзив', price: 100.00, emoji: '💎', rarity: 'Золотой', rarityClass: 'rarity-gold', contents: [{type:'nft',name:'FORTUNA Neon',img:'fortuna/1.png'},{type:'nft',name:'FORTUNA Gold',img:'fortuna/2.png'},{type:'chips',amount:10.00},{type:'chips',amount:25.00}] },
+  { id: 'alpha_collection', name: 'Альфа-коллекция', desc: 'Первая коллекция', price: 75.00, emoji: '🅰️', rarity: 'Королевский', rarityClass: 'rarity-royal', contents: [{type:'nft',name:'Alpha #1',img:''},{type:'nft',name:'Alpha #2',img:''},{type:'chips',amount:8.00},{type:'chips',amount:15.00}] }
+];
+
+let openedBoxes = JSON.parse(localStorage.getItem('opened_boxes') || '[]');
+
+function renderNFTBoxes() {
+  const container = $('nftBoxesGrid');
+  if (!container) return;
+  container.innerHTML = '';
+  nftBoxes.forEach(box => {
+    const isOpened = openedBoxes.includes(box.id);
+    const div = document.createElement('div');
+    div.className = 'nft-box' + (isOpened ? ' opened' : '');
+    const contentPreview = box.contents.map(c => c.type === 'nft' ? 'NFT' : `+${c.amount.toFixed(2)} F`).join(' • ');
+    div.innerHTML = `
+      <div class="rarity-badge ${box.rarityClass}">${box.rarity}</div>
+      <div class="box-img">${box.emoji}</div>
+      <div class="box-name">${box.name}</div>
+      <div class="box-desc">${box.desc}</div>
+      <div class="box-content">${contentPreview}</div>
+      <div class="box-price">${isOpened ? '✅ Открыт' : `<span class="token" style="width:14px;height:14px;font-size:8px;"><span>F</span></span> ${formatBalance(box.price)}`}</div>
+    `;
+    div.onclick = () => buyNFTBox(box);
+    container.appendChild(div);
+  });
+}
+
+function buyNFTBox(box) {
+  if (openedBoxes.includes(box.id)) { showToast('Этот бокс уже открыт!'); return; }
+  if (!canBet(box.price)) return;
+  tg.showPopup({
+    title: 'Открыть бокс',
+    message: `Открыть "${box.name}" за ${formatBalance(box.price)} F?`,
+    buttons: [{type: 'ok'}, {type: 'cancel'}]
+  }, (buttonId) => {
+    if (buttonId === 'ok') {
+      currentBalance = Math.max(0, round2(currentBalance - box.price));
+      openedBoxes.push(box.id);
+      localStorage.setItem('opened_boxes', JSON.stringify(openedBoxes));
+      const prize = box.contents[Math.floor(Math.random() * box.contents.length)];
+      if (prize.type === 'nft') {
+        ownedNFT.push({ name: prize.name, img: prize.img });
+        localStorage.setItem('owned_nft', JSON.stringify(ownedNFT));
+        showToast(`🎉 Вы получили NFT: ${prize.name}!`);
+      } else {
+        currentBalance = round2(currentBalance + prize.amount);
+        showToast(`💰 Вы получили +${formatBalance(prize.amount)} F!`);
+      }
+      updateBalanceUI();
+      renderNFTBoxes();
+      tg.HapticFeedback.notificationOccurred('success');
+    }
   });
 }
 
 // ==========================================
-// ПАКИ СТИКЕРОВ
+// БУСТЕРЫ
 // ==========================================
-const stickerPacks = [
-  { id: 'ufc', name: 'UFC', price: 5000, desc: 'Стикеры UFC', folder: 'ufc', files: ['1.png', '2.png', '3.png', '4.png'] },
-  { id: 'snoop', name: 'Snoop Dogg', price: 9000, desc: 'Стикеры Snoop Dogg', folder: 'snoopdogg', files: ['1.png', '2.png', '3.png', '4.png'] },
-  { id: 'durov', name: "Durov Cap's", price: 15000, desc: 'Кепки Дурова', folder: 'durovcaps', files: ['1.png', '2.png', '3.png', '4.png'] },
-  { id: 'helmet', name: 'Heroic Helmet', price: 10000, desc: 'Легендарные шлемы', folder: 'heroichelmet', files: ['1.png', '2.png', '3.png', '4.png'] },
-  { id: 'dog', name: 'Resistance Dog', price: 20000, desc: 'Пёс сопротивления', folder: 'resistancedog', files: ['1.png', '2.png', '3.png', '4.png'] },
-  { id: 'fortuna', name: 'FORTUNA', price: 50000, desc: 'Неоновые стикеры', isNeon: true, folder: 'fortuna', files: ['1.png', '2.png', '3.png', '4.png'] }
+const boosters = [
+  { id: 'mult10', name: 'x1.1 Кэф', icon: '⚡', desc: 'Увеличивает выигрыш на 10%', price: 5.00, durationHours: 24 },
+  { id: 'wheel20', name: '+20% Автомат', icon: '🎰', desc: 'Больше приз с автомата', price: 3.00, durationHours: 24 },
+  { id: 'bet5', name: '-5% Ставка', icon: '🎯', desc: 'Ставка списывается на 5% меньше', price: 4.00, durationHours: 24 },
+  { id: 'regen', name: 'Регенерация', icon: '💚', desc: 'Каждый час +50 F', price: 8.00, durationHours: 24 },
+  { id: 'lucky', name: 'Удача', icon: '🍀', desc: 'Повышает шанс победы на 5%', price: 10.00, durationHours: 24 },
+  { id: 'vip', name: 'VIP-статус', icon: '👑', desc: 'Все бонусы +30%', price: 25.00, durationHours: 24 }
 ];
 
-let ownedPacks = JSON.parse(localStorage.getItem('owned_packs') || '[]');
-let ownedStickers = JSON.parse(localStorage.getItem('owned_stickers') || '[]');
-let cardStickers = JSON.parse(localStorage.getItem('card_stickers') || '[]');
-let currentRoulettePack = null;
-const processedStickers = {};
+let ownedBoosters = JSON.parse(localStorage.getItem('owned_boosters') || '{}');
 
-async function prepareAllStickers() {
-  for (const pack of stickerPacks) {
-    processedStickers[pack.id] = [];
-    for (let i = 0; i < pack.files.length; i++) {
-      const src = `${pack.folder}/${pack.files[i]}`;
-      const processed = await loadAndRemoveBg(src);
-      processedStickers[pack.id].push({
-        id: `${pack.id}_${i}`,
-        src: processed,
-        color: pack.isNeon ? ['#a855f7', '#06b6d4', '#ec4899', '#10b981'][i % 4] : undefined
-      });
-    }
-  }
-  renderStickerPacks();
+function getActiveBoosters() {
+  const now = Date.now();
+  const active = {};
+  Object.keys(ownedBoosters).forEach(id => { if (ownedBoosters[id] > now) active[id] = ownedBoosters[id]; });
+  return active;
 }
 
-// --- ТОП ---
-async function loadTop() {
-  const list = $('topList');
-  list.innerHTML = '<div style="text-align:center;color:var(--muted);padding:20px;">Загрузка...</div>';
-  try {
-    const data = await apiRequest('/api/top');
-    if (!data || data.length === 0) {
-      list.innerHTML = '<div style="text-align:center;color:var(--muted);padding:20px;">Пока нет игроков в топе</div>';
-      return;
-    }
-    list.innerHTML = data.map(p => `
-      <div style="display:flex;justify-content:space-between;align-items:center;background:#0a0a0a;padding:10px 12px;border-radius:10px;border:1px solid var(--line);">
-        <div style="display:flex;align-items:center;gap:8px;">
-          <span style="font-size:16px;color:var(--silver);font-weight:900;width:24px;">${p.place}</span>
-          <span>${p.name}</span>
-        </div>
-        <div style="color:var(--silver);font-weight:900;display:flex;align-items:center;gap:4px;">
-          ${formatBalance(p.balance)} <span class="token" style="width:16px;height:16px;font-size:9px;"><span>F</span></span>
-        </div>
-      </div>
-    `).join('');
-  } catch (e) {
-    const demo = [
-      { place: 1, name: 'Player_One', balance: 100000 },
-      { place: 2, name: 'Winner', balance: 85000 },
-      { place: 3, name: 'Lucky_777', balance: 72000 },
-      { place: 4, name: 'Gamer_X', balance: 50000 },
-      { place: 5, name: 'ProPlayer', balance: 45000 }
-    ];
-    list.innerHTML = demo.map(p => `
-      <div style="display:flex;justify-content:space-between;align-items:center;background:#0a0a0a;padding:10px 12px;border-radius:10px;border:1px solid var(--line);">
-        <div style="display:flex;align-items:center;gap:8px;">
-          <span style="font-size:16px;color:var(--silver);font-weight:900;width:24px;">${p.place}</span>
-          <span>${p.name}</span>
-        </div>
-        <div style="color:var(--silver);font-weight:900;display:flex;align-items:center;gap:4px;">
-          ${formatBalance(p.balance)} <span class="token" style="width:16px;height:16px;font-size:9px;"><span>F</span></span>
-        </div>
-      </div>
-    `).join('');
-  }
-}
-
-// --- СТИКЕРЫ ---
-function renderStickerPacks() {
-  const container = $('stickerPacksGrid');
+function renderBoostersList() {
+  const container = $('boostersList');
   if (!container) return;
   container.innerHTML = '';
-  stickerPacks.forEach(pack => {
-    const isOwned = ownedPacks.includes(pack.id);
-    const stickers = processedStickers[pack.id] || [];
+  const active = getActiveBoosters();
+  boosters.forEach(b => {
+    const isOwned = !!active[b.id];
+    const timeLeft = isOwned ? Math.ceil((active[b.id] - Date.now()) / (1000 * 60 * 60)) : 0;
     const div = document.createElement('div');
-    div.className = 'sticker-pack-square' + (isOwned ? ' owned' : '');
-    div.onclick = () => openRoulette(pack);
-    const previewItems = stickers.slice(0, 2).map(s => {
-      const neonClass = pack.isNeon ? 'neon' : '';
-      const colorStyle = pack.isNeon && s.color ? `style="color: ${s.color}"` : '';
-      return `<img src="${s.src}" alt="sticker" class="${neonClass}" ${colorStyle}>`;
-    }).join('');
+    div.style.cssText = `background:rgba(20,10,35,.7);border:1px solid ${isOwned ? 'var(--success)' : 'var(--line)'};border-radius:14px;padding:12px;display:flex;align-items:center;gap:12px;cursor:pointer;transition:.2s;`;
     div.innerHTML = `
-      <div class="pack-title">${pack.name}</div>
-      <div class="pack-preview ${pack.isNeon ? 'neon' : ''}" ${pack.isNeon ? 'style="color: #a855f7;"' : ''}>${previewItems}</div>
-      <div class="pack-price">${isOwned ? '✅ Куплено' : `<span class="token"><span>F</span></span> ${formatBalance(pack.price)}`}</div>
+      <div style="font-size:32px;">${b.icon}</div>
+      <div style="flex:1;">
+        <div style="font-size:14px;font-weight:900;color:var(--gta-sun);">${b.name}</div>
+        <div style="font-size:11px;color:var(--muted);">${b.desc}</div>
+        ${isOwned ? `<div style="font-size:10px;color:var(--gta-sun);font-weight:700;margin-top:4px;">⏳ ${timeLeft} ч</div>` : ''}
+      </div>
+      ${!isOwned ? `<div style="background:linear-gradient(135deg,#ff2d95,#7b2ff7);color:#fff;padding:6px 12px;border-radius:10px;font-size:12px;font-weight:900;display:flex;align-items:center;gap:4px;"><span class="token" style="width:14px;height:14px;font-size:8px;"><span>F</span></span>${formatBalance(b.price)}</div>` : '<div style="color:var(--success);font-size:20px;">✓</div>'}
+    `;
+    div.onclick = () => buyBooster(b);
+    container.appendChild(div);
+  });
+}
+
+function openBoostersModal() { renderBoostersList(); $('boostersModal').classList.add('open'); }
+function closeBoostersModal() { $('boostersModal').classList.remove('open'); }
+
+function buyBooster(b) {
+  const active = getActiveBoosters();
+  if (active[b.id]) { showToast('Бустер уже активен!'); return; }
+  if (!canBet(b.price)) return;
+  tg.showPopup({
+    title: 'Покупка бустера',
+    message: `Купить "${b.name}" за ${formatBalance(b.price)} F на ${b.durationHours} ч?`,
+    buttons: [{type: 'ok'}, {type: 'cancel'}]
+  }, (buttonId) => {
+    if (buttonId === 'ok') {
+      currentBalance = Math.max(0, round2(currentBalance - b.price));
+      ownedBoosters[b.id] = Date.now() + b.durationHours * 60 * 60 * 1000;
+      localStorage.setItem('owned_boosters', JSON.stringify(ownedBoosters));
+      updateBalanceUI();
+      renderBoostersList();
+      showToast(`Бустер "${b.name}" активирован!`);
+      tg.HapticFeedback.notificationOccurred('success');
+    }
+  });
+}
+
+function getMultiplier() {
+  const a = getActiveBoosters();
+  let m = 1;
+  if (a['mult10']) m += 0.1;
+  if (a['vip']) m += 0.3;
+  return m;
+}
+
+// ==========================================
+// ИГРЫ
+// ==========================================
+let currentGame = '';
+function openGame(gameId) {
+  currentGame = gameId;
+  $('gameScreen').classList.add('active');
+  const titles = { pvp: 'Дуэль', slots: 'Слоты', plinko: 'Плинко', tower: 'Tower Rush', dice: 'Кости', gacha: 'NFT Автомат' };
+  $('gameTitle').textContent = titles[gameId];
+  if (gameId === 'gacha') { renderGachaGame(); return; }
+  renderGame(gameId);
+}
+function closeGame() { $('gameScreen').classList.remove('active'); $('gameBody').innerHTML = ''; }
+
+function renderGame(gameId) {
+  const body = $('gameBody');
+  if (gameId === 'pvp') {
+    body.innerHTML = `<div class="glass-panel" style="text-align:center;"><div style="font-size:36px;margin-bottom:10px;">⚔️</div><h3 style="margin:0 0 14px;font-size:15px;">Найти соперника</h3><div class="bet-label">Ваша ставка</div><div class="bet-input-wrap"><input type="number" class="bet-input" id="input-pvp" value="1.00" min="0.10" max="10000" step="0.10"><button class="quick-btn" onclick="$('input-pvp').value='10000.00'">MAX</button></div><button class="action-btn" onclick="playPvp()">Найти игру</button></div>`;
+  } else if (gameId === 'slots') {
+    body.innerHTML = `<div class="glass-panel machine-panel"><div class="machine-title">JACKPOT</div><div class="reels-window"><div class="reel"><div class="reel-strip" id="strip0"></div></div><div class="reel"><div class="reel-strip" id="strip1"></div></div><div class="reel"><div class="reel-strip" id="strip2"></div></div></div><div class="msg" id="msg-slots" style="text-align:center;margin-bottom:12px;font-weight:bold;font-size:14px;min-height:18px;"></div><div class="bet-label">Ставка</div><div class="bet-input-wrap"><input type="number" class="bet-input" id="input-slots" value="1.00" min="0.10" max="10000" step="0.10"><button class="quick-btn" onclick="$('input-slots').value='10000.00'">MAX</button></div><button class="btn-spin-casino" id="btn-slots" onclick="playSlots()">SPIN</button></div>`;
+  } else if (gameId === 'plinko') {
+    body.innerHTML = `<div class="glass-panel"><div style="display:flex;gap:6px;margin-bottom:10px;"><button class="quick-btn" style="flex:1;background:var(--silver);color:#000;" onclick="setPlinkoDifficulty('easy')">Easy</button><button class="quick-btn" style="flex:1;" onclick="setPlinkoDifficulty('medium')">Medium</button><button class="quick-btn" style="flex:1;" onclick="setPlinkoDifficulty('hard')">Hard</button></div><div class="plinko-board" id="plinko-board"></div><div class="plinko-buckets" id="plinko-buckets"></div><div class="msg" id="msg-plinko" style="text-align:center;margin-top:10px;font-weight:bold;font-size:14px;min-height:18px;"></div><div class="bet-label" style="margin-top:10px;">Ставка</div><div class="bet-input-wrap"><input type="number" class="bet-input" id="input-plinko" value="1.00" min="0.10" max="10000" step="0.10"><button class="quick-btn" onclick="$('input-plinko').value='10000.00'">MAX</button></div><button class="action-btn" id="btn-plinko" onclick="playPlinko()">Бросить</button></div>`;
+    setTimeout(() => { const board = $('plinko-board'); if (!board) return; board.innerHTML = ''; for (let r=0;r<8;r++) for (let c=0;c<=r;c++){ const peg=document.createElement('div'); peg.className='peg'; peg.style.top=`${16+r*20}px`; peg.style.left=`calc(50% + ${(c-r/2)*24}px)`; board.appendChild(peg);} setPlinkoDifficulty('medium'); }, 50);
+  } else if (gameId === 'tower') {
+    body.innerHTML = `<div class="glass-panel"><div class="tower-viewport"><div class="tower-container" id="tower-container"></div></div><div class="msg" id="msg-tower" style="text-align:center;margin-bottom:12px;font-weight:bold;font-size:14px;min-height:18px;">Сделай ставку</div><div class="bet-label">Ставка</div><div class="bet-input-wrap" id="tower-bet-controls"><input type="number" class="bet-input" id="input-tower" value="1.00" min="0.10" max="10000" step="0.10"><button class="quick-btn" onclick="$('input-tower').value='10000.00'">MAX</button></div><button class="action-btn" id="btn-tower-start" onclick="startTower()">Сделать ставку</button><div id="tower-ingame-controls" style="display:none;gap:8px;width:100%;margin-top:8px;"><button class="action-btn" id="btn-tower-build" style="background:var(--success);color:#fff;flex:1;" onclick="buildTowerFloor()">Построить</button><button class="action-btn" id="btn-tower-cashout" style="background:var(--gold);color:#000;flex:1;" onclick="cashoutTower()">Забрать <span id="tower-cashout-amount">0</span></button></div></div>`;
+  } else if (gameId === 'dice') {
+    body.innerHTML = `<div class="glass-panel"><div class="dice-container"><div class="dice" id="dice1">⚀</div><div class="dice" id="dice2">⚀</div></div><div class="msg" id="msg-dice" style="text-align:center;margin-bottom:12px;font-weight:bold;font-size:14px;min-height:18px;">Брось кости</div><div class="bet-label">Ставка</div><div class="bet-input-wrap"><input type="number" class="bet-input" id="input-dice" value="1.00" min="0.10" max="10000" step="0.10"><button class="quick-btn" onclick="$('input-dice').value='10000.00'">MAX</button></div><button class="action-btn" id="btn-dice" onclick="playDice()">Бросить</button></div>`;
+  }
+}
+
+// --- Tower Rush ---
+let towerLevel = 0, towerBet = 0, towerWin = 0;
+const blockMaterials = ['brick','wood','stone','glass','gold','neon','ice'];
+function isMultiplierFloor(level){ return (level - 1) % 4 === 0; }
+function getFloorMultiplier(level){ const step = Math.floor((level-1)/4) + 1; return 1 + step * 0.5; }
+
+async function startTower() {
+  const bet = getBet('input-tower'); if (!canBet(bet)) return;
+  towerBet = bet; towerLevel = 1; towerWin = round2(towerBet * getFloorMultiplier(1) * getMultiplier());
+  $('tower-container').innerHTML = ''; $('tower-container').style.transform = 'scale(1)';
+  $('msg-tower').innerText = 'Строим первый этаж...';
+  $('tower-bet-controls').style.display = 'none'; $('btn-tower-start').style.display = 'none';
+  $('tower-ingame-controls').style.display = 'flex'; $('tower-cashout-amount').innerText = formatBalance(towerWin);
+  $('btn-tower-cashout').disabled = false; $('btn-tower-build').disabled = false;
+  addTowerBlock(1);
+}
+function addTowerBlock(level) {
+  const container = $('tower-container');
+  const material = blockMaterials[Math.floor(Math.random() * blockMaterials.length)];
+  const block = document.createElement('div'); block.className = `tower-block ${material}`;
+  if (isMultiplierFloor(level)) block.innerHTML = `<div class="floor-num">${level}</div><div class="floor-mult">x${getFloorMultiplier(level).toFixed(1)}</div>`;
+  else block.innerHTML = `<div class="floor-num">${level}</div>`;
+  container.appendChild(block); requestAnimationFrame(() => block.classList.add('show')); updateTowerZoom();
+}
+function updateTowerZoom() {
+  const c = $('tower-container'); if (!c) return;
+  const cnt = c.children.length, vh = 280, bh = 68, nh = cnt * bh;
+  let scale = 1; if (nh > vh - 16) { scale = (vh - 16) / nh; if (scale < 0.35) scale = 0.35; }
+  c.style.transform = `scale(${scale})`;
+}
+async function buildTowerFloor() {
+  const crash = Math.random() < 0.4;
+  if (crash) {
+    towerWin = 0; $('btn-tower-cashout').disabled = true; $('btn-tower-build').disabled = true;
+    $('msg-tower').innerText = '💥 БАШНЯ ОБРУШИЛАСЬ!'; $('msg-tower').style.color = 'var(--danger)';
+    document.querySelectorAll('.tower-block').forEach((b, i) => setTimeout(() => b.classList.add('crashing'), i * 60));
+    setTimeout(() => resetTower(), 1500);
+  } else {
+    towerLevel++;
+    if (isMultiplierFloor(towerLevel)) {
+      towerWin = round2(towerBet * getFloorMultiplier(towerLevel) * getMultiplier());
+      $('msg-tower').innerText = `Этаж ${towerLevel} | x${getFloorMultiplier(towerLevel).toFixed(1)}`;
+      $('tower-cashout-amount').innerText = formatBalance(towerWin);
+    } else { $('msg-tower').innerText = `Этаж ${towerLevel}`; }
+    addTowerBlock(towerLevel);
+  }
+}
+function cashoutTower() {
+  if (towerWin <= 0) { showToast('Башня обрушилась!'); return; }
+  if ($('btn-tower-cashout').disabled) return;
+  currentBalance = round2(currentBalance + towerWin); updateBalanceUI();
+  showToast(`Забрано ${formatBalance(towerWin)} F!`); resetTower();
+}
+function resetTower() {
+  towerLevel = 0; towerBet = 0; towerWin = 0;
+  const c = $('tower-container'); if (c) { c.innerHTML = ''; c.style.transform = 'scale(1)'; }
+  $('msg-tower').innerText = 'Сделай ставку'; $('msg-tower').style.color = 'var(--text)';
+  $('tower-bet-controls').style.display = 'flex'; $('btn-tower-start').style.display = 'block';
+  $('tower-ingame-controls').style.display = 'none';
+  $('btn-tower-cashout').disabled = false; $('btn-tower-build').disabled = false;
+}
+
+// --- Прочие игры ---
+async function playPvp() {
+  const bet = getBet('input-pvp'); if (!canBet(bet)) return;
+  showToast(`Поиск соперника...`);
+  setTimeout(() => {
+    if (Math.random() > 0.5) { const w = round2(bet * 1.9 * getMultiplier()); currentBalance = round2(currentBalance + w); showToast(`Победа! +${formatBalance(w)} F`); }
+    else { currentBalance = Math.max(0, round2(currentBalance - bet)); showToast('Поражение...'); }
+    updateBalanceUI(); closeGame();
+  }, 1500);
+}
+const symbols = ['🍒','🍋','🔔','💎','7️⃣','🃏'];
+async function playSlots() {
+  const bet = getBet('input-slots'); if (!canBet(bet)) return;
+  const btn = $('btn-slots'); const msg = $('msg-slots'); btn.disabled = true; msg.innerText = '';
+  const strips = [0,1,2].map(i => { const s = $('strip'+i); s.innerHTML=''; s.style.transform='translateY(0)'; for(let j=0;j<40;j++) s.innerHTML += `<div>${symbols[Math.floor(Math.random()*6)]}</div>`; return s; });
+  strips.forEach(s => s.style.transition='none');
+  let ints = strips.map(s => setInterval(() => s.style.transform = `translateY(-${Math.random()*500}px)`, 50));
+  setTimeout(() => {
+    ints.forEach(clearInterval);
+    if (Math.random() > 0.6) { const w = round2(bet*2*getMultiplier()); currentBalance = round2(currentBalance + w); msg.innerHTML = `Выигрыш: +${formatBalance(w)} F`; msg.style.color = 'var(--gta-sun)'; }
+    else { currentBalance = Math.max(0, round2(currentBalance - bet)); msg.innerText = 'Пусто'; msg.style.color = 'var(--muted)'; }
+    updateBalanceUI(); btn.disabled = false;
+  }, 2000);
+}
+let plinkoDifficulty = 'medium';
+const plinkoBuckets = { easy:[10,5,2,1,0.5,1,2,5,10], medium:[20,10,5,2,1,2,5,10,20], hard:[100,50,20,5,2,5,20,50,100] };
+function setPlinkoDifficulty(d) { plinkoDifficulty=d; const c=$('plinko-buckets'); if(!c) return; c.innerHTML=''; plinkoBuckets[d].forEach(v=>{const b=document.createElement('div'); b.className='bucket'; b.innerText=`${v}x`; c.appendChild(b);}); }
+async function playPlinko() {
+  const bet = getBet('input-plinko'); if (!canBet(bet)) return;
+  const btn = $('btn-plinko'); const msg = $('msg-plinko'); btn.disabled = true; msg.innerText = '';
+  setTimeout(() => {
+    if (Math.random() > 0.5) { const w = round2(bet*2*getMultiplier()); currentBalance = round2(currentBalance + w); msg.innerHTML = `+${formatBalance(w)} F`; }
+    else { currentBalance = Math.max(0, round2(currentBalance - bet)); msg.innerText = 'Проигрыш'; }
+    updateBalanceUI(); btn.disabled = false;
+  }, 1000);
+}
+const diceFaces = ['⚀','⚁','⚂','⚃','⚄','⚅'];
+async function playDice() {
+  const bet = getBet('input-dice'); if (!canBet(bet)) return;
+  const btn = $('btn-dice'); const msg = $('msg-dice'); const d1=$('dice1'), d2=$('dice2');
+  btn.disabled = true; msg.innerText = 'Бросаем...'; d1.classList.add('rolling'); d2.classList.add('rolling');
+  setTimeout(() => {
+    d1.classList.remove('rolling'); d2.classList.remove('rolling');
+    d1.innerText = diceFaces[Math.floor(Math.random()*6)]; d2.innerText = diceFaces[Math.floor(Math.random()*6)];
+    if (Math.random() > 0.5) { const w = round2(bet*2*getMultiplier()); currentBalance = round2(currentBalance + w); msg.innerHTML = `Победа! +${formatBalance(w)} F`; }
+    else { currentBalance = Math.max(0, round2(currentBalance - bet)); msg.innerText = 'Проигрыш'; }
+    updateBalanceUI(); btn.disabled = false;
+  }, 1200);
+}
+
+// --- Заблокированные NFT ---
+function renderLockedNFT() {
+  const container = $('lockedNftList');
+  if (!container) return;
+  container.innerHTML = '';
+  if (lockedNFT.length === 0) return;
+  const header = document.createElement('div');
+  header.style.cssText = 'font-size:12px;font-weight:700;color:var(--danger);margin-bottom:8px;text-align:center;';
+  header.innerText = '🔒 Заблокированные NFT (пригласи 5 друзей)';
+  container.appendChild(header);
+  lockedNFT.forEach(item => {
+    const div = document.createElement('div');
+    div.className = 'locked-nft';
+    div.innerHTML = `
+      <div class="locked-icon">${item.emoji || '🔒'}</div>
+      <div class="locked-info">
+        <div class="locked-name">${item.name} (${item.stars}⭐)</div>
+        <div class="locked-status">Нужно пригласить 5 друзей</div>
+        <div class="locked-progress">Приглашено: ${invitedFriends}/5</div>
+      </div>
     `;
     container.appendChild(div);
   });
 }
 
-function openRoulette(pack) {
-  const isOwned = ownedPacks.includes(pack.id);
-  if (!isOwned) {
-    tg.showPopup({
-      title: 'Покупка пака',
-      message: `Купить пак "${pack.name}" за ${formatBalance(pack.price)} F?`,
-      buttons: [{type: 'ok'}, {type: 'cancel'}]
-    }, (buttonId) => {
-      if (buttonId === 'ok') {
-        if (!canBet(pack.price)) return;
-        currentBalance -= pack.price;
-        ownedPacks.push(pack.id);
-        localStorage.setItem('owned_packs', JSON.stringify(ownedPacks));
-        updateBalanceUI();
-        renderStickerPacks();
-        showToast(`Пак "${pack.name}" куплен!`);
-        tg.HapticFeedback.notificationOccurred('success');
-        openRouletteScreen(pack);
-      }
-    });
-  } else {
-    openRouletteScreen(pack);
-  }
-}
-
-function openRouletteScreen(pack) {
-  currentRoulettePack = pack;
-  $('rouletteTitle').textContent = pack.name;
-  $('spinResultText').innerText = '';
-  $('spinButton').disabled = false;
-  $('spinButton').innerText = 'Крутить';
-  buildRouletteTrack(pack);
-  $('stickerRouletteScreen').classList.add('active');
-}
-
-function closeRoulette() {
-  $('stickerRouletteScreen').classList.remove('active');
-  currentRoulettePack = null;
-}
-
-function buildRouletteTrack(pack) {
-  const track = $('rouletteTrack');
-  track.innerHTML = '';
-  track.style.transform = 'translateX(0)';
-  const stickers = processedStickers[pack.id] || [];
-  if (stickers.length === 0) return;
-  for (let i = 0; i < 50; i++) {
-    const randomSticker = stickers[Math.floor(Math.random() * stickers.length)];
-    const item = document.createElement('div');
-    item.className = 'roulette-item' + (pack.isNeon ? ' neon' : '');
-    if (pack.isNeon && randomSticker.color) item.style.color = randomSticker.color;
-    item.innerHTML = `<img src="${randomSticker.src}" alt="sticker">`;
-    track.appendChild(item);
-  }
-}
-
-async function spinStickerRoulette() {
-  if (!currentRoulettePack) return;
-  const pack = currentRoulettePack;
-  const stickers = processedStickers[pack.id] || [];
-  if (stickers.length === 0) { showToast('Нет стикеров для этого пака'); return; }
-  const btn = $('spinButton');
-  const resultText = $('spinResultText');
-  const track = $('rouletteTrack');
-  btn.disabled = true;
-  btn.innerText = 'Крутим...';
-  resultText.innerText = '';
-  const winSticker = stickers[Math.floor(Math.random() * stickers.length)];
-  const winItem = document.createElement('div');
-  winItem.className = 'roulette-item' + (pack.isNeon ? ' neon' : '');
-  if (pack.isNeon && winSticker.color) winItem.style.color = winSticker.color;
-  winItem.innerHTML = `<img src="${winSticker.src}" alt="sticker">`;
-  track.appendChild(winItem);
-  const itemWidth = 90;
-  const targetTranslate = -((50 * itemWidth) + (itemWidth / 2) - (window.innerWidth / 2));
-  track.style.transform = `translateX(${targetTranslate}px)`;
-  tg.HapticFeedback.impactOccurred('medium');
-  setTimeout(() => {
-    tg.HapticFeedback.notificationOccurred('success');
-    resultText.innerHTML = `🎁 Вы получили стикер!`;
-    ownedStickers.push({ ...winSticker, isNeon: pack.isNeon || false, packId: pack.id });
-    localStorage.setItem('owned_stickers', JSON.stringify(ownedStickers));
-    btn.innerText = 'Крутить ещё';
-    btn.disabled = false;
-    setTimeout(() => { if (currentRoulettePack) buildRouletteTrack(pack); }, 2000);
-  }, 4200);
-}
-
-function openStickerPicker() {
-  if (ownedStickers.length === 0) {
-    showToast('Сначала прокрутите рулетку в разделе Стикеры!');
-    return;
-  }
-  const grid = $('stickerPickGrid');
-  grid.innerHTML = '';
-  ownedStickers.forEach((s) => {
-    const div = document.createElement('div');
-    div.className = 'sticker-modal-item' + (s.isNeon ? ' neon-sticker' : '');
-    if (s.isNeon && s.color) div.style.color = s.color;
-    div.style.cssText = 'aspect-ratio:1;background:#0a0a0a;border:1px solid var(--line);border-radius:10px;display:flex;align-items:center;justify-content:center;cursor:pointer;overflow:hidden;';
-    div.innerHTML = `<img src="${s.src}" alt="sticker" style="width:85%;height:85%;object-fit:contain;filter:${s.isNeon ? 'drop-shadow(0 0 6px currentColor)' : 'drop-shadow(0 2px 4px rgba(0,0,0,0.5))'};">`;
-    div.onclick = () => placeSticker(s);
-    grid.appendChild(div);
-  });
-  $('stickerPickModal').classList.add('open');
-}
-
-function closeStickerPicker() { $('stickerPickModal').classList.remove('open'); }
-
-function placeSticker(stickerData) {
-  const x = Math.random() * 70 + 5;
-  const y = Math.random() * 60 + 15;
-  const rot = Math.random() * 60 - 30;
-  const sticker = { ...stickerData, x, y, rot, side: 'front' };
-  cardStickers.push(sticker);
-  localStorage.setItem('card_stickers', JSON.stringify(cardStickers));
-  renderCardStickers();
-  closeStickerPicker();
-  showToast('Стикер приклеен!');
-  tg.HapticFeedback.impactOccurred('medium');
-}
-
-function renderCardStickers() {
-  const front = $('cardStickers');
-  const back = $('cardStickersBack');
-  if (front) front.innerHTML = '';
-  if (back) back.innerHTML = '';
-  cardStickers.forEach(s => {
-    const el = document.createElement('div');
-    el.className = 'card-sticker' + (s.isNeon ? ' neon-sticker' : '');
-    el.style.left = s.x + '%';
-    el.style.top = s.y + '%';
-    el.style.setProperty('--rot', s.rot + 'deg');
-    if (s.color) el.style.color = s.color;
-    el.innerHTML = `<img src="${s.src}" alt="sticker" style="width:100%;height:100%;object-fit:contain;">`;
-    const container = s.side === 'back' ? back : front;
-    if (container) container.appendChild(el);
-  });
-}
-
-function clearStickers() {
-  tg.showPopup({ title: 'Очистить карту?', message: 'Все стикеры будут удалены', buttons: [{type: 'ok'}, {type: 'cancel'}] }, (buttonId) => {
-    if (buttonId === 'ok') {
-      cardStickers = [];
-      localStorage.setItem('card_stickers', JSON.stringify(cardStickers));
-      renderCardStickers();
-      showToast('Стикеры удалены');
-    }
-  });
-}
-
-// --- СНЕГ ---
-function initSnow() {
-  const layer = $('snowLayer');
-  const count = 40;
-  const snowChars = ['❄','❅','❆','•','*'];
-  for (let i = 0; i < count; i++) {
-    const flake = document.createElement('div');
-    flake.className = 'snowflake';
-    flake.innerText = snowChars[Math.floor(Math.random() * snowChars.length)];
-    flake.style.left = Math.random() * 100 + '%';
-    flake.style.fontSize = (Math.random() * 6 + 4) + 'px';
-    flake.style.animationDuration = (Math.random() * 8 + 6) + 's';
-    flake.style.animationDelay = (Math.random() * 8) + 's';
-    flake.style.opacity = (Math.random() * 0.5 + 0.3);
-    layer.appendChild(flake);
-  }
-}
-
-// --- ГИРЛЯНДА ---
-function buildGarland(containerId, pointCount) {
-  const container = $(containerId);
-  if (!container) return;
-  const width = container.offsetWidth || 500;
-  const height = container.offsetHeight || 26;
-  const points = [];
-  const step = width / (pointCount - 1);
-  for (let i = 0; i < pointCount; i++) {
-    const x = i * step;
-    const sagY = (i % 2 === 0) ? height * 0.2 : height * 0.75;
-    points.push({ x, y: sagY });
-  }
-  let svgNS = "http://www.w3.org/2000/svg";
-  let svg = document.createElementNS(svgNS, "svg");
-  svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
-  svg.setAttribute("preserveAspectRatio", "none");
-  svg.style.position = "absolute"; svg.style.top = "0"; svg.style.left = "0";
-  svg.style.width = "100%"; svg.style.height = "100%"; svg.style.overflow = "visible";
-  let pathD = "";
-  for (let i = 0; i < points.length; i++) {
-    const p = points[i];
-    if (i === 0) { pathD += `M ${p.x} ${p.y}`; }
-    else {
-      const prev = points[i-1];
-      const cpX = (prev.x + p.x) / 2;
-      const cpY = Math.max(prev.y, p.y) + height * 0.4;
-      pathD += ` Q ${cpX} ${cpY} ${p.x} ${p.y}`;
-    }
-  }
-  const path = document.createElementNS(svgNS, "path");
-  path.setAttribute("d", pathD);
-  path.setAttribute("stroke", "#333");
-  path.setAttribute("stroke-width", "1.5");
-  path.setAttribute("fill", "none");
-  svg.appendChild(path);
-  container.appendChild(svg);
-  const bulbCount = pointCount * 2 - 1;
-  const bulbColors = ['#ef4444', '#10b981', '#3b82f6', '#fbbf24', '#a855f7'];
-  for (let i = 0; i < bulbCount; i++) {
-    const t = i / (bulbCount - 1);
-    const segCount = points.length - 1;
-    const segIndex = Math.min(Math.floor(t * segCount), segCount - 1);
-    const localT = (t * segCount) - segIndex;
-    const p1 = points[segIndex];
-    const p2 = points[segIndex + 1];
-    const cpX = (p1.x + p2.x) / 2;
-    const cpY = Math.max(p1.y, p2.y) + height * 0.4;
-    const x = (1-localT)*(1-localT)*p1.x + 2*(1-localT)*localT*cpX + localT*localT*p2.x;
-    const y = (1-localT)*(1-localT)*p1.y + 2*(1-localT)*localT*cpY + localT*localT*p2.y;
-    const bulb = document.createElement('div');
-    bulb.className = 'bulb';
-    bulb.style.left = x + 'px';
-    bulb.style.top = y + 'px';
-    bulb.style.color = bulbColors[i % bulbColors.length];
-    bulb.style.animationDelay = (i * 0.1) + 's';
-    container.appendChild(bulb);
-  }
-}
-
-function rebuildGarlands() {
-  const top = $('garlandTop');
-  const bottom = $('garlandBottom');
-  if (top) top.innerHTML = '';
-  if (bottom) bottom.innerHTML = '';
-  buildGarland('garlandTop', 8);
-  buildGarland('garlandBottom', 8);
-}
-
-// --- КАРТА ---
-function initCard() {
-  const avatar = $('cardAvatar');
-  if (avatar) avatar.innerText = userName[0].toUpperCase();
-  const username = $('cardUsername');
-  if (username) username.innerText = userName;
-  const cardNumber = generateCardNumber(userId);
-  if ($('cardNumber')) $('cardNumber').innerText = cardNumber;
-  const cvv = String((userId * 7) % 900 + 100);
-  if ($('cardCvv')) $('cardCvv').innerText = cvv;
-}
-function generateCardNumber(id) {
-  const base = String(id).padStart(4, '0');
-  const part1 = (parseInt(base) * 137) % 9000 + 1000;
-  const part2 = (parseInt(base) * 7919) % 9000 + 1000;
-  const part3 = (parseInt(base) * 321) % 9000 + 1000;
-  const part4 = (parseInt(base) * 543) % 9000 + 1000;
-  return `${part1} ${part2} ${part3} ${part4}`;
-}
-
-let cardRotation = { x: 0, y: 0 };
-let isDragging = false;
-let startX = 0, startY = 0;
-let startRotX = 0, startRotY = 0;
-
-function initCardRotation() {
-  const scene = $('cardScene');
-  if (!scene) return;
-  scene.addEventListener('mousedown', (e) => {
-    isDragging = true; startX = e.clientX; startY = e.clientY;
-    startRotY = cardRotation.y; startRotX = cardRotation.x;
-    scene.classList.remove('flipped'); scene.style.transition = 'none';
-  });
-  scene.addEventListener('touchstart', (e) => {
-    isDragging = true; startX = e.touches[0].clientX; startY = e.touches[0].clientY;
-    startRotY = cardRotation.y; startRotX = cardRotation.x;
-    scene.classList.remove('flipped'); scene.style.transition = 'none';
-  }, { passive: true });
-}
-function initCardMove() {
-  document.addEventListener('mousemove', (e) => { if (!isDragging) return; updateCardRotation(e.clientX, e.clientY); });
-  document.addEventListener('touchmove', (e) => { if (!isDragging) return; updateCardRotation(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
-}
-function initCardEnd() {
-  document.addEventListener('mouseup', () => { if (isDragging) endDrag(); });
-  document.addEventListener('touchend', () => { if (isDragging) endDrag(); });
-}
-function updateCardRotation(clientX, clientY) {
-  const dx = clientX - startX; const dy = clientY - startY;
-  cardRotation.y = startRotY + dx * 0.5; cardRotation.x = startRotX - dy * 0.3;
-  if (cardRotation.x > 30) cardRotation.x = 30; if (cardRotation.x < -30) cardRotation.x = -30;
-  const scene = $('cardScene'); if (scene) scene.style.transform = `rotateY(${cardRotation.y}deg) rotateX(${cardRotation.x}deg)`;
-}
-function endDrag() {
-  isDragging = false; const scene = $('cardScene'); if (!scene) return;
-  const normalizedY = ((cardRotation.y % 360) + 360) % 360;
-  let targetY; if (normalizedY < 90 || normalizedY > 270) { targetY = 0; } else { targetY = 180; }
-  cardRotation.y = targetY; cardRotation.x = 0;
-  scene.style.transition = 'transform 0.6s cubic-bezier(0.4, 0.2, 0.2, 1)';
-  scene.style.transform = `rotateY(${targetY}deg) rotateX(0deg)`;
-}
+// --- Утилиты ---
+function getBet(id) { const i=$(id); if(!i) return 1.00; let v=parseFloat(String(i.value).replace(',','.')); if(isNaN(v)||v<0.10) v=0.10; if(v>10000) v=10000; v=round2(v); i.value=v.toFixed(2); return v; }
+function showToast(m) { const t=$('toast'); t.textContent=m; t.classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove('show'),2500); }
+function openDepositModal() { $('depositModal').classList.add('open'); }
+function closeDepositModal() { $('depositModal').classList.remove('open'); }
+function openWalletModal() { $('walletModal').classList.add('open'); }
+function closeWalletModal() { $('walletModal').classList.remove('open'); }
+function openRef() { document.querySelector('.nav button[data-page="refsPage"]').click(); }
+async function processDeposit() { closeDepositModal(); showToast('Демо-пополнение'); }
+async function connectTonWallet() { closeWalletModal(); showToast('TON Connect демо'); }
 
 document.querySelectorAll('.nav button[data-page]').forEach(btn => btn.addEventListener('click', () => {
   document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
@@ -983,391 +847,42 @@ document.querySelectorAll('.nav button[data-page]').forEach(btn => btn.addEventL
   $(btn.dataset.page).classList.add('active');
   $('pageTitle').textContent = btn.dataset.title;
   window.scrollTo({ top: 0, behavior: 'smooth' });
-
-  if (btn.dataset.page === 'topPage') loadTop();
-  if (btn.dataset.page === 'stickersPage') renderStickerPacks();
-  if (btn.dataset.page === 'refsPage') loadRef();
-  if (btn.dataset.page === 'profilePage') { updateBalanceUI(); renderCardStickers(); }
+  if (btn.dataset.page === 'nftPage') renderNFTBoxes();
+  if (btn.dataset.page === 'profilePage') { updateBalanceUI(); renderLockedNFT(); }
 }));
 
-// --- РЕФЕРАЛЫ ---
-let myRefLink = '';
-function loadRef() {
-  $('refLink').innerText = 'Загрузка...';
-  setTimeout(() => {
-    myRefLink = 'https://t.me/FortunaBot?start=ref' + userId;
-    $('refLink').innerText = myRefLink;
-  }, 300);
-}
-function copyRef() {
-  if (!myRefLink) return;
-  navigator.clipboard.writeText(myRefLink).then(() => showToast('Ссылка скопирована!')).catch(() => showToast('Ошибка копирования'));
-}
-function shareRef() {
-  if (!myRefLink) return;
-  tg.openTelegramLink(`https://t.me/share/url?url=${encodeURIComponent(myRefLink)}&text=${encodeURIComponent('🎰 Заходи в Fortuna!')}`);
-}
-function openRef() {
-  document.querySelector('.nav button[data-page="refsPage"]').click();
-}
+(function initSnow(){
+  const layer=$('snowLayer'), cnt=40, chars=['❄','❅','❆','•','*'];
+  for(let i=0;i<cnt;i++){ const f=document.createElement('div'); f.className='snowflake'; f.innerText=chars[Math.floor(Math.random()*chars.length)]; f.style.left=Math.random()*100+'%'; f.style.fontSize=(Math.random()*6+4)+'px'; f.style.animationDuration=(Math.random()*8+6)+'s'; f.style.animationDelay=(Math.random()*8)+'s'; f.style.opacity=(Math.random()*0.5+0.3); layer.appendChild(f); }
+})();
 
-// --- ПОПОЛНЕНИЕ ---
-const depositInput = $('depositInput');
-const depositPreview = $('depositPreview');
-function updateDepositPreview() {
-  let stars = parseInt(depositInput.value);
-  if (isNaN(stars) || stars < 1) stars = 1;
-  if (stars > 10000) stars = 10000;
-  depositInput.value = stars;
-  depositPreview.innerText = formatBalance(stars * STAR_RATE);
-}
-function setDepositStars(amount) { depositInput.value = amount; updateDepositPreview(); }
-function openDepositModal() { updateDepositPreview(); $('depositModal').classList.add('open'); }
-function closeDepositModal() { $('depositModal').classList.remove('open'); }
-async function processDeposit() {
-  const stars = parseInt(depositInput.value);
-  if (isNaN(stars) || stars < 1) { showToast('Введите корректное количество'); return; }
-  closeDepositModal();
-  tg.showPopup({ title: 'Создание счета...', message: 'Подождите', buttons: [{type: 'close'}] });
-  try {
-    const res = await fetch('/api/buy_custom_stars', {
-      method: 'POST',
-      headers: { 'X-Init-Data': tg.initData, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ stars: stars })
-    });
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.detail || 'Ошибка сервера');
-    tg.openInvoice(data.invoice_link, (status) => {
-      if (status === 'paid') {
-        tg.showAlert('Оплата прошла успешно! Фишки зачислены.');
-        tg.HapticFeedback.notificationOccurred('success');
-        fetchBalanceFromServer();
-      } else if (status === 'cancelled') {
-        tg.showAlert('Оплата отменена.');
-      }
-    });
-  } catch (e) {
-    tg.showAlert('Ошибка: ' + e.message);
+function buildGarland(id, count){
+  const c=$(id); if(!c) return;
+  const w=c.offsetWidth||500, h=c.offsetHeight||26, pts=[], step=w/(count-1);
+  for(let i=0;i<count;i++) pts.push({x:i*step, y:(i%2===0)?h*0.2:h*0.75});
+  const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
+  svg.setAttribute("viewBox",`0 0 ${w} ${h}`); svg.setAttribute("preserveAspectRatio","none");
+  svg.style.cssText="position:absolute;top:0;left:0;width:100%;height:100%;overflow:visible";
+  let d="";
+  pts.forEach((p,i)=>{ if(i===0) d+=`M ${p.x} ${p.y}`; else { const pr=pts[i-1]; d+=` Q ${(pr.x+p.x)/2} ${Math.max(pr.y,p.y)+h*0.4} ${p.x} ${p.y}`; }});
+  const path=document.createElementNS("http://www.w3.org/2000/svg","path");
+  path.setAttribute("d",d); path.setAttribute("stroke","#333"); path.setAttribute("stroke-width","1.5"); path.setAttribute("fill","none");
+  svg.appendChild(path); c.appendChild(svg);
+  const bc=count*2-1, colors=['#ef4444','#10b981','#3b82f6','#fbbf24','#a855f7'];
+  for(let i=0;i<bc;i++){
+    const t=i/(bc-1), segs=pts.length-1, si=Math.min(Math.floor(t*segs), segs-1), lt=t*segs-si;
+    const p1=pts[si], p2=pts[si+1], cpx=(p1.x+p2.x)/2, cpy=Math.max(p1.y,p2.y)+h*0.4;
+    const x=(1-lt)*(1-lt)*p1.x+2*(1-lt)*lt*cpx+lt*lt*p2.x, y=(1-lt)*(1-lt)*p1.y+2*(1-lt)*lt*cpy+lt*lt*p2.y;
+    const b=document.createElement('div'); b.className='bulb'; b.style.left=x+'px'; b.style.top=y+'px'; b.style.color=colors[i%colors.length]; b.style.animationDelay=(i*0.1)+'s';
+    c.appendChild(b);
   }
 }
-depositInput.addEventListener('input', updateDepositPreview);
-
-// --- КОШЕЛЕК ---
-let tonConnectUI = null;
-function openWalletModal() { $('walletModal').classList.add('open'); }
-function closeWalletModal() { $('walletModal').classList.remove('open'); }
-async function connectTonWallet() {
-  try {
-    if (typeof TON_CONNECT_UI === 'undefined') { showToast('Ошибка загрузки TON Connect'); return; }
-    if (!tonConnectUI) {
-      tonConnectUI = new TON_CONNECT_UI.TonConnectUI({
-        manifestUrl: window.location.origin + '/tonconnect-manifest.json',
-      });
-    }
-    await tonConnectUI.openModal();
-    closeWalletModal();
-  } catch (e) { showToast('Ошибка: ' + e.message); }
-}
-
-// --- УТИЛИТЫ ---
-function showToast(message) {
-  const t = $('toast'); t.textContent = message; t.classList.add('show');
-  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 2500);
-}
-function getBet(inputId) {
-  const input = $(inputId);
-  if (!input) return 100;
-  let val = parseInt(input.value);
-  if (isNaN(val) || val < 10) val = 10;
-  if (val > 10000) val = 10000;
-  input.value = val;
-  return val;
-}
-
-// --- ИГРОВОЙ ЭКРАН ---
-let currentGame = '';
-function openGame(gameId) {
-  currentGame = gameId;
-  $('gameScreen').classList.add('active');
-  const titles = { pvp: 'Дуэль', slots: 'Слоты', plinko: 'Plinco', tower: 'Tower Rush', dice: 'Кости', wheel: 'Колесо' };
-  $('gameTitle').textContent = titles[gameId];
-  renderGame(gameId);
-}
-function closeGame() {
-  $('gameScreen').classList.remove('active');
-  $('gameBody').innerHTML = '';
-}
-
-function renderGame(gameId) {
-  const body = $('gameBody');
-  if (gameId === 'pvp') {
-    body.innerHTML = `<div class="glass-panel" style="text-align:center;"><div style="font-size:36px;margin-bottom:10px;">⚔️</div><h3 style="margin:0 0 14px;font-size:15px;">Найти соперника</h3><div class="bet-label">Ваша ставка</div><div class="bet-input-wrap"><input type="number" class="bet-input" id="input-pvp" value="100" min="10" max="10000"><button class="quick-btn" onclick="$('input-pvp').value=10000">MAX</button></div><button class="action-btn" onclick="playPvp()">Найти игру</button></div>`;
-  } else if (gameId === 'slots') {
-    body.innerHTML = `<div class="glass-panel machine-panel"><div class="machine-title">JACKPOT</div><div class="reels-window"><div class="reel"><div class="reel-strip" id="strip0"></div></div><div class="reel"><div class="reel-strip" id="strip1"></div></div><div class="reel"><div class="reel-strip" id="strip2"></div></div></div><div class="msg" id="msg-slots" style="text-align:center;margin-bottom:12px;font-weight:bold;font-size:14px;min-height:18px;"></div><div class="bet-label">Ставка</div><div class="bet-input-wrap"><input type="number" class="bet-input" id="input-slots" value="100" min="10" max="10000"><button class="quick-btn" onclick="$('input-slots').value=10000">MAX</button></div><button class="btn-spin-casino" id="btn-slots" onclick="playSlots()">SPIN</button></div>`;
-  } else if (gameId === 'plinko') {
-    body.innerHTML = `<div class="glass-panel"><div style="display:flex;gap:6px;margin-bottom:10px;"><button class="quick-btn" style="flex:1;background:var(--silver);color:#000;" onclick="setPlinkoDifficulty('easy')">Easy</button><button class="quick-btn" style="flex:1;" onclick="setPlinkoDifficulty('medium')">Medium</button><button class="quick-btn" style="flex:1;" onclick="setPlinkoDifficulty('hard')">Hard</button></div><div class="plinko-board" id="plinko-board"></div><div class="plinko-buckets" id="plinko-buckets"></div><div class="msg" id="msg-plinko" style="text-align:center;margin-top:10px;font-weight:bold;font-size:14px;min-height:18px;"></div><div class="bet-label" style="margin-top:10px;">Ставка</div><div class="bet-input-wrap"><input type="number" class="bet-input" id="input-plinko" value="100" min="10" max="10000"><button class="quick-btn" onclick="$('input-plinko').value=10000">MAX</button></div><button class="action-btn" id="btn-plinko" onclick="playPlinko()">Бросить</button></div>`;
-    setTimeout(() => { const board = $('plinko-board'); if (!board) return; board.innerHTML = ''; for (let r = 0; r < 8; r++) { for (let c = 0; c <= r; c++) { const peg = document.createElement('div'); peg.className = 'peg'; peg.style.top = `${16 + r * 20}px`; peg.style.left = `calc(50% + ${(c - r/2) * 24}px)`; board.appendChild(peg); } } setPlinkoDifficulty('medium'); }, 50);
-  } else if (gameId === 'tower') {
-    body.innerHTML = `<div class="glass-panel"><div class="tower-viewport"><div class="tower-container" id="tower-container"></div></div><div class="msg" id="msg-tower" style="text-align:center;margin-bottom:12px;font-weight:bold;font-size:14px;min-height:18px;">Сделай ставку</div><div class="bet-label">Ставка</div><div class="bet-input-wrap" id="tower-bet-controls"><input type="number" class="bet-input" id="input-tower" value="100" min="10" max="10000"><button class="quick-btn" onclick="$('input-tower').value=10000">MAX</button></div><button class="action-btn" id="btn-tower-start" onclick="startTower()">Сделать ставку</button><div id="tower-ingame-controls" style="display:none;gap:8px;width:100%;margin-top:8px;"><button class="action-btn" id="btn-tower-build" style="background:var(--success);color:#fff;flex:1;" onclick="buildTowerFloor()">Построить</button><button class="action-btn" id="btn-tower-cashout" style="background:var(--gold);color:#000;flex:1;" onclick="cashoutTower()">Забрать <span id="tower-cashout-amount">0</span></button></div></div>`;
-  } else if (gameId === 'dice') {
-    body.innerHTML = `<div class="glass-panel"><div class="dice-container"><div class="dice" id="dice1">⚀</div><div class="dice" id="dice2">⚀</div></div><div class="msg" id="msg-dice" style="text-align:center;margin-bottom:12px;font-weight:bold;font-size:14px;min-height:18px;">Брось кости</div><div class="bet-label">Ставка</div><div class="bet-input-wrap"><input type="number" class="bet-input" id="input-dice" value="100" min="10" max="10000"><button class="quick-btn" onclick="$('input-dice').value=10000">MAX</button></div><button class="action-btn" id="btn-dice" onclick="playDice()">Бросить</button></div>`;
-  } else if (gameId === 'wheel') {
-    renderWheelGate();
-  }
-}
-
-// --- КОЛЕСО ---
-let wheelSubscribed = false;
-let wheelCanSpin = true;
-let currentWheelRotation = 0;
-const wheelPrizes = [10, 50, 100, 250, 500, 750];
-const wheelColors = ['#555', '#888', '#aaa', '#ccc', '#eee', '#fff'];
-let wheelAngleStep = 360 / wheelPrizes.length;
-
-function renderWheelGate() {
-  const body = $('gameBody');
-  const savedSub = localStorage.getItem('wheel_subscribed');
-  if (savedSub === 'true') wheelSubscribed = true;
-  if (!wheelSubscribed) {
-    body.innerHTML = `<div class="glass-panel spin-gate"><span class="channel-icon">📢</span><h3>Подпишись на канал</h3><p>Чтобы крутить бесплатное колесо, подпишись на наш Telegram-канал.</p><button class="subscribe-btn" onclick="window.open('${CHANNEL_URL}', '_blank'); tg.HapticFeedback.impactOccurred('medium');">📢 Подписаться на канал</button><button class="check-btn" onclick="checkWheelSubscription()">✅ Я подписался</button><p style="font-size:11px;color:var(--muted);margin-top:12px;">Крутить можно раз в 12 часов</p></div>`;
-  } else if (!wheelCanSpin) {
-    body.innerHTML = `<div class="glass-panel spin-gate"><span class="channel-icon">⏳</span><h3>Колесо недоступно</h3><p>Ты уже крутил колесо. Возвращайся через 12 часов!</p><button class="action-btn" onclick="closeGame()">Вернуться</button></div>`;
-  } else {
-    body.innerHTML = `<div class="glass-panel wheel-wrapper"><div class="wheel-container"><div class="wheel-spin" id="wheelSpin"></div><div class="wheel-center">🎁</div><div class="wheel-pointer"></div></div><div class="spin-result" id="spinResult"></div><button class="action-btn" id="btnWheelSpin" onclick="spinFreeWheel()">🎡 Крутить бесплатно</button><p style="font-size:11px;color:var(--muted);margin-top:12px;">Доступно раз в 12 часов</p></div>`;
-    buildWheel();
-  }
-}
-function buildWheel() {
-  const wheel = $('wheelSpin'); if (!wheel) return; let conic = []; let angle = 0; wheel.innerHTML = '';
-  wheelPrizes.forEach((prize, i) => { conic.push(`${wheelColors[i]} ${angle}deg ${angle + wheelAngleStep}deg`); const txt = document.createElement('div'); txt.innerText = prize; txt.style.position = 'absolute'; txt.style.top = '10px'; txt.style.left = '50%'; txt.style.transformOrigin = '50% 90px'; txt.style.transform = `translateX(-50%) rotate(${angle + wheelAngleStep/2}deg)`; txt.style.color = (i > 3) ? '#000' : '#fff'; txt.style.fontWeight = 'bold'; txt.style.fontSize = '14px'; txt.style.zIndex = '2'; wheel.appendChild(txt); angle += wheelAngleStep; });
-  wheel.style.background = `conic-gradient(${conic.join(', ')})`;
-}
-function checkWheelSubscription() {
-  tg.HapticFeedback.impactOccurred('medium'); showToast('Проверяем подписку...');
-  setTimeout(() => { wheelSubscribed = true; localStorage.setItem('wheel_subscribed', 'true'); showToast('✅ Подписка подтверждена!'); renderWheelGate(); }, 1000);
-}
-function spinFreeWheel() {
-  if (!wheelCanSpin) { showToast('Колесо уже крутилось'); return; }
-  const btn = $('btnWheelSpin'); if (btn) btn.disabled = true;
-  const result = $('spinResult'); if (result) { result.innerText = 'Крутим...'; result.style.color = 'var(--text)'; }
-  const prizeIndex = Math.floor(Math.random() * wheelPrizes.length); const prize = wheelPrizes[prizeIndex];
-  currentWheelRotation += 360 * 5 + (360 - prizeIndex * wheelAngleStep);
-  const wheel = $('wheelSpin'); if (wheel) wheel.style.transform = `rotate(${currentWheelRotation}deg)`;
-  tg.HapticFeedback.impactOccurred('heavy');
-  setTimeout(() => { currentBalance = Math.max(0, currentBalance) + prize; updateBalanceUI(); if (result) { result.innerHTML = `🎁 Выигрыш: <b style="color:var(--silver)">+${prize} F</b>`; result.style.color = 'var(--silver)'; } tg.HapticFeedback.notificationOccurred('success'); wheelCanSpin = false; localStorage.setItem('wheel_last_spin', Date.now().toString()); if (btn) { btn.disabled = true; btn.innerText = 'Уже открыто'; } setTimeout(() => { renderWheelGate(); }, 3000); }, 4200);
-}
-
-async function playPvp() {
-  const bet = getBet('input-pvp');
-  if (!canBet(bet)) return;
-  showToast(`Поиск соперника со ставкой ${bet} F...`);
-  setTimeout(() => {
-    const win = Math.random() > 0.5;
-    if (win) { currentBalance += bet * 1.9; showToast(`Победа! +${bet * 1.9} F`); }
-    else { currentBalance = Math.max(0, currentBalance - bet); showToast('Поражение...'); }
-    updateBalanceUI();
-    closeGame();
-  }, 1500);
-}
-
-const symbols = ['🍒', '🍋', '🔔', '💎', '7️⃣', '🃏'];
-async function playSlots() {
-  const bet = getBet('input-slots');
-  if (!canBet(bet)) return;
-  const btn = $('btn-slots'); const msg = $('msg-slots');
-  btn.disabled = true; msg.innerText = '';
-  const strips = [0, 1, 2].map(i => { const strip = $('strip' + i); strip.innerHTML = ''; strip.style.transform = 'translateY(0)'; for (let j = 0; j < 40; j++) strip.innerHTML += `<div>${symbols[Math.floor(Math.random() * symbols.length)]}</div>`; return strip; });
-  strips.forEach(strip => { strip.style.transition = 'none'; });
-  let intervals = strips.map(strip => setInterval(() => { strip.style.transform = `translateY(-${Math.random() * 500}px)`; }, 50));
-  setTimeout(() => {
-    intervals.forEach(clearInterval);
-    const win = Math.random() > 0.6;
-    if (win) { currentBalance += bet * 2; msg.innerHTML = `Выигрыш: +${bet * 2} <span class="token" style="width:14px;height:14px;font-size:8px;"><span>F</span></span>`; msg.style.color = 'var(--silver)'; }
-    else { currentBalance = Math.max(0, currentBalance - bet); msg.innerText = 'Пусто'; msg.style.color = 'var(--muted)'; }
-    updateBalanceUI(); btn.disabled = false;
-  }, 2000);
-}
-
-let plinkoDifficulty = 'medium';
-const plinkoBuckets = { easy: [10, 5, 2, 1, 0.5, 1, 2, 5, 10], medium: [20, 10, 5, 2, 1, 2, 5, 10, 20], hard: [100, 50, 20, 5, 2, 5, 20, 50, 100] };
-const plinkoColors = { easy: ['#10b981', '#34d399', '#6ee7b7', '#a7f3d0', '#e2e8f0', '#a7f3d0', '#6ee7b7', '#34d399', '#10b981'], medium: ['#3b82f6', '#60a5fa', '#93c5fd', '#bfdbfe', '#e2e8f0', '#bfdbfe', '#93c5fd', '#60a5fa', '#3b82f6'], hard: ['#ef4444', '#f87171', '#fca5a5', '#fecaca', '#e2e8f0', '#fecaca', '#fca5a5', '#f87171', '#ef4444'] };
-
-function setPlinkoDifficulty(diff) {
-  plinkoDifficulty = diff; const container = $('plinko-buckets'); if (!container) return; container.innerHTML = '';
-  plinkoBuckets[diff].forEach((coef, i) => { const b = document.createElement('div'); b.className = 'bucket'; b.style.background = plinkoColors[diff][i]; b.style.color = (diff === 'easy' || coef >= 5) ? '#000' : '#fff'; b.innerText = `${coef}x`; container.appendChild(b); });
-  document.querySelectorAll('#gameBody .quick-btn').forEach(btn => { if (btn.textContent.trim() === 'Easy' || btn.textContent.trim() === 'Medium' || btn.textContent.trim() === 'Hard') { btn.style.background = 'var(--panel2)'; btn.style.color = 'var(--text-main)'; } });
-  const activeBtn = Array.from(document.querySelectorAll('#gameBody .quick-btn')).find(b => b.textContent.trim().toLowerCase() === diff); if (activeBtn) { activeBtn.style.background = 'var(--silver)'; activeBtn.style.color = '#000'; }
-}
-
-async function playPlinko() {
-  const bet = getBet('input-plinko');
-  if (!canBet(bet)) return;
-  const btn = $('btn-plinko'); const msg = $('msg-plinko'); const board = $('plinko-board'); if (!board) return;
-  btn.disabled = true; msg.innerText = '';
-  const ball = document.createElement('div'); ball.className = 'ball'; board.appendChild(ball);
-  let x = board.offsetWidth / 2 - 5, y = 0; ball.style.left = x + 'px'; ball.style.top = y + 'px';
-  setTimeout(() => ball.style.transform = 'scale(1)', 50);
-  const targetX = (board.offsetWidth / 2 - 5) + (Math.floor(Math.random() * 9) - 4) * 24; const startTime = performance.now();
-  function animate(time) {
-    const progress = Math.min((time - startTime) / 1000, 1); const currentY = y + (170 * progress * progress); const currentX = x + (targetX - x) * progress + Math.sin(progress * Math.PI * 6) * 6 * (1 - progress);
-    ball.style.left = currentX + 'px'; ball.style.top = currentY + 'px';
-    if (progress < 1) requestAnimationFrame(animate); else { setTimeout(() => { ball.remove(); const win = Math.random() > 0.5; const coef = win ? 2 : 0.5; if (win) { currentBalance += bet * coef; msg.innerHTML = `x${coef} | +${Math.floor(bet * coef)} <span class="token" style="width:14px;height:14px;font-size:8px;"><span>F</span></span>`; msg.style.color = 'var(--silver)'; } else { currentBalance = Math.max(0, currentBalance - bet); msg.innerText = `x${coef}`; msg.style.color = 'var(--danger)'; } updateBalanceUI(); btn.disabled = false; }, 150); }
-  }
-  requestAnimationFrame(animate);
-}
-
-// --- ИГРА: БАШНЯ (TOWER RUSH) ---
-let towerLevel = 0, towerBet = 0, towerWin = 0;
-const blockMaterials = ['brick', 'wood', 'stone', 'glass', 'gold', 'neon', 'ice'];
-
-function isMultiplierFloor(level) { return (level - 1) % 4 === 0; }
-function getFloorMultiplier(level) { const step = Math.floor((level - 1) / 4) + 1; return 1 + step * 0.5; }
-
-async function startTower() {
-  const bet = getBet('input-tower');
-  if (!canBet(bet)) return;
-  towerBet = bet;
-  towerLevel = 1;
-  towerWin = Math.floor(towerBet * getFloorMultiplier(1));
-  $('tower-container').innerHTML = '';
-  $('tower-container').style.transform = 'scale(1)';
-  $('msg-tower').innerText = 'Строим первый этаж...';
-  $('msg-tower').style.color = 'var(--text)';
-  $('tower-bet-controls').style.display = 'none';
-  $('btn-tower-start').style.display = 'none';
-  $('tower-ingame-controls').style.display = 'flex';
-  $('tower-cashout-amount').innerText = towerWin;
-
-  const btnCashout = $('btn-tower-cashout');
-  const btnBuild = $('btn-tower-build');
-  if (btnCashout) btnCashout.disabled = false;
-  if (btnBuild) btnBuild.disabled = false;
-
-  addTowerBlock(1);
-}
-
-function addTowerBlock(level) {
-  const container = $('tower-container');
-  const material = blockMaterials[Math.floor(Math.random() * blockMaterials.length)];
-  const block = document.createElement('div');
-  block.className = `tower-block ${material}`;
-  if (isMultiplierFloor(level)) {
-    const mult = getFloorMultiplier(level);
-    block.innerHTML = `<div class="floor-num">${level}</div><div class="floor-mult">x${mult.toFixed(1)}</div>`;
-  } else {
-    block.innerHTML = `<div class="floor-num">${level}</div>`;
-  }
-  container.appendChild(block);
-  requestAnimationFrame(() => block.classList.add('show'));
-  updateTowerZoom();
-}
-
-function updateTowerZoom() {
-  const container = $('tower-container');
-  if (!container) return;
-  const blockCount = container.children.length;
-  const viewportHeight = 280;
-  const blockHeight = 68;
-  const neededHeight = blockCount * blockHeight;
-  let scale = 1;
-  if (neededHeight > viewportHeight - 16) {
-    scale = (viewportHeight - 16) / neededHeight;
-    if (scale < 0.35) scale = 0.35;
-  }
-  container.style.transform = `scale(${scale})`;
-}
-
-async function buildTowerFloor() {
-  const crash = Math.random() < 0.4;
-  if (crash) {
-    towerWin = 0;
-    const btnCashout = $('btn-tower-cashout');
-    const btnBuild = $('btn-tower-build');
-    if (btnCashout) btnCashout.disabled = true;
-    if (btnBuild) btnBuild.disabled = true;
-
-    $('msg-tower').innerText = '💥 БАШНЯ ОБРУШИЛАСЬ!';
-    $('msg-tower').style.color = 'var(--danger)';
-
-    document.querySelectorAll('.tower-block').forEach((block, i) => {
-      setTimeout(() => block.classList.add('crashing'), i * 60);
-    });
-    setTimeout(() => { resetTower(); }, 1500);
-  } else {
-    towerLevel++;
-    const isMult = isMultiplierFloor(towerLevel);
-    if (isMult) {
-      towerWin = Math.floor(towerBet * getFloorMultiplier(towerLevel));
-      $('msg-tower').innerText = `Этаж ${towerLevel} | x${getFloorMultiplier(towerLevel).toFixed(1)}`;
-      $('tower-cashout-amount').innerText = towerWin;
-    } else {
-      $('msg-tower').innerText = `Этаж ${towerLevel}`;
-    }
-    addTowerBlock(towerLevel);
-  }
-}
-
-function cashoutTower() {
-  if (towerWin <= 0) { showToast('Башня обрушилась!'); return; }
-  const btnCashout = $('btn-tower-cashout');
-  if (btnCashout && btnCashout.disabled) return;
-
-  currentBalance = Math.max(0, currentBalance) + towerWin;
-  updateBalanceUI();
-  showToast(`Забрано ${towerWin} F!`);
-  resetTower();
-}
-
-function resetTower() {
-  towerLevel = 0; towerBet = 0; towerWin = 0;
-  const container = $('tower-container');
-  if (container) { container.innerHTML = ''; container.style.transform = 'scale(1)'; }
-  $('msg-tower').innerText = 'Сделай ставку';
-  $('msg-tower').style.color = 'var(--text)';
-  $('tower-bet-controls').style.display = 'flex';
-  $('btn-tower-start').style.display = 'block';
-  $('tower-ingame-controls').style.display = 'none';
-
-  const btnCashout = $('btn-tower-cashout');
-  const btnBuild = $('btn-tower-build');
-  if (btnCashout) btnCashout.disabled = false;
-  if (btnBuild) btnBuild.disabled = false;
-}
-
-const diceFaces = ['⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
-async function playDice() {
-  const bet = getBet('input-dice');
-  if (!canBet(bet)) return;
-  const btn = $('btn-dice'); const msg = $('msg-dice');
-  const d1 = $('dice1'), d2 = $('dice2');
-  btn.disabled = true; msg.innerText = 'Бросаем...'; d1.classList.add('rolling'); d2.classList.add('rolling');
-  setTimeout(() => {
-    d1.classList.remove('rolling'); d2.classList.remove('rolling');
-    d1.innerText = diceFaces[Math.floor(Math.random() * 6)]; d2.innerText = diceFaces[Math.floor(Math.random() * 6)];
-    const win = Math.random() > 0.5;
-    if (win) { currentBalance += bet * 2; msg.innerHTML = `Победа! +${bet * 2} <span class="token" style="width:14px;height:14px;font-size:8px;"><span>F</span></span>`; msg.style.color = 'var(--silver)'; }
-    else { currentBalance = Math.max(0, currentBalance - bet); msg.innerText = 'Проигрыш'; msg.style.color = 'var(--danger)'; }
-    updateBalanceUI(); btn.disabled = false;
-  }, 1200);
-}
-
-// --- СТАРТ ---
-initSnow();
-initCard();
-initCardRotation();
-initCardMove();
-initCardEnd();
-renderCardStickers();
+function rebuildGarlands(){ ['garlandTop','garlandBottom'].forEach(id=>{const c=$(id); if(c){c.innerHTML=''; buildGarland(id,8);}}); }
 setTimeout(rebuildGarlands, 100);
 window.addEventListener('resize', rebuildGarlands);
-prepareAllStickers();
 
-fetchBalanceFromServer().then(() => {
-  console.log('Баланс загружен:', currentBalance);
-});
-
-const lastSpin = localStorage.getItem('wheel_last_spin');
-if (lastSpin) { const hoursPassed = (Date.now() - parseInt(lastSpin)) / (1000 * 60 * 60); if (hoursPassed < 12) { wheelCanSpin = false; } else { wheelCanSpin = true; localStorage.removeItem('wheel_last_spin'); } }
+renderNFTBoxes();
+fetchBalanceFromServer().then(() => setLoadProgress(100));
 </script>
 </body>
 </html>
