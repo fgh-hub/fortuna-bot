@@ -52,7 +52,7 @@ async def cmd_start(message: Message):
 
     # --- СОЗДАЕМ КНОПКУ ДЛЯ ОТКРЫТИЯ САЙТА ---
     # Вставь сюда ту самую ссылку из Cloudflare, которую ты указывал в BotFather
-    WEBAPP_URL = " https://fabric-holes-cds-currencies.trycloudflare.com" 
+    WEBAPP_URL = "https://fortuna-bot-rg5p.onrender.com" 
     
     webapp_kb = InlineKeyboardMarkup(inline_keyboard=[
         [InlineKeyboardButton(text="🎰 В меню", web_app=WebAppInfo(url=WEBAPP_URL))]
