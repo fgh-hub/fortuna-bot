@@ -4,12 +4,15 @@ from dotenv import load_dotenv
 from aiogram import Bot, Dispatcher, types
 from aiogram.filters import Command
 from aiogram.types import InlineKeyboardMarkup, InlineKeyboardButton, WebAppInfo
+from aiogram import Router
+
+router = Router()
 
 load_dotenv()
 
 ADMIN_BOT_TOKEN = os.getenv("ADMIN_BOT_TOKEN", "9234580597:AAFAb0PY1NfsFwbme7SnbWi2L5Rl-zQIqLU")
 ADMIN_IDS = {int(x) for x in os.getenv("ADMIN_IDS", "").split(",") if x.strip()}
-ADMIN_URL = os.getenv("ADMIN_URL", "https://твой-домен/admin")
+ADMIN_URL = os.getenv("ADMIN_URL", "https://fortuna-bot-rg5p.onrender.com/admin")
 
 bot = Bot(token=ADMIN_BOT_TOKEN)
 dp = Dispatcher()
