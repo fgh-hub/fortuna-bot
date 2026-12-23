@@ -551,7 +551,7 @@ async def root():
 
 @app.get("/admin")
 async def admin_page():
-    return FileResponse("static/admin.html")
+    return FileResponse(os.path.join(BASE_DIR, "static", "admin.html"))
 
 
 app.mount("/static", StaticFiles(directory="static"), name="static")
