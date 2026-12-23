@@ -243,3 +243,29 @@ async def api_clear_card_stickers(x_init_data: str = Header(None)):
 
 # Статика (HTML, стикеры)
 app.mount("/", StaticFiles(directory=".", html=True), name="static")
+
+import asyncio
+import uvicorn
+from aiogram import Bot, Dispatcher
+from server import app # твой FastAPI из server.py
+from handlers import start, games, admin
+
+async def run_bot():
+    bot = Bot(token=os.getenv("BOT_TOKEN"))
+    dp = Dispatcher()
+    dp.include_router(start.router)
+    dp.include_router(games.router)
+    dp.include_router(admin.router)
+    await dp.start_polling(bot)
+
+async def run_api():
+    config = uvicorn.Config(app, host="0.0.0.0", port=int(os.getenv("PORT", 8000)))
+    server = uvicorn.Server(config)
+    await server.serve()
+
+async def main():
+    await asyncio.gather(run_bot(), run_api())
+
+if __name__ == "__main__":
+    asyncio.run(main())
+
