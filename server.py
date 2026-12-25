@@ -18,10 +18,10 @@ from pydantic import BaseModel
 from database import DB_PATH, STAR_RATE, init_db, get_setting, set_setting, log_admin
 
 load_dotenv()
-BASE_DIR = os.path.dirname(os.path.abspath(_file_))
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 STATIC_DIR = os.path.join(BASE_DIR, "static")
 
-app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
+
 
 BOT_TOKEN = os.getenv("BOT_TOKEN", "")
 ADMIN_IDS = {int(x) for x in os.getenv("ADMIN_IDS", "").split(",") if x.strip()}
@@ -565,6 +565,7 @@ app.mount("/static", StaticFiles(directory="static"), name="static")
 async def startup():
     await init_db()
 
+app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 
 if __name__ == "__main__":
     import uvicorn
