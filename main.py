@@ -316,5 +316,19 @@ async def main():
 if __name__ == "__main__":
     asyncio.run(main())
 
+from fastapi.responses import FileResponse
+import os
+
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+STATIC_DIR = os.path.join(BASE_DIR, "static")
+
+@app.get("/admin")
+async def admin_page():
+    path = os.path.join(STATIC_DIR, "admin.html")
+    if os.path.exists(path):
+        return FileResponse(path)
+    return {"error": "admin.html not found", "path": path}
+
+
 
 
