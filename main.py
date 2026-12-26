@@ -287,4 +287,34 @@ async def root():
 async def admin_page():
     return FileResponse(os.path.join(STATIC_DIR, "admin.html"))
 
+import asyncio
+import os
+import uvicorn
+from aiogram import Bot, Dispatcher
+from api import app
+from handlers import start, games, box, shop_stars, shop_crypto, admin
+
+async def run_bot():
+    bot = Bot(token=os.getenv("BOT_TOKEN"))
+    dp = Dispatcher()
+    dp.include_router(start.router)
+    dp.include_router(games.router)
+    dp.include_router(box.router)
+    dp.include_router(shop_stars.router)
+    dp.include_router(shop_crypto.router)
+    dp.include_router(admin.router)
+    await dp.start_polling(bot)
+
+async def run_api():
+    config = uvicorn.Config(app, host="0.0.0.0", port=int(os.getenv("PORT", "8000")))
+    server = uvicorn.Server(config)
+    await server.serve()
+
+async def main():
+    await asyncio.gather(run_bot(), run_api())
+
+if __name__ == "__main__":
+    asyncio.run(main())
+
+
 
