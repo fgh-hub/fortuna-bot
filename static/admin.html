@@ -1,0 +1,387 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FORTUNA Admin</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{
+  --bg:#0a0206; --panel:#16060c; --panel2:#210a12;
+  --line:rgba(255,80,110,.22); --muted:#a06a78; --text:#fff0f3;
+  --red:#ff2e4d; --darkred:#b3001b; --gold:#ffd166; --green:#10d98a;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:500 14px/1.4 Inter,system-ui,sans-serif;min-height:100vh}
+header{position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:space-between;padding:14px 16px;background:rgba(10,2,6,.9);backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
+header h1{margin:0;font-size:18px;font-weight:900;color:var(--gold)}
+header button{background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:10px;color:#fff;padding:8px 14px;font-weight:700;cursor:pointer}
+.tabs{display:flex;gap:6px;padding:12px 16px;overflow-x:auto}
+.tabs button{flex-shrink:0;background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:12px;color:var(--muted);padding:8px 14px;font-weight:700;cursor:pointer;font-size:12px;text-transform:uppercase;letter-spacing:.5px}
+.tabs button.active{background:linear-gradient(135deg,#ff2e4d,#b3001b);color:#fff;border-color:transparent}
+main{padding:0 16px 100px}
+.tab{display:none}
+.tab.active{display:block}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:10px}
+.stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px}
+.stat small{display:block;color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:1px;font-weight:700}
+.stat b{font-size:18px;color:#fff;font-family:'JetBrains Mono',monospace}
+.stat b.green{color:var(--green)}
+.stat b.red{color:var(--red)}
+.stat b.gold{color:var(--gold)}
+input,select{width:100%;height:40px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;color:#fff;padding:0 12px;font-size:14px;font-weight:700;outline:none;font-family:inherit}
+input:focus,select:focus{border-color:var(--red)}
+label{display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.8px;font-weight:700;margin-bottom:4px;margin-top:10px}
+.row{display:flex;gap:8px;align-items:center;margin-bottom:10px}
+.row input{flex:1}
+.btn{background:linear-gradient(135deg,#ff2e4d,#b3001b);color:#fff;border:none;border-radius:10px;padding:10px 16px;font-weight:800;cursor:pointer;font-size:12px;text-transform:uppercase;letter-spacing:.5px}
+.btn:active{transform:scale(.97)}
+.btn.red{background:linear-gradient(135deg,#ff4b6e,#c0294a)}
+.btn.green{background:linear-gradient(135deg,#10d98a,#0a8a5a);color:#041a10}
+.btn.gold{background:linear-gradient(135deg,#ffd166,#ffb84a);color:#1a1000}
+.btn.small{padding:6px 10px;font-size:11px}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{text-align:left;color:var(--muted);font-weight:700;font-size:10px;text-transform:uppercase;letter-spacing:.8px;padding:8px 6px;border-bottom:1px solid var(--line)}
+td{padding:8px 6px;border-bottom:1px solid var(--line);color:#fff}
+td.num{font-family:'JetBrains Mono',monospace}
+.badge{display:inline-block;padding:2px 8px;border-radius:6px;font-size:10px;font-weight:800}
+.badge.banned{background:rgba(255,46,77,.2);color:var(--red)}
+.badge.active{background:rgba(16,217,138,.2);color:var(--green)}
+.toast{position:fixed;bottom:80px;left:50%;transform:translate(-50%,20px);background:linear-gradient(135deg,#ff2e4d,#b3001b);color:#fff;padding:10px 18px;border-radius:10px;font-weight:800;font-size:13px;opacity:0;transition:.25s;pointer-events:none;z-index:100}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>FORTUNA · ADMIN</h1>
+  <button onclick="loadAll()">Обновить</button>
+</header>
+
+<div class="tabs">
+  <button class="active" data-tab="stats">Статистика</button>
+  <button data-tab="users">Пользователи</button>
+  <button data-tab="rtp">RTP</button>
+  <button data-tab="tx">Транзакции</button>
+  <button data-tab="quests">Квесты</button>
+  <button data-tab="shop">Магазин</button>
+  <button data-tab="logs">Логи</button>
+</div>
+
+<main>
+  <div class="tab active" id="tab-stats">
+    <div class="stat-grid" id="statsGrid"></div>
+  </div>
+
+  <div class="tab" id="tab-users">
+    <div class="row">
+      <input id="userSearch" placeholder="Поиск: username / id / имя" oninput="searchUsers()">
+    </div>
+    <div class="card" style="overflow-x:auto">
+      <table>
+        <thead>
+          <tr><th>ID</th><th>Имя</th><th>Баланс</th><th>Статус</th><th></th></tr>
+        </thead>
+        <tbody id="usersBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="tab" id="tab-rtp">
+    <div class="card">
+      <p style="color:var(--muted);font-size:12px;margin:0 0 10px">
+        RTP = % возврата игроку. 95% → house edge 5%. Допустимо 0–100.
+      </p>
+      <div id="rtpList"></div>
+    </div>
+  </div>
+
+  <div class="tab" id="tab-tx">
+    <div class="row">
+      <input id="txUser" placeholder="user_id (опционально)" oninput="loadTx()">
+    </div>
+    <div class="card" style="overflow-x:auto">
+      <table>
+        <thead>
+          <tr><th>ID</th><th>User</th><th>Тип</th><th>Сумма</th><th>Игра</th><th>Время</th></tr>
+        </thead>
+        <tbody id="txBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="tab" id="tab-quests">
+    <div class="card">
+      <table>
+        <thead><tr><th>ID</th><th>Название</th><th>Цель</th><th>Награда</th><th>Тип</th></tr></thead>
+        <tbody id="questsBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="tab" id="tab-shop">
+    <div class="card" style="overflow-x:auto">
+      <table>
+        <thead><tr><th>ID</th><th>Название</th><th>Цена</th><th>Категория</th><th>Вкл</th></tr></thead>
+        <tbody id="shopAdminBody"></tbody>
+      </table>
+    </div>
+    <div class="card">
+      <label>ID</label>
+      <input id="newItemId" placeholder="item_id">
+      <label>Название</label>
+      <input id="newItemName" placeholder="Название">
+      <label>Описание</label>
+      <input id="newItemDesc" placeholder="Описание">
+      <label>Цена (F)</label>
+      <input id="newItemPrice" type="number" value="25">
+      <label>Категория</label>
+      <select id="newItemCat">
+        <option value="cosmetic">cosmetic</option>
+        <option value="vip">vip</option>
+        <option value="ticket">ticket</option>
+      </select>
+      <label>Payload (JSON)</label>
+      <input id="newItemPayload" value="{}">
+      <button class="btn" style="margin-top:12px;width:100%" onclick="saveShopItem()">Сохранить</button>
+    </div>
+  </div>
+
+  <div class="tab" id="tab-logs">
+    <div class="card" style="overflow-x:auto">
+      <table>
+        <thead><tr><th>ID</th><th>Админ</th><th>Действие</th><th>Цель</th><th>Мета</th><th>Время</th></tr></thead>
+        <tbody id="logsBody"></tbody>
+      </table>
+    </div>
+  </div>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const tg = window.Telegram.WebApp;
+tg.ready(); tg.expand();
+tg.setHeaderColor('#0a0206'); tg.setBackgroundColor('#0a0206');
+
+const $ = id => document.getElementById(id);
+let toastTimer;
+function toast(m){ const t=$('toast'); t.textContent=m; t.classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove('show'),2500); }
+
+async function api(path, method='GET', body=null){
+  const headers = { 'X-Init-Data': tg.initData, 'Content-Type': 'application/json' };
+  const res = await fetch(path, { method, headers, body: body ? JSON.stringify(body) : null });
+  if (!res.ok) {
+    let t = 'Ошибка ' + res.status;
+    try { const e = await res.json(); t = e.detail || t; } catch(_){}
+    throw new Error(t);
+  }
+  return res.json();
+}
+
+// ===== TABS =====
+document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('.tabs button').forEach(x => x.classList.remove('active'));
+  b.classList.add('active');
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  $('tab-' + b.dataset.tab).classList.add('active');
+}));
+
+// ===== STATS =====
+async function loadStats(){
+  try {
+    const s = await api('/api/admin/stats');
+    $('statsGrid').innerHTML = `
+      <div class="stat"><small>Игроков</small><b>${s.users}</b></div>
+      <div class="stat"><small>Забанено</small><b class="red">${s.banned}</b></div>
+      <div class="stat"><small>Оборот</small><b class="gold">${s.turnover} F</b></div>
+      <div class="stat"><small>Выплаты</small><b>${s.payouts} F</b></div>
+      <div class="stat"><small>Депозиты</small><b class="green">${s.deposits} F</b></div>
+      <div class="stat"><small>Доход</small><b class="green">${s.profit} F</b></div>
+      <div class="stat" style="grid-column:1/-1"><small>House Edge</small><b class="green">${s.house_edge}%</b></div>
+    `;
+  } catch(e) { toast(e.message); }
+}
+
+// ===== USERS =====
+let usersCache = [];
+async function loadUsers(q=''){
+  try {
+    const data = await api('/api/admin/users?q=' + encodeURIComponent(q));
+    usersCache = data.users;
+    renderUsers();
+  } catch(e) { toast(e.message); }
+}
+function renderUsers(){
+  const body = $('usersBody');
+  body.innerHTML = usersCache.map(u => `
+    <tr>
+      <td class="num">${u.user_id}</td>
+      <td>${u.first_name || ''} <span style="color:var(--muted)">@${u.username || ''}</span></td>
+      <td class="num">${Number(u.balance).toFixed(2)} F</td>
+      <td>${u.is_banned ? `<span class="badge banned">Забанен</span>` : `<span class="badge active">Активен</span>`}</td>
+      <td>
+        ${u.is_banned
+          ? `<button class="btn green small" onclick="unban(${u.user_id})">Разбанить</button>`
+          : `<button class="btn red small" onclick="ban(${u.user_id})">Забанить</button>`}
+      </td>
+    </tr>
+  `).join('');
+}
+let searchTimer;
+function searchUsers(){
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(() => loadUsers($('userSearch').value), 300);
+}
+async function ban(userId){
+  const reason = prompt('Причина бана:', 'нарушение правил');
+  if (reason === null) return;
+  try {
+    await api('/api/admin/ban', 'POST', { user_id: userId, reason, banned: true });
+    toast('Пользователь забанен');
+    loadUsers($('userSearch').value);
+  } catch(e) { toast(e.message); }
+}
+async function unban(userId){
+  if (!confirm('Разбанить пользователя ' + userId + '?')) return;
+  try {
+    await api('/api/admin/ban', 'POST', { user_id: userId, reason: '', banned: false });
+    toast('Пользователь разбанен');
+    loadUsers($('userSearch').value);
+  } catch(e) { toast(e.message); }
+}
+
+// ===== RTP =====
+async function loadRtp(){
+  try {
+    const data = await api('/api/admin/rtp');
+    const labels = { pvp:'Дуэль', slots:'Слоты', plinko:'Плинко', tower:'Tower Rush', dice:'Кости', wheel:'Колесо' };
+    $('rtpList').innerHTML = data.rtp.map(r => `
+      <div class="row" style="margin-bottom:10px">
+        <div style="flex:0 0 110px;font-weight:800;font-size:13px">${labels[r.game] || r.game}</div>
+        <input type="number" min="0" max="100" step="0.1" value="${r.rtp}" id="rtp-${r.game}" style="flex:1">
+        <button class="btn small" onclick="setRtp('${r.game}')">OK</button>
+      </div>
+    `).join('');
+  } catch(e) { toast(e.message); }
+}
+async function setRtp(game){
+  const val = parseFloat($('rtp-' + game).value);
+  if (isNaN(val) || val < 0 || val > 100) { toast('RTP 0–100'); return; }
+  try {
+    await api('/api/admin/rtp', 'POST', { game, rtp: val });
+    toast(`${game}: RTP = ${val}%`);
+  } catch(e) { toast(e.message); }
+}
+
+// ===== TRANSACTIONS =====
+async function loadTx(){
+  try {
+    const uid = $('txUser').value.trim();
+    const path = '/api/admin/transactions?limit=200' + (uid ? '&user_id=' + encodeURIComponent(uid) : '');
+    const data = await api(path);
+    $('txBody').innerHTML = data.transactions.map(t => `
+      <tr>
+        <td class="num">${t.id}</td>
+        <td class="num">${t.user_id}</td>
+        <td>${t.type}</td>
+        <td class="num" style="color:${t.amount >= 0 ? 'var(--green)' : 'var(--red)'}">${Number(t.amount).toFixed(2)}</td>
+        <td>${t.game || '—'}</td>
+        <td class="num">${new Date(t.created_at*1000).toLocaleTimeString('ru-RU')}</td>
+      </tr>
+    `).join('') || '<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:20px">Нет транзакций</td></tr>';
+  } catch(e) { toast(e.message); }
+}
+
+// ===== QUESTS =====
+async function loadQuests(){
+  try {
+    const data = await api('/api/admin/quests');
+    $('questsBody').innerHTML = data.quests.map(q => `
+      <tr>
+        <td class="num">${q.id}</td>
+        <td>${q.name}</td>
+        <td class="num">${q.target}</td>
+        <td class="num">${q.reward} F</td>
+        <td>${q.type}</td>
+      </tr>
+    `).join('');
+  } catch(e) { toast(e.message); }
+}
+
+// ===== SHOP ADMIN =====
+async function loadShopAdmin() {
+  try {
+    const data = await api('/api/admin/shop');
+    $('shopAdminBody').innerHTML = data.items.map(i => `
+      <tr>
+        <td class="num">${i.id}</td>
+        <td>${i.name}</td>
+        <td class="num">${i.price} F</td>
+        <td>${i.category}</td>
+        <td>
+          <button class="btn ${i.enabled ? 'green' : 'red'} small" onclick="toggleShop('${i.id}', ${i.enabled ? 0 : 1})">
+            ${i.enabled ? 'Вкл' : 'Выкл'}
+          </button>
+        </td>
+      </tr>
+    `).join('');
+  } catch (e) { toast(e.message); }
+}
+
+async function toggleShop(id, enabled) {
+  try {
+    await api('/api/admin/shop/toggle', 'POST', { id, enabled });
+    toast(enabled ? 'Включён' : 'Выключен');
+    loadShopAdmin();
+  } catch (e) { toast(e.message); }
+}
+
+async function saveShopItem() {
+  const body = {
+    id: $('newItemId').value.trim(),
+    name: $('newItemName').value.trim(),
+    description: $('newItemDesc').value.trim(),
+    price: parseFloat($('newItemPrice').value),
+    category: $('newItemCat').value,
+    payload: $('newItemPayload').value,
+    enabled: 1,
+    sort_order: 0
+  };
+  if (!body.id || !body.name || !body.price) { toast('Заполни ID, название, цену'); return; }
+  try {
+    await api('/api/admin/shop', 'POST', body);
+    toast('Сохранено');
+    loadShopAdmin();
+  } catch (e) { toast(e.message); }
+}
+
+// ===== LOGS =====
+async function loadLogs() {
+  try {
+    const data = await api('/api/admin/logs');
+    $('logsBody').innerHTML = data.logs.map(l => `
+      <tr>
+        <td class="num">${l.id}</td>
+        <td class="num">${l.admin_id}</td>
+        <td>${l.action}</td>
+        <td class="num">${l.target_id || '—'}</td>
+        <td>${l.meta || '—'}</td>
+        <td class="num">${new Date(l.created_at*1000).toLocaleTimeString('ru-RU')}</td>
+      </tr>
+    `).join('') || '<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:20px">Нет логов</td></tr>';
+  } catch (e) { toast(e.message); }
+}
+
+// ===== LOAD ALL =====
+async function loadAll(){
+  await Promise.all([
+    loadStats(), loadUsers(), loadRtp(), loadTx(),
+    loadQuests(), loadShopAdmin(), loadLogs()
+  ]);
+}
+loadAll();
+</script>
+</body>
+</html>
