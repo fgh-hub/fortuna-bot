@@ -432,6 +432,24 @@ async def admin_set_rtp(req: RtpRequest, user: dict = Depends(require_admin)):
     if not (0 <= req.rtp <= 100):
         raise HTTPException(400, "RTP must be 0..100")
     async with aiosqlite.connect(DB_PATH) as db:
+        # UPSERT — если игры ещё нет в таблице, она создастся
+        await db.execute(
+            """INSERT INTO game_rtp(game, rtp, enabled)
+               VALUES (?, ?, 1)
+               ON CONFLICT(game) DO UPDATE SET rtp = excluded.rtp""",
+            (req.game, req.rtp),
+        )
+        await db.commit()
+    await log_admin(user["id"], "set_rtp", None, f"{req.game}={req.rtp}")
+    return {"ok": True, "game": req.game, "rtp": req.rtp}
+
+
+
+@app.post("/api/admin/rtp")
+async def admin_set_rtp(req: RtpRequest, user: dict = Depends(require_admin)):
+    if not (0 <= req.rtp <= 100):
+        raise HTTPException(400, "RTP must be 0..100")
+    async with aiosqlite.connect(DB_PATH) as db:
         await db.execute("UPDATE game_rtp SET rtp = ? WHERE game = ?", (req.rtp, req.game))
         await db.commit()
     await log_admin(user["id"], "set_rtp", None, f"{req.game}={req.rtp}")
