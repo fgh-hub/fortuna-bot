@@ -73,21 +73,25 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opa
 .page.active{display:block}
 @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .section-title{font-size:11px;color:var(--c5);letter-spacing:1.2px;text-transform:uppercase;margin:20px 2px 10px;font-weight:700;text-shadow:0 0 8px rgba(255,209,102,.5);}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;grid-auto-rows:minmax(160px, auto);}
 
-.game-card{min-height:140px;border-radius:18px;border:1px solid rgba(255,80,110,.3);position:relative;overflow:hidden;padding:12px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:var(--shadow);isolation:isolate;backdrop-filter:blur(8px);transition:transform .2s ease, box-shadow .2s ease;cursor:pointer;}
+.game-card{min-height:160px;border-radius:18px;border:1px solid rgba(255,80,110,.3);position:relative;overflow:visible;padding:12px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:var(--shadow);isolation:isolate;backdrop-filter:blur(8px);transition:transform .2s ease, box-shadow .2s ease;cursor:pointer;width:100%;text-align:center;}
 .game-card:active{transform:scale(.96);}
-.game-card:before{content:"";position:absolute;inset:0;z-index:-1;background:repeating-conic-gradient(from 0deg at 50% 40%,rgba(255,255,255,.06) 0deg 8deg,#0000 9deg 17deg)}
+.game-card:before{content:"";position:absolute;inset:0;z-index:-1;border-radius:18px;background:repeating-conic-gradient(from 0deg at 50% 40%,rgba(255,255,255,.06) 0deg 8deg,#0000 9deg 17deg)}
 .game-card.purple{background:linear-gradient(135deg,#b3001b,#ff2e4d 70%)}
 .game-card.green{background:linear-gradient(135deg,#c1121f,#ff6b6b 70%)}
 .game-card.blue{background:linear-gradient(135deg,#7a0014,#ff2e4d 70%)}
 .game-card.red{background:linear-gradient(135deg,#ff6b6b,#ffb84a 70%)}
 .game-card.gold{background:linear-gradient(135deg,#ffb84a,#ff2e4d 70%)}
-.game-card .art{font-size:42px;text-align:center;filter:drop-shadow(0 6px 4px #0006);margin:auto;color:#fff;}
+.game-card .art{font-size:42px;text-align:center;filter:drop-shadow(0 6px 4px #0006);margin:auto;color:#fff;display:flex;align-items:center;justify-content:center;width:52px;height:52px;}
 .game-card .art svg{width:44px;height:44px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;}
-.game-card h2{margin:4px 0 0;text-align:center;font-size:15px;font-weight:900;letter-spacing:-0.5px;text-shadow:0 2px 4px #0007;color:#fff;}
+.game-card h2{margin:4px 0 0;text-align:center;font-size:14px;font-weight:900;letter-spacing:-0.3px;text-shadow:0 2px 4px #0007;color:#fff;line-height:1.2;}
+
 .pill{display:inline-flex;align-items:center;gap:5px;background:rgba(20,6,12,.7);border:1px solid rgba(255,255,255,.2);border-radius:20px;padding:3px 8px;font-size:10px;font-weight:700;align-self:flex-start;color:#fff;}
 .dot{width:6px;height:6px;background:var(--c5);border-radius:50%;box-shadow:0 0 6px var(--c5)}
+
+.help-btn{position:absolute;top:8px;right:8px;z-index:5;width:26px;height:26px;border-radius:50%;background:rgba(10,2,6,.75);border:1px solid rgba(255,255,255,.35);color:var(--c5);font-weight:900;font-size:14px;display:grid;place-items:center;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.5);transition:.15s;}
+.help-btn:active{transform:scale(.88);background:var(--c1);color:#fff;}
 
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
 .stat{border:1px solid var(--line);background:rgba(20,6,12,.6);backdrop-filter:blur(8px);border-radius:16px;padding:12px;display:flex;align-items:center;gap:10px;min-height:64px;transition:.2s;}
@@ -105,9 +109,11 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opa
 
 .game-screen{position:fixed;inset:0;z-index:200;background:var(--bg);display:none;flex-direction:column;transform:translateY(100%);transition:transform 0.3s cubic-bezier(0.25,0.8,0.25,1)}
 .game-screen.active{display:flex;transform:translateY(0)}
-.game-header{display:flex;align-items:center;padding:14px 16px;gap:14px;border-bottom:1px solid var(--line);background:linear-gradient(90deg,rgba(255,46,77,.15),rgba(179,0,27,.18));backdrop-filter:blur(12px);}
+.game-header{display:flex;align-items:center;padding:14px 16px;gap:14px;border-bottom:1px solid var(--line);background:linear-gradient(90deg,rgba(255,46,77,.15),rgba(179,0,27,.18));backdrop-filter:blur(12px);position:relative;}
 .game-header .back-btn{background:none;border:none;color:#fff;font-size:22px;cursor:pointer}
-.game-header h2{margin:0;font-size:16px;font-weight:700;color:var(--c5);}
+.game-header h2{margin:0;font-size:16px;font-weight:700;color:var(--c5);flex:1;}
+.game-header .game-help-btn{width:34px;height:34px;border-radius:50%;background:rgba(255,46,77,.2);border:1px solid rgba(255,255,255,.3);color:var(--c5);font-size:17px;font-weight:900;display:grid;place-items:center;cursor:pointer;}
+.game-header .game-help-btn:active{transform:scale(.9);}
 .game-body{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;align-items:center}
 .glass-panel{background:rgba(20,6,12,.78);backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:16px;padding:16px;width:100%;max-width:400px;box-shadow:0 0 25px rgba(255,46,77,.15);}
 
@@ -121,11 +127,10 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opa
 .action-btn:active{transform:scale(.98);}
 .action-btn:disabled{background:var(--bg-panel2);color:var(--muted);cursor:not-allowed;box-shadow:none;}
 
-/* ПРОФИЛЬ */
 .profile-container{display:flex;flex-direction:column;align-items:center;padding:20px 0;perspective:1200px;}
-.card-scene{width:100%;max-width:340px;height:200px;position:relative;transform-style:preserve-3d;transition:transform 0.1s linear;cursor:grab;user-select:none;touch-action:none;}
+.card-scene{width:100%;max-width:340px;height:200px;position:relative;transform-style:preserve-3d;transition:transform 0.15s ease-out;cursor:grab;user-select:none;touch-action:none;}
 .card-scene:active{cursor:grabbing}
-.card-scene.flipped{transition:transform 0.6s cubic-bezier(0.4,0.2,0.2,1)}
+.card-scene.snapping{transition:transform 0.6s cubic-bezier(0.25,0.8,0.25,1);}
 .card-face{position:absolute;inset:0;border-radius:20px;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 20px 50px rgba(0,0,0,0.85),inset 0 1px 0 rgba(255,255,255,0.3),0 0 30px rgba(255,46,77,.35);overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;padding:20px;background:linear-gradient(135deg,#ff2e4d 0%,#b3001b 50%,#7a0014 100%);border:1px solid rgba(255,255,255,0.3);}
 .card-face::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 20% 20%,rgba(255,255,255,0.3) 0%,transparent 40%),radial-gradient(circle at 80% 80%,rgba(255,209,102,0.35) 0%,transparent 40%),repeating-linear-gradient(45deg,rgba(255,255,255,0.05) 0px,rgba(255,255,255,0.05) 1px,transparent 1px,transparent 8px);pointer-events:none;}
 .card-front{transform:rotateY(0deg)}
@@ -152,7 +157,6 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opa
 .card-back-hint{font-size:9px;color:rgba(255,255,255,.7)}
 .card-hint{margin-top:16px;font-size:11px;color:var(--muted);text-align:center;display:flex;align-items:center;gap:6px;justify-content:center;}
 
-/* ЗАДАНИЯ */
 .quest-list{padding:0 14px;display:flex;flex-direction:column;gap:10px}
 .quest{background:rgba(20,6,12,.7);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:16px;padding:12px;display:flex;align-items:center;gap:12px;transition:.2s;}
 .quest.done{border-color:var(--success);opacity:.75}
@@ -167,7 +171,6 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opa
 .quest .q-reward.claimed{background:rgba(255,255,255,.1);color:var(--muted)}
 .quest .q-reward.locked{background:rgba(255,255,255,.08);color:var(--muted)}
 
-/* МАГАЗИН */
 .shop-tabs{display:flex;gap:6px;padding:0 14px 10px;overflow-x:auto;}
 .shop-tab{flex-shrink:0;height:34px;padding:0 14px;background:var(--bg-panel2);border:1px solid var(--line);border-radius:10px;color:var(--text);font-weight:800;cursor:pointer;font-size:11px;text-transform:uppercase;letter-spacing:.5px;transition:.15s;}
 .shop-tab.active{background:var(--c1);color:#fff;border-color:var(--c1);}
@@ -182,14 +185,12 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opa
 .shop-item .s-price{background:linear-gradient(135deg,#ff2e4d,#b3001b);color:#fff;padding:6px 12px;border-radius:10px;font-size:12px;font-weight:900;font-family:'JetBrains Mono',monospace;white-space:nowrap;flex-shrink:0;}
 .shop-item.owned .s-price{background:rgba(255,255,255,.1);color:var(--muted);}
 
-/* КОЛЕСО */
 .wheel-wrap{position:relative;width:260px;height:260px;margin:20px auto;}
 .wheel-svg{width:100%;height:100%;transition:transform 4s cubic-bezier(.17,.67,.12,1);filter:drop-shadow(0 10px 30px rgba(0,0,0,.6));}
 .wheel-pointer{position:absolute;top:-10px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:14px solid transparent;border-right:14px solid transparent;border-top:24px solid var(--c5);filter:drop-shadow(0 2px 6px rgba(0,0,0,.6));z-index:2;}
 .wheel-center{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:66px;height:66px;border-radius:50%;background:var(--bg);border:3px solid var(--c1);display:grid;place-items:center;font-size:12px;font-weight:900;color:var(--c1);text-transform:uppercase;box-shadow:0 0 20px rgba(255,46,77,.5);pointer-events:none;}
 .wheel-result{text-align:center;font-size:18px;font-weight:900;color:var(--c3);min-height:28px;font-family:'JetBrains Mono',monospace;margin-top:10px;}
 
-/* СЛОТЫ / ПЛИНКО / КОСТИ / БАШНЯ */
 .machine-title{text-align:center;font-family:'Impact',sans-serif;font-size:22px;color:var(--c5);text-transform:uppercase;letter-spacing:2px;margin-bottom:12px;text-shadow:0 0 10px rgba(255,209,102,.7),0 0 20px rgba(255,46,77,.6)}
 .reels-window{background:#000;border-radius:10px;padding:6px;display:flex;justify-content:space-between;gap:6px;margin-bottom:12px;height:90px;overflow:hidden}
 .reel{flex:1;background:linear-gradient(to right,#ccc 0%,#fff 20%,#fff 80%,#ccc 100%);border-radius:5px;position:relative;overflow:hidden}
@@ -244,6 +245,12 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opa
 .booster .b-name{font-size:13px;font-weight:800;color:#fff}
 .booster .b-desc{font-size:11px;color:var(--muted)}
 .booster .b-price{background:linear-gradient(135deg,#ff2e4d,#b3001b);color:#fff;padding:6px 12px;border-radius:10px;font-size:12px;font-weight:900;font-family:'JetBrains Mono',monospace;white-space:nowrap;}
+
+.rule-body{font-size:13px;line-height:1.55;color:var(--text);}
+.rule-body p{margin:8px 0;}
+.rule-body ul{margin:8px 0;padding-left:18px;}
+.rule-body li{margin:4px 0;}
+.rule-highlight{color:var(--c5);font-weight:900;font-family:'JetBrains Mono',monospace;background:rgba(255,209,102,.12);padding:1px 5px;border-radius:4px;}
 </style>
 </head>
 <body>
@@ -272,19 +279,48 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opa
     <section class="page active" id="gamesPage">
       <div class="banner"><div><strong>FORTUNA</strong><small>ИГРАЙ • ПОБЕЖДАЙ • ПОЛУЧАЙ</small></div></div>
       <div class="grid2">
-        <button class="game-card purple" onclick="openGame('pvp')"><span class="pill"><i class="dot"></i> PVP</span><div class="art"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg></div><h2>ДУЭЛЬ</h2></button>
-        <button class="game-card green" onclick="openGame('slots')"><span class="pill">JACKPOT</span><div class="art"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><line x1="9" y1="5" x2="9" y2="19"/><line x1="15" y1="5" x2="15" y2="19"/><circle cx="6" cy="12" r="1" fill="currentColor"/><circle cx="12" cy="12" r="1" fill="currentColor"/><circle cx="18" cy="12" r="1" fill="currentColor"/></svg></div><h2>СЛОТЫ</h2></button>
+        <div class="game-card purple" onclick="openGame('pvp')">
+          <button class="help-btn" onclick="event.stopPropagation(); openGameInfo('pvp')">?</button>
+          <span class="pill"><i class="dot"></i> PVP</span>
+          <div class="art"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg></div>
+          <h2>ДУЭЛЬ</h2>
+        </div>
+        <div class="game-card green" onclick="openGame('slots')">
+          <button class="help-btn" onclick="event.stopPropagation(); openGameInfo('slots')">?</button>
+          <span class="pill">JACKPOT</span>
+          <div class="art"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><line x1="9" y1="5" x2="9" y2="19"/><line x1="15" y1="5" x2="15" y2="19"/><circle cx="6" cy="12" r="1" fill="currentColor"/><circle cx="12" cy="12" r="1" fill="currentColor"/><circle cx="18" cy="12" r="1" fill="currentColor"/></svg></div>
+          <h2>СЛОТЫ</h2>
+        </div>
       </div>
+
       <div class="stats">
         <div class="stat"><div class="stat-icon">☰</div><div><small>ВСЕГО СТАВОК</small><b id="statBets">0</b></div></div>
         <div class="stat"><div class="stat-icon">⌁</div><div><small>ОБОРОТ</small><b id="statTurnover">0 <span class="token" style="width:18px;height:18px;font-size:10px;"><span>F</span></span></b></div></div>
       </div>
+
       <div class="section-title">Соло игры</div>
       <div class="grid2">
-        <button class="game-card red" onclick="openGame('tower')"><div class="art"><svg viewBox="0 0 24 24"><rect x="6" y="14" width="12" height="4" rx="1"/><rect x="6" y="9" width="12" height="4" rx="1"/><rect x="6" y="4" width="12" height="4" rx="1"/></svg></div><h2>TOWER RUSH</h2></button>
-        <button class="game-card blue" onclick="openGame('plinko')"><div class="art"><svg viewBox="0 0 24 24"><circle cx="12" cy="4" r="1.5" fill="currentColor"/><circle cx="8" cy="9" r="1" fill="currentColor"/><circle cx="16" cy="9" r="1" fill="currentColor"/><circle cx="5" cy="14" r="1" fill="currentColor"/><circle cx="12" cy="14" r="1" fill="currentColor"/><circle cx="19" cy="14" r="1" fill="currentColor"/><line x1="3" y1="20" x2="21" y2="20"/></svg></div><h2>PLINKO</h2></button>
-        <button class="game-card purple" onclick="openGame('dice')"><div class="art"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="8.5" cy="8.5" r="1" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1" fill="currentColor"/><circle cx="12" cy="12" r="1" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1" fill="currentColor"/></svg></div><h2>КОСТИ</h2></button>
-        <button class="game-card gold" onclick="openGame('wheel')"><span class="pill" style="background:rgba(255,209,102,.25);border-color:#ffd166;color:#ffd166">1/ДЕНЬ</span><div class="art"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="2" x2="12" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="5" y1="5" x2="19" y2="19"/><line x1="19" y1="5" x2="5" y2="19"/></svg></div><h2>КОЛЕСО</h2></button>
+        <div class="game-card red" onclick="openGame('tower')">
+          <button class="help-btn" onclick="event.stopPropagation(); openGameInfo('tower')">?</button>
+          <div class="art"><svg viewBox="0 0 24 24"><rect x="6" y="14" width="12" height="4" rx="1"/><rect x="6" y="9" width="12" height="4" rx="1"/><rect x="6" y="4" width="12" height="4" rx="1"/></svg></div>
+          <h2>TOWER RUSH</h2>
+        </div>
+        <div class="game-card blue" onclick="openGame('plinko')">
+          <button class="help-btn" onclick="event.stopPropagation(); openGameInfo('plinko')">?</button>
+          <div class="art"><svg viewBox="0 0 24 24"><circle cx="12" cy="4" r="1.5" fill="currentColor"/><circle cx="8" cy="9" r="1" fill="currentColor"/><circle cx="16" cy="9" r="1" fill="currentColor"/><circle cx="5" cy="14" r="1" fill="currentColor"/><circle cx="12" cy="14" r="1" fill="currentColor"/><circle cx="19" cy="14" r="1" fill="currentColor"/><line x1="3" y1="20" x2="21" y2="20"/></svg></div>
+          <h2>PLINKO</h2>
+        </div>
+        <div class="game-card purple" onclick="openGame('dice')">
+          <button class="help-btn" onclick="event.stopPropagation(); openGameInfo('dice')">?</button>
+          <div class="art"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="8.5" cy="8.5" r="1" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1" fill="currentColor"/><circle cx="12" cy="12" r="1" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1" fill="currentColor"/></svg></div>
+          <h2>КОСТИ</h2>
+        </div>
+        <div class="game-card gold" onclick="openGame('wheel')">
+          <button class="help-btn" onclick="event.stopPropagation(); openGameInfo('wheel')">?</button>
+          <span class="pill" style="background:rgba(255,209,102,.25);border-color:#ffd166;color:#ffd166">1/ДЕНЬ</span>
+          <div class="art"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="2" x2="12" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="5" y1="5" x2="19" y2="19"/><line x1="19" y1="5" x2="5" y2="19"/></svg></div>
+          <h2>КОЛЕСО</h2>
+        </div>
       </div>
     </section>
 
@@ -336,10 +372,10 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opa
           <div class="card-face card-back">
             <div class="card-back-magnetic"></div>
             <div><div class="card-back-label">Номер карты</div><div class="card-back-number" id="cardNumber">0000 0000 0000 0000</div><div class="card-back-cvv">CVV <span id="cardCvv">***</span></div></div>
-            <div class="card-back-footer"><div class="card-back-logo">FORTUNA</div><div class="card-back-hint">Потяните, чтобы перевернуть</div></div>
+            <div class="card-back-footer"><div class="card-back-logo">FORTUNA</div><div class="card-back-hint">Вращайте карту пальцем</div></div>
           </div>
         </div>
-        <div class="card-hint">🔄 Потяните карту</div>
+        <div class="card-hint">🔄 Вращайте карту пальцем</div>
       </div>
 
       <div class="stats" style="margin-top:20px;padding:0 14px;">
@@ -398,8 +434,19 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opa
   </div>
 </div>
 
+<div class="modal" id="gameInfoModal" onclick="if(event.target===this)closeGameInfo()">
+  <div class="sheet">
+    <div class="sheet-head"><h2 id="gameInfoTitle">Правила</h2><button class="close" onclick="closeGameInfo()">×</button></div>
+    <div class="rule-body" id="gameInfoBody"></div>
+  </div>
+</div>
+
 <div class="game-screen" id="gameScreen">
-  <div class="game-header"><button class="back-btn" onclick="closeGame()">←</button><h2 id="gameTitle">Игра</h2></div>
+  <div class="game-header">
+    <button class="back-btn" onclick="closeGame()">←</button>
+    <h2 id="gameTitle">Игра</h2>
+    <button class="game-help-btn" onclick="openGameInfo(currentGame)" title="Правила">?</button>
+  </div>
   <div class="game-body" id="gameBody"></div>
 </div>
 
@@ -481,8 +528,73 @@ function canBet(amount) {
   return true;
 }
 
-// ===== ЗАДАНИЯ =====
-const quests = [
+// ===== СПРАВКА ПО ИГРАМ =====
+const GAME_INFO = {
+  pvp: {
+    title: 'Дуэль (PVP)',
+    html: `<p><b>Как играть:</b> сделайте ставку и нажмите «Найти игру».</p>
+      <p><b>Шанс победы:</b> <span class="rule-highlight">45%</span>.</p>
+      <p><b>Выигрыш:</b> ставка × <span class="rule-highlight">1.9</span> × множитель бустеров.</p>
+      <p><b>Валютa:</b> при победе начисляется <span class="rule-highlight">ставка × 1.9</span>; при поражении ставка списывается.</p>
+      <p><b>RTP:</b> ~85.5% (house edge 14.5%).</p>`
+  },
+  slots: {
+    title: 'Слоты',
+    html: `<p><b>Как играть:</b> введите ставку и нажмите «SPIN».</p>
+      <p><b>Шанс выигрыша:</b> <span class="rule-highlight">38%</span>.</p>
+      <p><b>Выигрыш:</b> ставка × <span class="rule-highlight">2.0</span> × множитель бустеров.</p>
+      <p><b>Валютa:</b> при выигрыше начисляется <span class="rule-highlight">ставка × 2</span>; при проигрыше ставка сгорает.</p>
+      <p><b>RTP:</b> ~76% (house edge 24%).</p>`
+  },
+  plinko: {
+    title: 'Плинко',
+    html: `<p><b>Как играть:</b> выберите сложность, введите ставку и нажмите «Бросить».</p>
+      <p><b>Шанс выигрыша:</b> <span class="rule-highlight">45%</span>.</p>
+      <p><b>Выигрыш:</b> ставка × <span class="rule-highlight">1.8</span> × множитель бустеров.</p>
+      <p><b>Валютa:</b> при успехе — <span class="rule-highlight">+ставка × 1.8</span>; при неудаче — ставка списывается.</p>
+      <p><b>RTP:</b> ~81% (house edge 19%).</p>`
+  },
+  tower: {
+    title: 'Tower Rush',
+    html: `<p><b>Как играть:</b> сделайте ставку, затем стройте этажи кнопкой «Построить».</p>
+      <p><b>Риск:</b> каждый этаж может обрушиться с шансом <span class="rule-highlight">40%</span>.</p>
+      <p><b>Выигрыш:</b> можно забрать в любой момент кнопкой «Забрать».</p>
+      <p><b>Валютa:</b> при обрушении ставка и банк сгорают; при выводе — начисляется банк.</p>
+      <p><b>RTP:</b> ~90% (house edge 10%).</p>`
+  },
+  dice: {
+    title: 'Кости',
+    html: `<p><b>Как играть:</b> введите ставку и нажмите «Бросить».</p>
+      <p><b>Шанс победы:</b> <span class="rule-highlight">48%</span>.</p>
+      <p><b>Выигрыш:</b> ставка × <span class="rule-highlight">1.85</span> × множитель бустеров.</p>
+      <p><b>Валютa:</b> при победе — <span class="rule-highlight">+ставка × 1.85</span>; при поражении — ставка списывается.</p>
+      <p><b>RTP:</b> ~88.8% (house edge 11.2%).</p>`
+  },
+  wheel: {
+    title: 'Колесо Фортуны',
+    html: `<p><b>Как играть:</b> колесо доступно <span class="rule-highlight">1 раз в 24 часа</span>. Нажмите «Крутить».</p>
+      <p><b>Призы и шансы:</b></p>
+      <ul><li><span class="rule-highlight">1 F</span> — 50%</li>
+      <li><span class="rule-highlight">2.5 F</span> — 30%</li>
+      <li><span class="rule-highlight">5 F</span> — 15%</li>
+      <li><span class="rule-highlight">10 F</span> — 4%</li>
+      <li><span class="rule-highlight">50 F</span> — 1%</li></ul>
+      <p><b>Валютa:</b> приз сразу зачисляется на баланс.</p>
+      <p><b>RTP:</b> ~72% (house edge 28%).</p>`
+  }
+};
+
+function openGameInfo(gameId) {
+  const info = GAME_INFO[gameId];
+  if (!info) return;
+  $('gameInfoTitle').textContent = info.title;
+  $('gameInfoBody').innerHTML = info.html;
+  $('gameInfoModal').classList.add('open');
+}
+function closeGameInfo() { $('gameInfoModal').classList.remove('open'); }
+
+// ===== ЗАДАНИЯ (загрузка с сервера + fallback) =====
+let quests = [
   { id: 'bet10', name: 'Сделай 10 ставок', desc: 'Любая игра', target: 10, reward: 5, type: 'bets' },
   { id: 'bet50', name: 'Сделай 50 ставок', desc: 'Любая игра', target: 50, reward: 20, type: 'bets' },
   { id: 'turnover1000', name: 'Оборот 1000 F', desc: 'Сумма всех ставок', target: 1000, reward: 15, type: 'turnover' },
@@ -490,6 +602,25 @@ const quests = [
   { id: 'win3', name: 'Выиграй 3 раза', desc: 'Любая игра', target: 3, reward: 10, type: 'wins' }
 ];
 let claimedQuests = JSON.parse(localStorage.getItem('claimed_quests') || '[]');
+
+async function loadQuestsFromServer() {
+  try {
+    const data = await apiRequest('/api/quests');
+    if (data && Array.isArray(data.quests) && data.quests.length > 0) {
+      quests = data.quests.map(q => ({
+        id: q.id,
+        name: q.name,
+        desc: q.description || '',
+        target: q.target,
+        reward: q.reward,
+        type: q.type
+      }));
+    }
+  } catch (e) {
+    console.warn('Квесты с сервера не загружены, fallback');
+  }
+  renderQuests();
+}
 
 function getQuestProgress(q) {
   if (q.type === 'bets') return Math.min(totalBets, q.target);
@@ -629,9 +760,8 @@ async function loadShop() {
     shopOwnedCache = data.owned || [];
     renderShop();
   } catch (e) {
-    // fallback — локальный список, если бэкенда нет
     shopItemsCache = [
-      { id:'avatar_neon', name:'Аватар: Неон', description:'Светящийся голубой аватар', price:25, category:'cosmetic', payload:'{"color":"#00d2ff"}' },
+      { id:'avatar_neon', name:'Аватар: Неон', description:'Светящийся аватар', price:25, category:'cosmetic', payload:'{"color":"#00d2ff"}' },
       { id:'avatar_gold', name:'Аватар: Золото', description:'Премиальный золотой аватар', price:100, category:'cosmetic', payload:'{"color":"#ffd166"}' },
       { id:'frame_gold', name:'Рамка: Золото', description:'Золотая рамка вокруг аватара', price:50, category:'cosmetic', payload:'{"frame":"gold"}' },
       { id:'badge_highroller', name:'Значок: Хайроллер', description:'Для тех, кто не мелочится', price:250, category:'cosmetic', payload:'{"badge":"highroller"}' },
@@ -700,7 +830,6 @@ async function buyShopItem(itemId) {
     loadProfileCosmetics();
     tg.HapticFeedback.notificationOccurred('success');
   } catch (e) {
-    // локальный fallback (если бэкенда нет — просто списываем)
     if (item.category === 'cosmetic') {
       currentBalance = round2(currentBalance - item.price);
       shopOwnedCache.push(itemId);
@@ -765,13 +894,76 @@ function applyCosmeticsUI(data) {
   }
 }
 
+// ===== ВРАЩЕНИЕ КАРТЫ =====
+(function initCardRotation() {
+  const scene = $('cardScene');
+  if (!scene) return;
+
+  let rotX = 0, rotY = 0;
+  let dragging = false;
+  let lastX = 0, lastY = 0;
+  let velocityX = 0, velocityY = 0;
+  let lastTime = 0;
+  let inertiaRAF = null;
+
+  function apply() { scene.style.transform = `rotateX(${rotX}deg) rotateY(${rotY}deg)`; }
+
+  scene.addEventListener('pointerdown', (e) => {
+    dragging = true;
+    if (inertiaRAF) { cancelAnimationFrame(inertiaRAF); inertiaRAF = null; }
+    scene.classList.remove('snapping');
+    lastX = e.clientX; lastY = e.clientY; lastTime = performance.now();
+    velocityX = 0; velocityY = 0;
+    try { scene.setPointerCapture(e.pointerId); } catch(_){}
+  });
+
+  scene.addEventListener('pointermove', (e) => {
+    if (!dragging) return;
+    const now = performance.now();
+    const dt = Math.max(1, now - lastTime);
+    const dx = e.clientX - lastX;
+    const dy = e.clientY - lastY;
+    lastX = e.clientX; lastY = e.clientY; lastTime = now;
+    velocityX = dx / dt; velocityY = dy / dt;
+    rotY += dx * 0.6;
+    rotX -= dy * 0.6;
+    rotX = Math.max(-80, Math.min(80, rotX));
+    apply();
+  });
+
+  function endDrag() {
+    if (!dragging) return;
+    dragging = false;
+    function tick() {
+      velocityX *= 0.94; velocityY *= 0.94;
+      rotY += velocityX * 16;
+      rotX -= velocityY * 16;
+      rotX = Math.max(-80, Math.min(80, rotX));
+      apply();
+      if (Math.abs(velocityX) > 0.002 || Math.abs(velocityY) > 0.002) {
+        inertiaRAF = requestAnimationFrame(tick);
+      } else {
+        scene.classList.add('snapping');
+        const nearestY = Math.round(rotY / 180) * 180;
+        rotY = nearestY; rotX = 0;
+        apply();
+      }
+    }
+    inertiaRAF = requestAnimationFrame(tick);
+  }
+
+  scene.addEventListener('pointerup', endDrag);
+  scene.addEventListener('pointercancel', endDrag);
+  scene.addEventListener('pointerleave', () => { if (dragging) endDrag(); });
+})();
+
 // ===== ИГРЫ =====
 let currentGame = '';
 function openGame(gameId) {
   currentGame = gameId;
   $('gameScreen').classList.add('active');
   const titles = { pvp: 'Дуэль', slots: 'Слоты', plinko: 'Плинко', tower: 'Tower Rush', dice: 'Кости', wheel: 'Колесо' };
-  $('gameTitle').textContent = titles[gameId];
+  $('gameTitle').textContent = titles[gameId] || 'Игра';
   if (gameId === 'wheel') { renderWheelGame(); return; }
   renderGame(gameId);
 }
@@ -946,7 +1138,6 @@ function resetTower() {
   $('btn-tower-cashout').disabled = false; $('btn-tower-build').disabled = false;
 }
 
-// --- Прочие ---
 async function playPvp() {
   const bet = getBet('input-pvp'); if (!canBet(bet)) return;
   recordBet(bet);
@@ -1136,7 +1327,7 @@ window.addEventListener('resize', rebuildGarlands);
   setLoadProgress(30);
   await fetchBalanceFromServer();
   setLoadProgress(70);
-  renderQuests();
+  await loadQuestsFromServer();
   updateBalanceUI();
   await loadProfileCosmetics();
   setLoadProgress(100);
