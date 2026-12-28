@@ -11,7 +11,7 @@
   --line:rgba(255,80,110,.22); --muted:#a06a78; --text:#fff0f3;
   --red:#ff2e4d; --darkred:#b3001b; --gold:#ffd166; --green:#10d98a;
 }
-*{box-sizing:border-box}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg);color:var(--text);font:500 14px/1.4 Inter,system-ui,sans-serif;min-height:100vh}
 header{position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:space-between;padding:14px 16px;background:rgba(10,2,6,.9);backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
 header h1{margin:0;font-size:18px;font-weight:900;color:var(--gold)}
@@ -50,6 +50,10 @@ td.num{font-family:'JetBrains Mono',monospace}
 .badge.active{background:rgba(16,217,138,.2);color:var(--green)}
 .toast{position:fixed;bottom:80px;left:50%;transform:translate(-50%,20px);background:linear-gradient(135deg,#ff2e4d,#b3001b);color:#fff;padding:10px 18px;border-radius:10px;font-weight:800;font-size:13px;opacity:0;transition:.25s;pointer-events:none;z-index:100}
 .toast.show{opacity:1;transform:translate(-50%,0)}
+.rtp-row{display:flex;gap:8px;align-items:center;margin-bottom:10px}
+.rtp-label{flex:0 0 110px;font-weight:800;font-size:13px}
+.rtp-input{flex:1;height:40px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;color:#fff;padding:0 12px;font-size:14px;font-weight:700;font-family:'JetBrains Mono',monospace;text-align:center}
+.rtp-pct{font-size:12px;color:var(--muted);min-width:24px;text-align:right}
 </style>
 </head>
 <body>
@@ -90,8 +94,9 @@ td.num{font-family:'JetBrains Mono',monospace}
 
   <div class="tab" id="tab-rtp">
     <div class="card">
-      <p style="color:var(--muted);font-size:12px;margin:0 0 10px">
-        RTP = % возврата игроку. 95% → house edge 5%. Допустимо 0–100.
+      <p style="color:var(--muted);font-size:12px;margin:0 0 12px">
+        RTP = процент возврата игроку. Например, 95% → house edge 5%.
+        Допустимо 0–100. Изменения применяются на сервере.
       </p>
       <div id="rtpList"></div>
     </div>
@@ -186,6 +191,10 @@ document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click
   b.classList.add('active');
   document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
   $('tab-' + b.dataset.tab).classList.add('active');
+  if (b.dataset.tab === 'rtp') loadRtp();
+  if (b.dataset.tab === 'logs') loadLogs();
+  if (b.dataset.tab === 'shop') loadShopAdmin();
+  if (b.dataset.tab === 'users') loadUsers($('userSearch').value);
 }));
 
 // ===== STATS =====
@@ -209,7 +218,7 @@ let usersCache = [];
 async function loadUsers(q=''){
   try {
     const data = await api('/api/admin/users?q=' + encodeURIComponent(q));
-    usersCache = data.users;
+    usersCache = data.users || [];
     renderUsers();
   } catch(e) { toast(e.message); }
 }
@@ -253,25 +262,47 @@ async function unban(userId){
 }
 
 // ===== RTP =====
+const GAME_LABELS = {
+  pvp: 'Дуэль',
+  slots: 'Слоты',
+  plinko: 'Плинко',
+  tower: 'Tower Rush',
+  dice: 'Кости',
+  wheel: 'Колесо'
+};
+
 async function loadRtp(){
+  const container = $('rtpList');
+  if (!container) return;
   try {
     const data = await api('/api/admin/rtp');
-    const labels = { pvp:'Дуэль', slots:'Слоты', plinko:'Плинко', tower:'Tower Rush', dice:'Кости', wheel:'Колесо' };
-    $('rtpList').innerHTML = data.rtp.map(r => `
-      <div class="row" style="margin-bottom:10px">
-        <div style="flex:0 0 110px;font-weight:800;font-size:13px">${labels[r.game] || r.game}</div>
-        <input type="number" min="0" max="100" step="0.1" value="${r.rtp}" id="rtp-${r.game}" style="flex:1">
+    const items = data.rtp || [];
+    if (!items.length) {
+      container.innerHTML = `<div style="color:var(--muted);text-align:center;padding:16px;">Нет данных RTP</div>`;
+      return;
+    }
+    container.innerHTML = items.map(r => `
+      <div class="rtp-row">
+        <div class="rtp-label">${GAME_LABELS[r.game] || r.game}</div>
+        <input type="number" min="0" max="100" step="0.1" value="${r.rtp}" id="rtp-${r.game}" class="rtp-input">
+        <span class="rtp-pct">%</span>
         <button class="btn small" onclick="setRtp('${r.game}')">OK</button>
       </div>
     `).join('');
-  } catch(e) { toast(e.message); }
+  } catch(e) {
+    container.innerHTML = `<div style="color:var(--red);text-align:center;padding:16px;">${e.message}</div>`;
+    toast(e.message);
+  }
 }
+
 async function setRtp(game){
-  const val = parseFloat($('rtp-' + game).value);
-  if (isNaN(val) || val < 0 || val > 100) { toast('RTP 0–100'); return; }
+  const el = $('rtp-' + game);
+  if (!el) { toast('Поле не найдено'); return; }
+  const val = parseFloat(el.value);
+  if (isNaN(val) || val < 0 || val > 100) { toast('RTP должен быть 0–100'); return; }
   try {
     await api('/api/admin/rtp', 'POST', { game, rtp: val });
-    toast(`${game}: RTP = ${val}%`);
+    toast(`${GAME_LABELS[game] || game}: RTP = ${val}%`);
   } catch(e) { toast(e.message); }
 }
 
@@ -377,11 +408,30 @@ async function loadLogs() {
 // ===== LOAD ALL =====
 async function loadAll(){
   await Promise.all([
-    loadStats(), loadUsers(), loadRtp(), loadTx(),
+    loadStats(), loadUsers($('userSearch').value), loadRtp(), loadTx(),
     loadQuests(), loadShopAdmin(), loadLogs()
   ]);
 }
-loadAll();
+
+// ===== INIT WITH AUTH CHECK =====
+(async function initAdmin(){
+  try {
+    // Проверка прав — если 401/403, покажем сообщение
+    await api('/api/admin/stats');
+    await loadAll();
+  } catch (e) {
+    console.error('Admin init error:', e);
+    document.body.innerHTML = `
+      <div style="padding:40px 20px;text-align:center;color:#fff;font-family:Inter,sans-serif;">
+        <h2 style="color:#ff2e4d;font-size:20px;">Доступ запрещён</h2>
+        <p style="color:#a06a78;font-size:14px;">${e.message}</p>
+        <p style="color:#a06a78;font-size:13px;margin-top:12px;">
+          Откройте админку из Telegram-бота, а не из браузера.
+        </p>
+      </div>
+    `;
+  }
+})();
 </script>
 </body>
 </html>
