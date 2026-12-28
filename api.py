@@ -582,6 +582,69 @@ async def root():
     return {"ok": True, "message": "FORTUNA API"}
 
 
+class QuestReq(BaseModel):
+    id: str
+    name: str
+    description: str = ""
+    target: int
+    reward: float
+    type: str = "bets"
+    enabled: int = 1
+
+
+@app.get("/api/quests")
+async def api_quests(user: dict = Depends(get_current_user)):
+    """Публичный список активных квестов для фронта."""
+    async with aiosqlite.connect(DB_PATH) as db:
+        db.row_factory = aiosqlite.Row
+        cur = await db.execute("SELECT * FROM quests WHERE enabled = 1 ORDER BY reward")
+        rows = [dict(r) for r in await cur.fetchall()]
+    return {"quests": rows}
+
+
+@app.post("/api/admin/quests")
+async def admin_quest_upsert(req: QuestReq, user: dict = Depends(require_admin)):
+    async with aiosqlite.connect(DB_PATH) as db:
+        await db.execute(
+            """INSERT INTO quests(id, name, description, target, reward, type, enabled)
+               VALUES (?, ?, ?, ?, ?, ?, ?)
+               ON CONFLICT(id) DO UPDATE SET
+                 name=excluded.name,
+                 description=excluded.description,
+                 target=excluded.target,
+                 reward=excluded.reward,
+                 type=excluded.type,
+                 enabled=excluded.enabled""",
+            (req.id, req.name, req.description, req.target, req.reward, req.type, req.enabled),
+        )
+        await db.commit()
+    await log_admin(user["id"], "quest_upsert", None, req.id)
+    return {"ok": True}
+
+
+@app.post("/api/admin/quests/toggle")
+async def admin_quest_toggle(req: dict, user: dict = Depends(require_admin)):
+    qid = req.get("id")
+    enabled = int(req.get("enabled", 1))
+    if not qid:
+        raise HTTPException(400, "id required")
+    async with aiosqlite.connect(DB_PATH) as db:
+        await db.execute("UPDATE quests SET enabled = ? WHERE id = ?", (enabled, qid))
+        await db.commit()
+    await log_admin(user["id"], "quest_toggle", None, f"{qid}={enabled}")
+    return {"ok": True}
+
+
+@app.get("/api/admin/quests")
+async def admin_quests(user: dict = Depends(require_admin)):
+    async with aiosqlite.connect(DB_PATH) as db:
+        db.row_factory = aiosqlite.Row
+        cur = await db.execute("SELECT * FROM quests ORDER BY id")
+        rows = [dict(r) for r in await cur.fetchall()]
+    return {"quests": rows}
+
+
+
 @app.get("/admin")
 async def admin_page():
     path = os.path.join(STATIC_DIR, "admin.html")
