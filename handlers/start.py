@@ -51,7 +51,7 @@ async def cmd_start(message: Message):
         )
 from aiogram.types import InlineKeyboardMarkup, InlineKeyboardButton, WebAppInfo
 
-@dp.message(Command("start"))
+@router.message(Command("start"))
 async def start(message: types.Message):
     kb = InlineKeyboardMarkup(inline_keyboard=[[
         InlineKeyboardButton(text="🎮 Играть", web_app=WebAppInfo(url="https://fortuna-bot-rg5p.onrender.com/"))
