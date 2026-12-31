@@ -5,9 +5,10 @@ import hmac
 import hashlib
 import random
 from typing import Optional
-from urllib.parse import unquote
+from urllib.parse import parse_qsl
 
 import aiosqlite
+import httpx
 from dotenv import load_dotenv
 from fastapi import FastAPI, Request, HTTPException, Depends
 from fastapi.middleware.cors import CORSMiddleware
@@ -15,18 +16,21 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
-from database import DB_PATH, STAR_RATE, init_db, get_setting, set_setting, log_admin
+from db import (
+    DB_PATH, init_db, get_user, ensure_user,
+    add_balance, get_rtp, log_admin
+)
 
 load_dotenv()
 
 BOT_TOKEN = os.getenv("BOT_TOKEN", "").strip()
 ADMIN_IDS = {int(x) for x in os.getenv("ADMIN_IDS", "").split(",") if x.strip()}
+STAR_RATE = float(os.getenv("STAR_RATE", "0.25"))
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 STATIC_DIR = os.path.join(BASE_DIR, "static")
 
 app = FastAPI(title="FORTUNA API")
-
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -36,29 +40,29 @@ app.add_middleware(
 )
 
 
-# ====== AUTH (Telegram initData) ======
+# ===== AUTH =====
 def verify_init_data(init_data: str) -> Optional[dict]:
     if not init_data:
         return None
     try:
-        pairs = [p.split("=", 1) for p in init_data.split("&")]
-        data = {k: v for k, v in pairs}
-        received_hash = data.pop("hash", None)
+        pairs = dict(parse_qsl(init_data, keep_blank_values=True))
+        received_hash = pairs.pop("hash", None)
         if not received_hash:
             return None
-        check_string = "\n".join(f"{k}={v}" for k, v in sorted(data.items()))
+        check_string = "\n".join(f"{k}={v}" for k, v in sorted(pairs.items()))
         secret_key = hmac.new(b"WebAppData", BOT_TOKEN.encode(), hashlib.sha256).digest()
         calc_hash = hmac.new(secret_key, check_string.encode(), hashlib.sha256).hexdigest()
-        if calc_hash != received_hash:
+        if not hmac.compare_digest(calc_hash, received_hash):
             return None
-        auth_date = int(data.get("auth_date", "0"))
-        if time.time() - auth_date > 86400:
+        auth_date = int(pairs.get("auth_date", "0"))
+        if time.time() - auth_date > 86400 * 7:
             return None
-        user_json = data.get("user")
+        user_json = pairs.get("user")
         if not user_json:
             return None
-        return json.loads(unquote(user_json))
-    except Exception:
+        return json.loads(user_json)
+    except Exception as e:
+        print("verify_init_data error:", e)
         return None
 
 
@@ -76,14 +80,15 @@ def require_admin(user: dict = Depends(get_current_user)) -> dict:
     return user
 
 
-# ====== MODELS ======
+# ===== MODELS =====
 class BetRequest(BaseModel):
     game: str
     bet: float
     win: bool
 
 
-class DepositRequest(BaseModel):
+class StarsInvoiceReq(BaseModel):
+    product_id: str
     stars: int
 
 
@@ -98,11 +103,6 @@ class RtpRequest(BaseModel):
     rtp: float
 
 
-class SettingRequest(BaseModel):
-    key: str
-    value: str
-
-
 class ShopItemReq(BaseModel):
     id: str
     name: str
@@ -114,120 +114,84 @@ class ShopItemReq(BaseModel):
     sort_order: int = 0
 
 
-# ====== DB HELPERS ======
-async def ensure_user(user: dict):
-    async with aiosqlite.connect(DB_PATH) as db:
-        await db.execute(
-            """INSERT INTO users(user_id, username, first_name, created_at, last_seen)
-               VALUES (?, ?, ?, ?, ?)
-               ON CONFLICT(user_id) DO UPDATE SET
-                 username=excluded.username,
-                 first_name=excluded.first_name,
-                 last_seen=excluded.last_seen""",
-            (
-                user["id"],
-                user.get("username", ""),
-                user.get("first_name", ""),
-                int(time.time()),
-                int(time.time()),
-            ),
-        )
-        await db.commit()
+class QuestReq(BaseModel):
+    id: str
+    name: str
+    description: str = ""
+    target: int
+    reward: float
+    type: str = "bets"
+    enabled: int = 1
 
 
-async def get_user_row(user_id: int) -> Optional[dict]:
-    async with aiosqlite.connect(DB_PATH) as db:
-        db.row_factory = aiosqlite.Row
-        cur = await db.execute("SELECT * FROM users WHERE user_id = ?", (user_id,))
-        row = await cur.fetchone()
-        return dict(row) if row else None
-
-
-async def add_balance(user_id: int, amount: float, tx_type: str, game: str = None, meta: str = None):
-    async with aiosqlite.connect(DB_PATH) as db:
-        await db.execute(
-            "UPDATE users SET balance = balance + ? WHERE user_id = ?",
-            (amount, user_id),
-        )
-        await db.execute(
-            "INSERT INTO transactions(user_id, type, amount, game, meta, created_at) "
-            "VALUES (?, ?, ?, ?, ?, ?)",
-            (user_id, tx_type, amount, game, meta, int(time.time())),
-        )
-        await db.commit()
-
-
-async def get_rtp(game: str) -> float:
-    async with aiosqlite.connect(DB_PATH) as db:
-        cur = await db.execute("SELECT rtp FROM game_rtp WHERE game = ?", (game,))
-        row = await cur.fetchone()
-        return row[0] if row else 90.0
-
-
-# ====== HEALTH ======
+# ===== HEALTH =====
 @app.get("/health")
 async def health():
     return {"ok": True, "admin_exists": os.path.exists(os.path.join(STATIC_DIR, "admin.html"))}
 
 
-# ====== GAME API ======
+# ===== GAME API =====
 @app.get("/api/balance")
 async def api_balance(user: dict = Depends(get_current_user)):
-    await ensure_user(user)
-    row = await get_user_row(user["id"])
+    uid = user["id"]
+    await ensure_user(uid, user.get("username", ""), user.get("first_name", ""))
+    row = await get_user(uid)
     if row["is_banned"]:
-        raise HTTPException(status_code=403, detail=f"Banned: {row['ban_reason'] or 'нарушение правил'}")
+        raise HTTPException(403, f"Banned: {row['ban_reason'] or 'нарушение правил'}")
     return {"balance": row["balance"], "is_banned": False}
 
 
 @app.post("/api/bet")
 async def api_bet(req: BetRequest, user: dict = Depends(get_current_user)):
-    await ensure_user(user)
-    row = await get_user_row(user["id"])
+    uid = user["id"]
+    await ensure_user(uid, user.get("username", ""), user.get("first_name", ""))
+    row = await get_user(uid)
     if row["is_banned"]:
-        raise HTTPException(status_code=403, detail="Banned")
+        raise HTTPException(403, "Banned")
     if row["balance"] < req.bet:
-        raise HTTPException(status_code=400, detail="Insufficient funds")
+        raise HTTPException(400, "Insufficient funds")
 
     rtp = await get_rtp(req.game)
     payout = req.bet * (rtp / 100.0) if req.win else 0.0
 
     async with aiosqlite.connect(DB_PATH) as db:
-        await db.execute("UPDATE users SET balance = balance - ? WHERE user_id = ?", (req.bet, user["id"]))
+        await db.execute("UPDATE users SET balance = balance - ? WHERE tg_id = ?", (req.bet, uid))
         if payout > 0:
-            await db.execute("UPDATE users SET balance = balance + ? WHERE user_id = ?", (payout, user["id"]))
+            await db.execute("UPDATE users SET balance = balance + ? WHERE tg_id = ?", (payout, uid))
         await db.execute(
-            "INSERT INTO game_bets(user_id, game, bet, win, created_at) VALUES (?, ?, ?, ?, ?)",
-            (user["id"], req.game, req.bet, payout, int(time.time())),
+            "INSERT INTO game_bets(tg_id, game, bet, win, created_at) VALUES (?, ?, ?, ?, ?)",
+            (uid, req.game, req.bet, payout, int(time.time())),
         )
         await db.execute(
-            "INSERT INTO transactions(user_id, type, amount, game, created_at) VALUES (?, 'bet', ?, ?, ?)",
-            (user["id"], -req.bet, req.game, int(time.time())),
+            "INSERT INTO transactions(tg_id, type, amount, game, created_at) VALUES (?, 'bet', ?, ?, ?)",
+            (uid, -req.bet, req.game, int(time.time())),
         )
         if payout > 0:
             await db.execute(
-                "INSERT INTO transactions(user_id, type, amount, game, created_at) VALUES (?, 'win', ?, ?, ?)",
-                (user["id"], payout, req.game, int(time.time())),
+                "INSERT INTO transactions(tg_id, type, amount, game, created_at) VALUES (?, 'win', ?, ?, ?)",
+                (uid, payout, req.game, int(time.time())),
             )
         await db.commit()
 
-    new_row = await get_user_row(user["id"])
+    new_row = await get_user(uid)
     return {"balance": new_row["balance"], "win": payout}
 
 
-@app.post("/api/deposit")
-async def api_deposit(req: DepositRequest, user: dict = Depends(get_current_user)):
-    await ensure_user(user)
-    amount = round(req.stars * STAR_RATE, 2)
-    await add_balance(user["id"], amount, "deposit", meta=f"stars={req.stars}")
-    row = await get_user_row(user["id"])
-    return {"balance": row["balance"], "amount": amount}
+# ===== QUESTS (public) =====
+@app.get("/api/quests")
+async def api_quests(user: dict = Depends(get_current_user)):
+    async with aiosqlite.connect(DB_PATH) as db:
+        db.row_factory = aiosqlite.Row
+        cur = await db.execute("SELECT * FROM quests WHERE enabled = 1 ORDER BY reward")
+        rows = [dict(r) for r in await cur.fetchall()]
+    return {"quests": rows}
 
 
-# ====== SHOP API ======
+# ===== SHOP (public) =====
 @app.get("/api/shop")
 async def shop_list(user: dict = Depends(get_current_user)):
-    await ensure_user(user)
+    uid = user["id"]
+    await ensure_user(uid, user.get("username", ""), user.get("first_name", ""))
     async with aiosqlite.connect(DB_PATH) as db:
         db.row_factory = aiosqlite.Row
         cur = await db.execute(
@@ -235,11 +199,11 @@ async def shop_list(user: dict = Depends(get_current_user)):
             "FROM shop_items WHERE enabled = 1 ORDER BY category, sort_order, price"
         )
         items = [dict(r) for r in await cur.fetchall()]
-        cur = await db.execute("SELECT item_id FROM user_items WHERE user_id = ?", (user["id"],))
+        cur = await db.execute("SELECT item_id FROM user_items WHERE tg_id = ?", (uid,))
         owned = [r["item_id"] for r in await cur.fetchall()]
         cur = await db.execute(
-            "SELECT tier, expires_at FROM vip_subscriptions WHERE user_id = ? AND expires_at > ?",
-            (user["id"], int(time.time())),
+            "SELECT tier, expires_at FROM vip_subscriptions WHERE tg_id = ? AND expires_at > ?",
+            (uid, int(time.time())),
         )
         vips = [dict(r) for r in await cur.fetchall()]
     return {"items": items, "owned": owned, "vip": vips}
@@ -250,8 +214,9 @@ async def shop_buy(req: dict, user: dict = Depends(get_current_user)):
     item_id = req.get("item_id")
     if not item_id:
         raise HTTPException(400, "item_id required")
-    await ensure_user(user)
-    row = await get_user_row(user["id"])
+    uid = user["id"]
+    await ensure_user(uid, user.get("username", ""), user.get("first_name", ""))
+    row = await get_user(uid)
     if row["is_banned"]:
         raise HTTPException(403, "Banned")
 
@@ -264,8 +229,8 @@ async def shop_buy(req: dict, user: dict = Depends(get_current_user)):
 
         if item["category"] == "cosmetic":
             cur = await db.execute(
-                "SELECT 1 FROM user_items WHERE user_id = ? AND item_id = ?",
-                (user["id"], item_id),
+                "SELECT 1 FROM user_items WHERE tg_id = ? AND item_id = ?",
+                (uid, item_id),
             )
             if await cur.fetchone():
                 raise HTTPException(400, "Already owned")
@@ -274,8 +239,8 @@ async def shop_buy(req: dict, user: dict = Depends(get_current_user)):
             raise HTTPException(400, "Insufficient funds")
 
         await db.execute(
-            "UPDATE users SET balance = balance - ? WHERE user_id = ?",
-            (item["price"], user["id"]),
+            "UPDATE users SET balance = balance - ? WHERE tg_id = ?",
+            (item["price"], uid),
         )
 
         payload = {}
@@ -284,74 +249,94 @@ async def shop_buy(req: dict, user: dict = Depends(get_current_user)):
         except Exception:
             pass
 
+        result_msg = f"Куплено: {item['name']}"
+
         if item["category"] == "cosmetic":
             await db.execute(
-                "INSERT OR REPLACE INTO user_items(user_id, item_id, bought_at) VALUES (?, ?, ?)",
-                (user["id"], item_id, int(time.time())),
+                "INSERT OR REPLACE INTO user_items(tg_id, item_id, bought_at) VALUES (?, ?, ?)",
+                (uid, item_id, int(time.time())),
             )
-            result_msg = f"Куплено: {item['name']}"
-
         elif item["category"] == "ticket":
             chance = float(payload.get("chance", 0.01))
             prize = float(payload.get("prize", 250))
             if random.random() < chance:
                 await db.execute(
-                    "UPDATE users SET balance = balance + ? WHERE user_id = ?",
-                    (prize, user["id"]),
+                    "UPDATE users SET balance = balance + ? WHERE tg_id = ?",
+                    (prize, uid),
                 )
-                await db.execute(
-                    "INSERT INTO transactions(user_id, type, amount, meta, created_at) "
-                    "VALUES (?, 'ticket_win', ?, ?, ?)",
-                    (user["id"], prize, item_id, int(time.time())),
-                )
-                result_msg = f"🎉 Джекпот! +{prize:.2f} F"
+                result_msg = f"Джекпот! +{prize:.2f} F"
             else:
                 result_msg = "Билет пустой"
-
         elif item["category"] == "vip":
             tier = payload.get("tier", "silver")
             days = int(payload.get("days", 7))
             expires = int(time.time()) + days * 86400
             await db.execute(
-                "INSERT OR REPLACE INTO vip_subscriptions(user_id, tier, expires_at) VALUES (?, ?, ?)",
-                (user["id"], tier, expires),
+                "INSERT OR REPLACE INTO vip_subscriptions(tg_id, tier, expires_at) VALUES (?, ?, ?)",
+                (uid, tier, expires),
             )
             result_msg = f"VIP {tier} активирован на {days} дн."
-        else:
-            result_msg = f"Куплено: {item['name']}"
 
         await db.execute(
-            "INSERT INTO transactions(user_id, type, amount, meta, created_at) "
+            "INSERT INTO transactions(tg_id, type, amount, meta, created_at) "
             "VALUES (?, 'shop', ?, ?, ?)",
-            (user["id"], -item["price"], item_id, int(time.time())),
+            (uid, -item["price"], item_id, int(time.time())),
         )
         await db.commit()
 
-    new_row = await get_user_row(user["id"])
+    new_row = await get_user(uid)
     return {"balance": new_row["balance"], "message": result_msg}
 
 
 @app.get("/api/profile/items")
 async def profile_items(user: dict = Depends(get_current_user)):
+    uid = user["id"]
     async with aiosqlite.connect(DB_PATH) as db:
         db.row_factory = aiosqlite.Row
         cur = await db.execute(
             "SELECT si.id, si.name, si.category, si.payload "
             "FROM user_items ui JOIN shop_items si ON ui.item_id = si.id "
-            "WHERE ui.user_id = ?",
-            (user["id"],),
+            "WHERE ui.tg_id = ?",
+            (uid,),
         )
         items = [dict(r) for r in await cur.fetchall()]
         cur = await db.execute(
             "SELECT tier, expires_at FROM vip_subscriptions "
-            "WHERE user_id = ? AND expires_at > ? ORDER BY expires_at DESC",
-            (user["id"], int(time.time())),
+            "WHERE tg_id = ? AND expires_at > ? ORDER BY expires_at DESC",
+            (uid, int(time.time())),
         )
         vip = [dict(r) for r in await cur.fetchall()]
     return {"items": items, "vip": vip}
 
 
-# ====== ADMIN API ======
+# ===== STARS INVOICE =====
+@app.post("/api/stars/invoice")
+async def create_stars_invoice(req: StarsInvoiceReq, user: dict = Depends(get_current_user)):
+    if req.stars < 1 or req.stars > 100000:
+        raise HTTPException(400, "Invalid stars amount")
+
+    title = "FORTUNA — пополнение"
+    description = f"{req.stars} Stars → {round(req.stars * STAR_RATE, 2)} F"
+    payload = f"deposit:{user['id']}:{req.stars}"
+
+    async with httpx.AsyncClient(timeout=15) as client:
+        r = await client.post(
+            f"https://api.telegram.org/bot{BOT_TOKEN}/createInvoiceLink",
+            json={
+                "title": title,
+                "description": description,
+                "payload": payload,
+                "currency": "XTR",
+                "prices": [{"label": f"{req.stars} Stars", "amount": int(req.stars)}],
+            },
+        )
+    data = r.json()
+    if not data.get("ok"):
+        raise HTTPException(500, f"Telegram API: {data.get('description', 'unknown error')}")
+    return {"invoice_link": data["result"]}
+
+
+# ===== ADMIN =====
 @app.get("/api/admin/stats")
 async def admin_stats(user: dict = Depends(require_admin)):
     async with aiosqlite.connect(DB_PATH) as db:
@@ -368,10 +353,8 @@ async def admin_stats(user: dict = Depends(require_admin)):
         deposits = (await cur.fetchone())["s"]
     edge = (turnover - payouts) / turnover * 100 if turnover > 0 else 0
     return {
-        "users": users,
-        "banned": banned,
-        "turnover": round(turnover, 2),
-        "payouts": round(payouts, 2),
+        "users": users, "banned": banned,
+        "turnover": round(turnover, 2), "payouts": round(payouts, 2),
         "deposits": round(deposits, 2),
         "house_edge": round(edge, 2),
         "profit": round(turnover - payouts, 2),
@@ -379,18 +362,13 @@ async def admin_stats(user: dict = Depends(require_admin)):
 
 
 @app.get("/api/admin/users")
-async def admin_users(
-    user: dict = Depends(require_admin),
-    q: str = "",
-    limit: int = 100,
-    offset: int = 0,
-):
+async def admin_users(user: dict = Depends(require_admin), q: str = "", limit: int = 100, offset: int = 0):
     async with aiosqlite.connect(DB_PATH) as db:
         db.row_factory = aiosqlite.Row
         sql = "SELECT * FROM users"
         params = []
         if q:
-            sql += " WHERE username LIKE ? OR first_name LIKE ? OR CAST(user_id AS TEXT) LIKE ?"
+            sql += " WHERE username LIKE ? OR first_name LIKE ? OR CAST(tg_id AS TEXT) LIKE ?"
             like = f"%{q}%"
             params += [like, like, like]
         sql += " ORDER BY last_seen DESC LIMIT ? OFFSET ?"
@@ -405,12 +383,12 @@ async def admin_ban(req: BanRequest, user: dict = Depends(require_admin)):
     async with aiosqlite.connect(DB_PATH) as db:
         if req.banned:
             await db.execute(
-                "UPDATE users SET is_banned = 1, ban_reason = ?, banned_at = ? WHERE user_id = ?",
+                "UPDATE users SET is_banned = 1, ban_reason = ?, banned_at = ? WHERE tg_id = ?",
                 (req.reason, int(time.time()), req.user_id),
             )
         else:
             await db.execute(
-                "UPDATE users SET is_banned = 0, ban_reason = NULL, banned_at = NULL WHERE user_id = ?",
+                "UPDATE users SET is_banned = 0, ban_reason = NULL, banned_at = NULL WHERE tg_id = ?",
                 (req.user_id,),
             )
         await db.commit()
@@ -432,41 +410,23 @@ async def admin_set_rtp(req: RtpRequest, user: dict = Depends(require_admin)):
     if not (0 <= req.rtp <= 100):
         raise HTTPException(400, "RTP must be 0..100")
     async with aiosqlite.connect(DB_PATH) as db:
-        # UPSERT — если игры ещё нет в таблице, она создастся
         await db.execute(
-            """INSERT INTO game_rtp(game, rtp, enabled)
-               VALUES (?, ?, 1)
+            """INSERT INTO game_rtp(game, rtp, enabled) VALUES (?, ?, 1)
                ON CONFLICT(game) DO UPDATE SET rtp = excluded.rtp""",
             (req.game, req.rtp),
         )
-        await db.commit()
-    await log_admin(user["id"], "set_rtp", None, f"{req.game}={req.rtp}")
-    return {"ok": True, "game": req.game, "rtp": req.rtp}
-
-
-
-@app.post("/api/admin/rtp")
-async def admin_set_rtp(req: RtpRequest, user: dict = Depends(require_admin)):
-    if not (0 <= req.rtp <= 100):
-        raise HTTPException(400, "RTP must be 0..100")
-    async with aiosqlite.connect(DB_PATH) as db:
-        await db.execute("UPDATE game_rtp SET rtp = ? WHERE game = ?", (req.rtp, req.game))
         await db.commit()
     await log_admin(user["id"], "set_rtp", None, f"{req.game}={req.rtp}")
     return {"ok": True}
 
 
 @app.get("/api/admin/transactions")
-async def admin_transactions(
-    user: dict = Depends(require_admin),
-    user_id: Optional[int] = None,
-    limit: int = 100,
-):
+async def admin_transactions(user: dict = Depends(require_admin), user_id: Optional[int] = None, limit: int = 100):
     async with aiosqlite.connect(DB_PATH) as db:
         db.row_factory = aiosqlite.Row
         if user_id:
             cur = await db.execute(
-                "SELECT * FROM transactions WHERE user_id = ? ORDER BY created_at DESC LIMIT ?",
+                "SELECT * FROM transactions WHERE tg_id = ? ORDER BY created_at DESC LIMIT ?",
                 (user_id, limit),
             )
         else:
@@ -482,24 +442,41 @@ async def admin_transactions(
 async def admin_quests(user: dict = Depends(require_admin)):
     async with aiosqlite.connect(DB_PATH) as db:
         db.row_factory = aiosqlite.Row
-        cur = await db.execute("SELECT * FROM quests")
+        cur = await db.execute("SELECT * FROM quests ORDER BY id")
         rows = [dict(r) for r in await cur.fetchall()]
     return {"quests": rows}
 
 
-@app.get("/api/admin/settings")
-async def admin_settings(user: dict = Depends(require_admin)):
+@app.post("/api/admin/quests")
+async def admin_quest_upsert(req: QuestReq, user: dict = Depends(require_admin)):
     async with aiosqlite.connect(DB_PATH) as db:
-        db.row_factory = aiosqlite.Row
-        cur = await db.execute("SELECT * FROM settings")
-        rows = {r["key"]: r["value"] for r in await cur.fetchall()}
-    return {"settings": rows}
+        await db.execute(
+            """INSERT INTO quests(id, name, description, target, reward, type, enabled)
+               VALUES (?, ?, ?, ?, ?, ?, ?)
+               ON CONFLICT(id) DO UPDATE SET
+                 name=excluded.name,
+                 description=excluded.description,
+                 target=excluded.target,
+                 reward=excluded.reward,
+                 type=excluded.type,
+                 enabled=excluded.enabled""",
+            (req.id, req.name, req.description, req.target, req.reward, req.type, req.enabled),
+        )
+        await db.commit()
+    await log_admin(user["id"], "quest_upsert", None, req.id)
+    return {"ok": True}
 
 
-@app.post("/api/admin/setting")
-async def admin_setting(req: SettingRequest, user: dict = Depends(require_admin)):
-    await set_setting(req.key, req.value)
-    await log_admin(user["id"], "set_setting", None, f"{req.key}={req.value}")
+@app.post("/api/admin/quests/toggle")
+async def admin_quest_toggle(req: dict, user: dict = Depends(require_admin)):
+    qid = req.get("id")
+    enabled = int(req.get("enabled", 1))
+    if not qid:
+        raise HTTPException(400, "id required")
+    async with aiosqlite.connect(DB_PATH) as db:
+        await db.execute("UPDATE quests SET enabled = ? WHERE id = ?", (enabled, qid))
+        await db.commit()
+    await log_admin(user["id"], "quest_toggle", None, f"{qid}={enabled}")
     return {"ok": True}
 
 
@@ -565,11 +542,11 @@ async def admin_balance(req: dict, user: dict = Depends(require_admin)):
         raise HTTPException(400, "amount != 0")
     await add_balance(user_id, amount, "admin", meta=reason)
     await log_admin(user["id"], "balance", user_id, f"{amount} ({reason})")
-    row = await get_user_row(user_id)
+    row = await get_user(user_id)
     return {"balance": row["balance"]}
 
 
-# ====== STATIC / PAGES ======
+# ===== STATIC =====
 if os.path.isdir(STATIC_DIR):
     app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 
@@ -582,75 +559,12 @@ async def root():
     return {"ok": True, "message": "FORTUNA API"}
 
 
-class QuestReq(BaseModel):
-    id: str
-    name: str
-    description: str = ""
-    target: int
-    reward: float
-    type: str = "bets"
-    enabled: int = 1
-
-
-@app.get("/api/quests")
-async def api_quests(user: dict = Depends(get_current_user)):
-    """Публичный список активных квестов для фронта."""
-    async with aiosqlite.connect(DB_PATH) as db:
-        db.row_factory = aiosqlite.Row
-        cur = await db.execute("SELECT * FROM quests WHERE enabled = 1 ORDER BY reward")
-        rows = [dict(r) for r in await cur.fetchall()]
-    return {"quests": rows}
-
-
-@app.post("/api/admin/quests")
-async def admin_quest_upsert(req: QuestReq, user: dict = Depends(require_admin)):
-    async with aiosqlite.connect(DB_PATH) as db:
-        await db.execute(
-            """INSERT INTO quests(id, name, description, target, reward, type, enabled)
-               VALUES (?, ?, ?, ?, ?, ?, ?)
-               ON CONFLICT(id) DO UPDATE SET
-                 name=excluded.name,
-                 description=excluded.description,
-                 target=excluded.target,
-                 reward=excluded.reward,
-                 type=excluded.type,
-                 enabled=excluded.enabled""",
-            (req.id, req.name, req.description, req.target, req.reward, req.type, req.enabled),
-        )
-        await db.commit()
-    await log_admin(user["id"], "quest_upsert", None, req.id)
-    return {"ok": True}
-
-
-@app.post("/api/admin/quests/toggle")
-async def admin_quest_toggle(req: dict, user: dict = Depends(require_admin)):
-    qid = req.get("id")
-    enabled = int(req.get("enabled", 1))
-    if not qid:
-        raise HTTPException(400, "id required")
-    async with aiosqlite.connect(DB_PATH) as db:
-        await db.execute("UPDATE quests SET enabled = ? WHERE id = ?", (enabled, qid))
-        await db.commit()
-    await log_admin(user["id"], "quest_toggle", None, f"{qid}={enabled}")
-    return {"ok": True}
-
-
-@app.get("/api/admin/quests")
-async def admin_quests(user: dict = Depends(require_admin)):
-    async with aiosqlite.connect(DB_PATH) as db:
-        db.row_factory = aiosqlite.Row
-        cur = await db.execute("SELECT * FROM quests ORDER BY id")
-        rows = [dict(r) for r in await cur.fetchall()]
-    return {"quests": rows}
-
-
-
 @app.get("/admin")
 async def admin_page():
     path = os.path.join(STATIC_DIR, "admin.html")
     if os.path.exists(path):
         return FileResponse(path)
-    raise HTTPException(status_code=404, detail="admin.html not found in static/")
+    raise HTTPException(404, "admin.html not found in static/")
 
 
 @app.on_event("startup")
@@ -658,42 +572,6 @@ async def startup():
     await init_db()
 
 
-import httpx
-from pydantic import BaseModel
-
-class StarsInvoiceReq(BaseModel):
-    product_id: str
-    stars: int
-
-
-@app.post("/api/stars/invoice")
-async def create_stars_invoice(req: StarsInvoiceReq, user: dict = Depends(get_current_user)):
-    if req.stars < 1 or req.stars > 100000:
-        raise HTTPException(400, "Invalid stars amount")
-
-    title = "FORTUNA — пополнение"
-    description = f"{req.stars} Stars → {round(req.stars * STAR_RATE, 2)} F"
-    payload = f"deposit:{user['id']}:{req.stars}"
-
-    async with httpx.AsyncClient(timeout=15) as client:
-        r = await client.post(
-            f"https://api.telegram.org/bot{BOT_TOKEN}/createInvoiceLink",
-            json={
-                "title": title,
-                "description": description,
-                "payload": payload,
-                "currency": "XTR",
-                "prices": [{"label": f"{req.stars} Stars", "amount": int(req.stars)}],
-            },
-        )
-    data = r.json()
-    if not data.get("ok"):
-        raise HTTPException(500, f"Telegram API: {data.get('description', 'unknown error')}")
-    return {"invoice_link": data["result"]}
-
-
-
 if __name__ == "__main__":
-    import uvicorn
     port = int(os.getenv("PORT", "8000"))
     uvicorn.run(app, host="0.0.0.0", port=port)
