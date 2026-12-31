@@ -49,21 +49,14 @@ async def cmd_start(message: Message):
             f"💰 Твой текущий баланс: <b>{bal} фишек</b>\n\n"
             f"Готов испытать удачу снова?"
         )
+from aiogram.types import InlineKeyboardMarkup, InlineKeyboardButton, WebAppInfo
 
-    # --- СОЗДАЕМ КНОПКУ ДЛЯ ОТКРЫТИЯ САЙТА ---
-    # Вставь сюда ту самую ссылку из Cloudflare, которую ты указывал в BotFather
-    WEBAPP_URL = "https://fortuna-bot-rg5p.onrender.com" 
-    
-    webapp_kb = InlineKeyboardMarkup(inline_keyboard=[
-        [InlineKeyboardButton(text="🎰 В меню", web_app=WebAppInfo(url=WEBAPP_URL))]
-    ])
-
-    # Отправляем сообщение с инлайн-кнопкой
-    await message.answer(text, reply_markup=webapp_kb, parse_mode="HTML")
-    
-    # А это отправляет нижнее текстовое меню (если оно тебе нужно)
-    await message.answer("Выбирай раздел:", reply_markup=bottom_menu(is_admin=is_admin))
-
+@dp.message(Command("start"))
+async def start(message: types.Message):
+    kb = InlineKeyboardMarkup(inline_keyboard=[[
+        InlineKeyboardButton(text="🎮 Играть", web_app=WebAppInfo(url="https://fortuna-bot-rg5p.onrender.com/"))
+    ]])
+    await message.answer("Добро пожаловать!", reply_markup=kb)
 
 
 
