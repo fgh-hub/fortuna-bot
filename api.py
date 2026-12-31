@@ -658,6 +658,41 @@ async def startup():
     await init_db()
 
 
+import httpx
+from pydantic import BaseModel
+
+class StarsInvoiceReq(BaseModel):
+    product_id: str
+    stars: int
+
+
+@app.post("/api/stars/invoice")
+async def create_stars_invoice(req: StarsInvoiceReq, user: dict = Depends(get_current_user)):
+    if req.stars < 1 or req.stars > 100000:
+        raise HTTPException(400, "Invalid stars amount")
+
+    title = "FORTUNA — пополнение"
+    description = f"{req.stars} Stars → {round(req.stars * STAR_RATE, 2)} F"
+    payload = f"deposit:{user['id']}:{req.stars}"
+
+    async with httpx.AsyncClient(timeout=15) as client:
+        r = await client.post(
+            f"https://api.telegram.org/bot{BOT_TOKEN}/createInvoiceLink",
+            json={
+                "title": title,
+                "description": description,
+                "payload": payload,
+                "currency": "XTR",
+                "prices": [{"label": f"{req.stars} Stars", "amount": int(req.stars)}],
+            },
+        )
+    data = r.json()
+    if not data.get("ok"):
+        raise HTTPException(500, f"Telegram API: {data.get('description', 'unknown error')}")
+    return {"invoice_link": data["result"]}
+
+
+
 if __name__ == "__main__":
     import uvicorn
     port = int(os.getenv("PORT", "8000"))
