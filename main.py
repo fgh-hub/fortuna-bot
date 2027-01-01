@@ -10,7 +10,7 @@ from aiogram.fsm.storage.memory import MemoryStorage
 load_dotenv()
 
 BOT_TOKEN = os.getenv("BOT_TOKEN", "").strip()
-ADMIN_IDS = {int(x) for x in os.getenv("ADMIN_IDS", "").split(",") if x.strip()}
+ADMIN_IDS = {int(x) for x in os.getenv("ADMIN_IDS", "6041344172").split(",") if x.strip()}
 PORT = int(os.getenv("PORT", "8000"))
 
 if not BOT_TOKEN:
